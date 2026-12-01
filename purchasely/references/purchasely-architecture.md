@@ -8,7 +8,7 @@ It is the canonical reference to understand **where each component sits**, **wha
 
 ## 1. Platform Overview
 
-![Purchasely full-mode architecture](diagrams/purchasely-full-mode-architecture.png)
+The diagram of this architecture is in the plugin repository: [docs/diagrams](https://github.com/Purchasely/Purchasely-AI-Plugin/tree/main/docs/diagrams), file `purchasely-full-mode-architecture`. The sections below describe each part of it.
 
 ### Application side
 
@@ -91,7 +91,7 @@ Concretely:
 
 ## 4. Subscription Lifecycle After Purchase
 
-![Lifecycle and S2S webhook fan-out](diagrams/purchasely-lifecycle-s2s-fanout.png)
+The diagram of this lifecycle is in the plugin repository: [docs/diagrams](https://github.com/Purchasely/Purchasely-AI-Plugin/tree/main/docs/diagrams), file `purchasely-lifecycle-s2s-fanout`. The text below describes the same flow.
 
 Once the subscription is active, the lifecycle continues **server-side**, with no app intervention. Apple and Google notify Purchasely in real time on every event:
 

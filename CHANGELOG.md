@@ -11,7 +11,7 @@ All notable changes to this project are documented here. The format is based on 
 ### Changed
 
 - `skills/purchasely-sdk-expert/SKILL.md`: the description names custom events, a keyword that only the removed session-start text carried.
-- `references/diagrams/`: the two architecture diagrams are PNG files. Their SVG sources moved to `docs/diagrams/`, outside the plugin folder.
+- `references/purchasely-architecture.md`: the two architecture diagrams are links to their SVG files in `docs/diagrams/`, outside the plugin folder. The plugin folder holds no image: the Anthropic directory refuses a plugin that cites an image when its organization is not Verified.
 - `README.md` and `skills/purchasely-cli/SKILL.md`: the `purchasely` CLI 1.0.0 is a native program. It does not need Node any more.
 
 ### Fixed
