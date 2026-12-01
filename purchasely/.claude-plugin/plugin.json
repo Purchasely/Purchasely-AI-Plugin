@@ -1,10 +1,12 @@
 {
   "name": "purchasely",
-  "description": "Purchasely SDK integration assistant for implementation, review, and debugging across iOS, Android, React Native, Flutter, and Cordova.",
+  "displayName": "Purchasely",
+  "description": "Purchasely SDK integration assistant for implementation, review, and debugging across iOS, Android, React Native, Flutter, and Cordova, with the Purchasely MCP server for your Console configuration and data.",
   "version": "2.4.1",
   "author": {
     "name": "Purchasely",
-    "email": "support@purchasely.com"
+    "email": "support@purchasely.com",
+    "url": "https://www.purchasely.com"
   },
   "homepage": "https://www.purchasely.com",
   "repository": "https://github.com/Purchasely/Purchasely-AI-Plugin",

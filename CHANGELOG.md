@@ -4,12 +4,20 @@ All notable changes to this project are documented here. The format is based on 
 
 ## [Unreleased]
 
+### Added
+
+- `.mcp.json`: the plugin declares the Purchasely MCP server, `https://mcp.purchasely.io/mcp`. Claude Code, Copilot CLI and Codex install it with the plugin. You sign in with your Purchasely account the first time your assistant uses it.
+- `README.md` in the plugin folder: what the plugin does, and what it runs, sends, and fetches. The plugin directories show it on the listing.
+- `.claude-plugin/plugin.json`: `displayName` and `author.url`.
+
 ### Removed
 
 - The `SessionStart` hook and its `hooks/` folder (`hooks.json`, `hooks-cursor.json`, `run-hook.cmd`, `session-start`, `intro.md`), and the root `hooks` link. Plugin directories do not accept hooks or scripts from every publisher, and the hook only repeated the list of skills at the start of a session. The skills still load through their `description`.
 
 ### Changed
 
+- `.codex-plugin/plugin.json`: `mcpServers` points to `.mcp.json`. `shortDescription` is `Purchasely SDK and Console`, within the 30-character limit of the OpenAI directory. The descriptions mention the MCP server.
+- `.claude-plugin/marketplace.json`: the plugin description mentions the MCP server.
 - `skills/purchasely-sdk-expert/SKILL.md`: the description names custom events, a keyword that only the removed session-start text carried.
 - `references/purchasely-architecture.md`: the two architecture diagrams are links to their SVG files in `docs/diagrams/`, outside the plugin folder. The plugin folder holds no image: the Anthropic directory refuses a plugin that cites an image when its organization is not Verified.
 - `README.md` and `skills/purchasely-cli/SKILL.md`: the `purchasely` CLI 1.0.0 is a native program. It does not need Node any more.
