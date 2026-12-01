@@ -257,7 +257,6 @@ Purchasely-AI-Plugin/
 │       ├── testing/             # Sandbox setup (Apple, Google)
 │       ├── troubleshooting/     # Common issues, error codes, debug mode
 │       ├── ios/  android/  react-native/  flutter/  cordova/
-│       ├── diagrams/            # Architecture diagrams (PNG; SVG sources in docs/diagrams/)
 │       ├── architecture-patterns.md
 │       ├── cross-platform-subscriptions.md
 │       ├── purchasely-architecture.md
