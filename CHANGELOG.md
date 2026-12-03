@@ -9,6 +9,7 @@ All notable changes to this project are documented here. The format is based on 
 - `.mcp.json`: the plugin declares the Purchasely MCP server, `https://mcp.purchasely.io/mcp`. Claude Code, Copilot CLI and Codex install it with the plugin. You sign in with your Purchasely account the first time your assistant uses it.
 - `README.md` in the plugin folder: what the plugin does, and what it runs, sends, and fetches. The plugin directories show it on the listing.
 - `.claude-plugin/plugin.json`: `displayName` and `author.url`.
+- Plugin icons with the Purchasely brand mark: `.claude-plugin/icon.png` (1280 px, for the Anthropic directory), and `logo` and `composerIcon` in the Codex manifest (`.codex-plugin/logo.png`, `.codex-plugin/composer-icon.png`).
 
 ### Removed
 
@@ -21,6 +22,7 @@ All notable changes to this project are documented here. The format is based on 
 - `skills/purchasely-sdk-expert/SKILL.md`: the description names custom events, a keyword that only the removed session-start text carried.
 - `references/purchasely-architecture.md`: the two architecture diagrams are links to their SVG files in `docs/diagrams/`, outside the plugin folder. The plugin folder holds no image: the Anthropic directory refuses a plugin that cites an image when its organization is not Verified.
 - `README.md` and `skills/purchasely-cli/SKILL.md`: the `purchasely` CLI 1.0.0 is a native program. It does not need Node any more.
+- Codex manifest: `brandColor` moves to the new brand green, `#002420`, and `brandColorDark` is `#EEF3E9` (OpenAI asks for a 2:1 contrast against `#212121`).
 
 ### Fixed
 

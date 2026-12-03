@@ -38,7 +38,10 @@
     "websiteURL": "https://www.purchasely.com",
     "privacyPolicyURL": "https://www.purchasely.com/privacy-policy",
     "termsOfServiceURL": "https://www.purchasely.com/terms-of-service",
-    "brandColor": "#00AEEF",
+    "brandColor": "#002420",
+    "brandColorDark": "#EEF3E9",
+    "logo": "./.codex-plugin/logo.png",
+    "composerIcon": "./.codex-plugin/composer-icon.png",
     "defaultPrompt": [
       "Integrate Purchasely in my app.",
       "Review my Purchasely integration.",
