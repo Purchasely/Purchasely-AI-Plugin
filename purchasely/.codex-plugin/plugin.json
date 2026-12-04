@@ -28,7 +28,7 @@
   "interface": {
     "displayName": "Purchasely",
     "shortDescription": "Purchasely SDK and Console",
-    "longDescription": "Guides Purchasely SDK implementation, review, and debugging across iOS, Android, React Native, Flutter, and Cordova. Connects to the Purchasely MCP server, so that after you sign in with your Purchasely account the assistant can read and update your Console configuration and data.",
+    "longDescription": "Connects ChatGPT and Codex to your Purchasely account and adds skills for the Purchasely SDK. Review your apps, placements, audiences, screens, campaigns and A/B tests. Read your MRR, conversions and churn. Make changes when you ask for them, after a confirmation. Integrate, review and debug the SDK on iOS, Android, React Native, Flutter and Cordova. The plugin only reaches the apps of your own account and never processes payments.",
     "developerName": "Purchasely",
     "category": "Developer Tools",
     "capabilities": [
@@ -36,6 +36,7 @@
       "write"
     ],
     "websiteURL": "https://www.purchasely.com",
+    "supportURL": "https://www.purchasely.com/support",
     "privacyPolicyURL": "https://www.purchasely.com/privacy-policy",
     "termsOfServiceURL": "https://www.purchasely.com/terms-of-service",
     "brandColor": "#002420",
@@ -43,9 +44,9 @@
     "logo": "./.codex-plugin/logo.png",
     "composerIcon": "./.codex-plugin/composer-icon.png",
     "defaultPrompt": [
-      "Integrate Purchasely in my app.",
-      "Review my Purchasely integration.",
-      "Debug my Purchasely paywall issue."
+      "Summarize how my MRR and conversions moved over the last 30 days.",
+      "Which placements and audiences drove the most sales last month?",
+      "Integrate Purchasely in my app."
     ]
   }
 }
