@@ -12,7 +12,7 @@ When a topic also has a deeper platform-specific take (e.g. SwiftUI lifecycle, J
 |------|-------|
 | [running-modes.md](running-modes.md) | Full vs Observer modes, log levels |
 | [paywall-actions.md](paywall-actions.md) | `PLYPresentationAction` / `PresentationAction` + per-action `interceptAction` / `PLYInterceptResult` / `InterceptResult` / string result (native iOS/Android, React Native, Flutter v6, and Cordova v6) + chaining multiple actions on a single button (purchase + open_screen / open_placement / deeplink) |
-| [presentation-types.md](presentation-types.md) | `PLYPresentationType` enum (NORMAL / FALLBACK / DEACTIVATED / CLIENT) guard |
+| [presentation-types.md](presentation-types.md) | `PLYPresentationType` enum (NORMAL / FALLBACK / DEACTIVATED / CLIENT), `display()` behavior per type (6.3.0), `exposed()` |
 | [flows.md](flows.md) | Multi-step Flows: `display()` ownership, Transitions (only override Open Screen / Open Placement / Deeplink / Web Page), Display Mode vs Transition Type, `PLYPresentationOutcome` + local vs global dismiss handler, freeze causes, Flow analytics fields, Quiz insights |
 | [screen-resolution.md](screen-resolution.md) | Which Screen a Placement serves (Audience priority → *Everyone else* → A/B override), Audience vs conditional visibility, custom fonts (PostScript name / native project), prices rendering as a dash, published change not visible |
 | [localization.md](localization.md) | Two localization layers: Screen content (Console) vs `ply_*` SDK system strings (app bundle), 17 SDK languages, `setLanguage` |
@@ -24,16 +24,16 @@ When a topic also has a deeper platform-specific take (e.g. SwiftUI lifecycle, J
 | [privacy-settings.md](privacy-settings.md) | `revokeDataProcessingConsent`, privacy purposes, essential vs optional processing |
 | [user-identity.md](user-identity.md) | `userLogin` / `userLogout` timing, anonymous→logged-in merge, foreground resync |
 | [programmatic-purchases.md](programmatic-purchases.md) | Exact app-side purchase APIs by platform |
-| [subscription-checks.md](subscription-checks.md) | Gating content via `userSubscriptions`, restoring purchases (with Purchasely-paywall caveat) |
+| [subscription-checks.md](subscription-checks.md) | Gating content via `userSubscriptions`, the subscription status listener (6.3.0+, all platforms, Full and Observer), restoring purchases (with Purchasely-paywall caveat), `ply/restore` deeplink, Android 6.3.0 restore error |
 | [subscription-management.md](subscription-management.md) | Opening the native Manage Subscription page (App Store / Play Store) |
 | [promotional-offers.md](promotional-offers.md) | Offer types, Apple promo offers, Google developer-determined offers, offer codes, win-back |
 | [dynamic-offerings.md](dynamic-offerings.md) | `setDynamicOffering` runtime plan/offer overrides — applied server-side at fetch, register-before-fetch rule, same-plan billing-type pitfall |
 | [monthly-commitment.md](monthly-commitment.md) | Apple "Monthly with 12-Month Commitment" `PLYBillingPlanType` (iOS 26.4+, eligibility excl. US/SG) and Google Play native installment subscriptions — cross-platform pricing tags (`{{MONTHLY_AMOUNT}}`, `{{PRICE}}`, `{{AMOUNT}}`), `INSTALLMENT_*` webhooks |
 | [web-checkout.md](web-checkout.md) | Stripe Payment Links via the `webCheckout` action, audience targeting, `WEB_CHECKOUT_*` events |
-| [campaigns.md](campaigns.md) | No-code Console automations (trigger / placement-based), `allowCampaigns` + `allowDeeplink` (native iOS/Android, React Native, Flutter v6, and Cordova v6), SDK ≥ 5.1.0 |
+| [campaigns.md](campaigns.md) | No-code Console automations (trigger / placement-based), `allowCampaigns` + `allowDeeplink` (native iOS/Android, React Native, Flutter v6, and Cordova v6), SDK ≥ 5.1.0, campaign experiments (6.3.0+: variant without a screen, holdout, `exposed()`) |
 | [custom-events.md](custom-events.md) | `Purchasely.emit` custom events (native iOS/Android and Flutter/React Native/Cordova bridges, 6.2.0+): Console declaration, properties, consent, campaign trigger, `track_event` screen action, `ply_custom_events_*` attributes |
 | [analytics-integration.md](analytics-integration.md) | Forwarding UI events to Firebase / Amplitude / AppsFlyer + analytics wrapper pattern |
-| [rendering-engine.md](rendering-engine.md) | How a Screen renders: iOS UIKit component tree + tolerant decoding, Android Views/fat-AAR, image cache, Lottie bridge, known rendering bugs |
+| [rendering-engine.md](rendering-engine.md) | How a Screen renders: iOS UIKit component tree + tolerant decoding, Android Views/fat-AAR, image cache, Lottie bridge, known rendering bugs, "Ignore device text size" setting (6.3.0+) |
 
 ## When to load
 
@@ -43,7 +43,8 @@ When a topic also has a deeper platform-specific take (e.g. SwiftUI lifecycle, J
 | Adding Observer mode | `observer-mode-post-purchase.md`, `paywall-actions.md` |
 | Adding audience targeting / privacy consent | `user-attributes-targeting.md`, `privacy-settings.md` |
 | Adding app-side purchase buttons | `programmatic-purchases.md`, `subscription-checks.md` |
-| Adding subscription gating | `subscription-checks.md`, `subscription-management.md` |
+| Adding subscription gating, or reacting to a status change (6.3.0+ listener) | `subscription-checks.md`, `subscription-management.md` |
+| Running a campaign experiment, a holdout, or a variant without a screen (6.3.0+) | `campaigns.md`, `presentation-types.md`, `analytics-integration.md` |
 | Adding retention / win-back paywalls | `promotional-offers.md`, `campaigns.md` |
 | Overriding a paywall's plan/offer at runtime (remote config, cohorts, experiments) | `dynamic-offerings.md` |
 | Setting up 12-month commitment billed monthly (Apple) or installment subscriptions (Google Play) | `monthly-commitment.md`, `dynamic-offerings.md` |

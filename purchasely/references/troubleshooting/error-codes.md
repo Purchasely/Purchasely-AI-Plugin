@@ -67,22 +67,37 @@ What each error case means, when it fires, and what to do about it. Errors surfa
 | Case | Meaning | Fix |
 |------|---------|-----|
 | `UnsupportedFeature` | Google Play Billing returned `FEATURE_NOT_SUPPORTED` | Update Play Services on the device |
-| `BillingUnavailable` | Play Billing service unavailable on this device | No Play Services (Huawei, Amazon, custom ROM). Add the right store dependency (`io.purchasely:huawei-services`, `io.purchasely:amazon`) |
+| `BillingUnavailable` | Play Billing service unavailable on this device | No Play Services (Huawei, Amazon, custom ROM). Add the right store dependency (`io.purchasely:huawei-services`, `io.purchasely:amazon`). **Android 6.3.0:** `restoreAllProducts` and `silentRestoreAllProducts` also call `onError` with `BillingUnavailable` when Google Play Billing is unavailable (6.2 returned false or success). Flutter throws a `PlatformException` (code `"-1"`), React Native rejects the promise, Cordova runs the error callback. Add error handling around restore. See [subscription-checks.md](../concepts/subscription-checks.md#restore-purchases) |
 | `NoStoreConfigured` | Purchase API called but no store was configured at `start()` | Add a store dependency and pass it to `Purchasely.Builder(...).stores(listOf(GoogleStore()))`. In SDK 6.0+ storeless integration is valid for paywall-only use but purchase APIs still need a store |
 | `GoogleDeveloperError` | `BillingResult.DEVELOPER_ERROR` | App not on a tester track, or device account isn't a License Tester — see [testing/README.md](../testing/README.md) |
 | `GoogleError` | Other Google Play Billing error | Read `message`; check Play Console status |
 | `PurchasePending` | Purchase pending (e.g. cash/gift-card flow on Google Play) | Surface "Purchase pending" and listen for `IN_APP_PURCHASE` event when it clears |
 | `HuaweiAccountNotLogged` | Huawei Mobile Services account not signed in | Prompt the user to sign in via Huawei |
-| `InvalidStoreVersion(message)` | Mismatch between the store SDK version and what Purchasely expects | Realign Play Billing version. See the [Google Play Billing v8](#google-play-billing-v8) note below |
+| `InvalidStoreVersion(message)` | Mismatch between the store SDK version and what Purchasely expects | Do not force a Billing version on SDK 6 (6.2.x includes 8.3.0, 6.3.0 includes 9.1.0). See the [Google Play Billing](#google-play-billing-sdk-5x-fix-and-sdk-6-versions) note below |
 | `AlreadyPremium` | The user is already subscribed to the requested plan | Don't show the purchase button to active subscribers; gate via `userSubscriptions` |
 
-## Google Play Billing v8
+## Google Play Billing (SDK 5.x fix, and SDK 6 versions)
 
-> **Symptom:** After migrating an Android app to **Google Play Billing 8.x**, prices stop appearing on Purchasely Screens. SDK initialization hangs in `queryProductDetails()` with no success or error callback.
+**SDK 6 includes Google Play Billing. Do not add or force a Billing dependency yourself.**
 
-**Likely cause** — the app pulls `com.android.billingclient:billing` (the non-KTX variant) while Purchasely uses `com.android.billingclient:billing-ktx`. An internal behavior change in GPBL 8 non-KTX can leave the request hanging.
+| Purchasely Android SDK | Google Play Billing Library | Minimum Kotlin compiler in your project |
+|------------------------|-----------------------------|------------------------------------------|
+| 5.3.x and earlier | Not compatible with Billing 8 (`NoSuchMethodError` at run time) | not applicable |
+| 5.4.0 to 5.7.x | Billing 8 works with the fixes below | 2.1 |
+| 6.2.x | 8.3.0, included in the SDK | 2.2 |
+| 6.3.0 | 9.1.0, included in the SDK. Gradle resolves your app to this version | 2.2 |
 
-**Fix #1 — switch to billing-ktx (recommended):**
+- **Do not force an older Billing version.** On 6.3.0, a `force("...:8.3.0")` or a dependency on `billing-ktx:8.3.0` pulls an older Billing than the SDK expects. Remove it. Gradle resolves your app to 9.1.0.
+- If your app calls the Billing Library directly, do not use the APIs that Billing 9 removes: `SkuDetails`, `SkuDetailsParams`, `BillingClient.SkuType` and `QueryPurchaseHistoryParams`. Read the [Billing 9 migration guide](https://developer.android.com/google/play/billing/migrate-gpblv9).
+- On React Native, Flutter and Cordova, the Billing version is the one of the native Android artifact. Check which native version your bridge package pins.
+
+### SDK 5.4.0 to 5.7.x only: prices missing after a move to Billing 8
+
+> **Symptom:** After you move an Android app on SDK 5.x to **Google Play Billing 8.x**, prices stop appearing on Purchasely Screens. SDK initialization hangs in `queryProductDetails()` with no success or error callback.
+
+**Likely cause:** the app pulls `com.android.billingclient:billing` (the non-KTX variant) while Purchasely SDK 5.x uses `com.android.billingclient:billing-ktx`. An internal behavior change in GPBL 8 non-KTX can leave the request hanging. This does not apply to SDK 6.
+
+**Fix #1, switch to billing-ktx (recommended on SDK 5.x):**
 
 ```kotlin
 dependencies {
@@ -90,7 +105,7 @@ dependencies {
 }
 ```
 
-**Fix #2 — force Gradle resolution to align both artifacts:**
+**Fix #2, force Gradle resolution to align both artifacts (SDK 5.x only):**
 
 ```kotlin
 configurations.all {
@@ -101,7 +116,7 @@ configurations.all {
 }
 ```
 
-> Treat Google Play Billing v8 as a moving target — pin the version, watch the GPBL release notes, and re-test on each Purchasely SDK upgrade.
+> Upgrade to SDK 6 and remove these overrides when you can. A 5.x fix is a stopgap.
 
 Source: [docs.purchasely.com/docs/google-play-billing-v8](https://docs.purchasely.com/docs/google-play-billing-v8)
 

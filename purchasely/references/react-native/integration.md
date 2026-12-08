@@ -1,6 +1,6 @@
 # React Native Integration
 
-Purchasely React Native is on the **v6 API**, the same generation as the native iOS and Android SDKs. The plugin pins **`6.2.0`** (stable GA) on every layer: all five npm packages (`react-native-purchasely`, `@purchasely/react-native-purchasely-google`, `@purchasely/react-native-purchasely-android-player`, `@purchasely/react-native-purchasely-amazon`, `@purchasely/react-native-purchasely-huawei`) are `6.2.0`, and they pull the published native SDKs (iOS `Purchasely 6.2.0` on the CocoaPods trunk, Android `io.purchasely:core 6.2.0` on Maven Central, both pinned in the `6.2.0` tag). The public JS/TS symbols are **`PLY`-prefixed** (`Purchasely.builder`, `PLYPresentationBuilder`, `PLYPresentationRequest`, `PLYLoadedPresentation`, `PLYPresentationOutcome`, `PLYTransition`, …) — there are no `v6` / `V6` symbols.
+Purchasely React Native is on the **v6 API**, the same generation as the native iOS and Android SDKs. The plugin pins **`6.3.0`** (stable GA) on every layer: all five npm packages (`react-native-purchasely`, `@purchasely/react-native-purchasely-google`, `@purchasely/react-native-purchasely-android-player`, `@purchasely/react-native-purchasely-amazon`, `@purchasely/react-native-purchasely-huawei`) are `6.3.0`, and they pull the native SDKs (iOS `Purchasely 6.3.0` through SwiftPM inside the `react-native-purchasely` pod, Android `io.purchasely:core 6.3.0` on Maven Central, both pinned in the `6.3.0` tag). The public JS/TS symbols are **`PLY`-prefixed** (`Purchasely.builder`, `PLYPresentationBuilder`, `PLYPresentationRequest`, `PLYLoadedPresentation`, `PLYPresentationOutcome`, `PLYTransition`, …) — there are no `v6` / `V6` symbols.
 
 Three areas changed shape from v5: **starting the SDK** (`Purchasely.builder(apiKey)`), **displaying / preloading / closing a presentation** (`Purchasely.presentation` + `PLYPresentationRequest`), and the **action interceptor** (`Purchasely.interceptAction`). Everything else on the `Purchasely` default export — purchases, restore, identity, catalog, subscriptions data, user attributes, events, dynamic offerings, consent and config — remains source-compatible. Note the **deeplink API changed**: `isDeeplinkHandled` / `readyToOpenDeeplink` are **removed** (no alias) — use `Purchasely.handleDeeplink(uri)` and `Purchasely.allowDeeplink(bool)`. See [`migration-v6.md`](./migration-v6.md) for the full v5 → v6 old→new mapping.
 
@@ -15,27 +15,27 @@ Three areas changed shape from v5: **starting the SDK** (`Purchasely.builder(api
 > - [`../concepts/user-attributes-targeting.md`](../concepts/user-attributes-targeting.md) — audience targeting + GDPR consent
 > - [`../concepts/privacy-settings.md`](../concepts/privacy-settings.md) — `revokeDataProcessingConsent` and privacy purposes
 > - [`../concepts/subscription-checks.md`](../concepts/subscription-checks.md) — gating premium content, restore purchases
-> - [`../sdk-versions.md`](../sdk-versions.md) — latest versions (pin React Native to **6.2.0**)
+> - [`../sdk-versions.md`](../sdk-versions.md) — latest versions (pin React Native to **6.3.0**)
 
 ## Installation
 
-Pin all packages to the exact same version, `6.2.0`. Use `--save-exact`. `6.2.0` is stable GA, so a floating range (`^6.2.0`, `6.x`) would resolve too, but an exact pin keeps every Purchasely package in lockstep.
+Pin all packages to the exact same version, `6.3.0`. Use `--save-exact`. `6.3.0` is stable GA, so a floating range (`^6.3.0`, `6.x`) would resolve too, but an exact pin keeps every Purchasely package in lockstep.
 
 ```bash
 # Core SDK
-npm install react-native-purchasely@6.2.0 --save-exact
+npm install react-native-purchasely@6.3.0 --save-exact
 
 # Google Play — required if targeting Google Play Store
-npm install @purchasely/react-native-purchasely-google@6.2.0 --save-exact
+npm install @purchasely/react-native-purchasely-google@6.3.0 --save-exact
 
 # Video Player — optional, for video support in paywalls on Android
-npm install @purchasely/react-native-purchasely-android-player@6.2.0 --save-exact
+npm install @purchasely/react-native-purchasely-android-player@6.3.0 --save-exact
 
 # Amazon Appstore — optional, Android alt store
-npm install @purchasely/react-native-purchasely-amazon@6.2.0 --save-exact
+npm install @purchasely/react-native-purchasely-amazon@6.3.0 --save-exact
 
 # Huawei AppGallery — optional, Android alt store
-npm install @purchasely/react-native-purchasely-huawei@6.2.0 --save-exact
+npm install @purchasely/react-native-purchasely-huawei@6.3.0 --save-exact
 ```
 
 **CRITICAL: All Purchasely packages must be at the exact same version, pinned exactly (never floating).** Check `package.json`:
@@ -43,24 +43,36 @@ npm install @purchasely/react-native-purchasely-huawei@6.2.0 --save-exact
 ```json
 {
   "dependencies": {
-    "react-native-purchasely": "6.2.0",
-    "@purchasely/react-native-purchasely-google": "6.2.0",
-    "@purchasely/react-native-purchasely-android-player": "6.2.0"
+    "react-native-purchasely": "6.3.0",
+    "@purchasely/react-native-purchasely-google": "6.3.0",
+    "@purchasely/react-native-purchasely-android-player": "6.3.0"
   }
 }
 ```
 
 > **Toolchain.** The v6 React Native SDK is built and tested against **React Native 0.86** and **Node 22** (`.nvmrc` → `v22`).
 
-> **Native dependency.** `react-native-purchasely 6.2.0` pulls the native SDKs transitively: iOS `Purchasely 6.2.0` (CocoaPods trunk) and Android `io.purchasely:core 6.2.0` (Maven Central). The toolchain floors (iOS 15.1, `minSdkVersion 23`) did not change since 6.0.0. Both are published stable GA releases, so the project builds from the public repositories. You do not bump the native pods/gradle dependencies yourself; the plugin's pinning is correct.
+> **Native dependency.** `react-native-purchasely 6.3.0` pulls the native SDKs transitively: iOS `Purchasely 6.3.0` and Android `io.purchasely:core 6.3.0` (Maven Central). The toolchain floors are iOS 15.1 and `minSdkVersion 23`. You do not bump the native dependencies yourself; the plugin's pinning is correct.
 
 ### iOS Setup
 
-Minimum deployment target **iOS 15.1**. Install the pods:
+Minimum deployment target **iOS 15.1**. CocoaPods **1.13 or later** is required.
+
+From 6.3.0, the iOS SDK comes from **SwiftPM inside the `react-native-purchasely` pod**. It does not come from the `Purchasely` CocoaPods pod any more. In the React Native app:
+
+1. Remove `pod 'Purchasely'` from the `Podfile`, if you added it.
+2. Remove any `Purchasely-iOS` Swift package that you added to the Xcode project.
+3. Install the pods:
 
 ```bash
 cd ios && pod install --repo-update
 ```
+
+`pod install` adds a build phase named `[react-native-purchasely] Embed Purchasely.framework` to the app target. Keep it.
+
+Native app code that does `import Purchasely` no longer gets the module from a pod. The module comes from the SwiftPM package in the `react-native-purchasely` pod. Check that your native code still builds after the first `pod install`.
+
+React Native 0.88 SwiftPM support is a **preview**. Use CocoaPods for a production app.
 
 ### Android Setup
 
@@ -275,6 +287,10 @@ You can still use the simpler `placementId` form when you do not preload:
 
 > **Unmounting a `<PLYPresentationView request={…}>` without dismissing it evicts the preloaded request natively** (iOS/Android parity) — remounting the same `request` then shows a blank view until you call `request.preload()` again. Re-preload before reusing a request in a new mount.
 
+> **A mounted view keeps its `requestId` (6.3.0).** The view keeps the `requestId` that the request had when the view mounted. A later `request.preload()` assigns a new `requestId`, but the mounted view does not change. To show the newer preload, remount the view with a new React `key`, for example `<PLYPresentationView key={requestKey} request={request} />`. Increase `requestKey` after each `preload()`.
+
+> **Inline close (6.3.0).** When the inline paywall asks to close (for example a close button), the bridge removes the native paywall from `PLYPresentationView`, then `onPresentationClosed` receives the outcome. You do not remove the native view in `onCloseRequested`. To remove the empty space, unmount the `PLYPresentationView` component in `onPresentationClosed`. The SDK no longer navigates the app screen on iOS.
+
 ## Action Interceptor
 
 Intercept paywall actions to inject custom behavior. Register **one handler per action kind** with `Purchasely.interceptAction(kind, handler)`. The handler returns a **`PLYInterceptResult`** string telling the SDK how the action was handled:
@@ -386,6 +402,32 @@ Purchasely.setUserAttributeWithBoolean('is_premium', true);
 Purchasely.setUserAttributeWithDate('signup_date', new Date());
 ```
 
+Array attributes (all take an optional `legalBasis`):
+
+```typescript
+Purchasely.setUserAttributeWithStringArray('tags', ['a', 'b'], PLYDataProcessingLegalBasis.OPTIONAL);
+Purchasely.setUserAttributeWithNumberArray('scores', [1, 2.5]);   // infers Int vs Double
+Purchasely.setUserAttributeWithIntArray('levels', [1, 2, 3]);
+Purchasely.setUserAttributeWithDoubleArray('ratios', [0.5, 1.5]);
+Purchasely.setUserAttributeWithBooleanArray('flags', [true, false]);
+```
+
+Signatures: `setUserAttributeWith{String,Number,Int,Double,Boolean}Array(key: string, value: string[] | number[] | boolean[], legalBasis?: PLYDataProcessingLegalBasis): void`.
+
+Built-in attributes (`ply_*`) are read-only for your code. Read them or clear them:
+
+```typescript
+const all = await Purchasely.getBuiltInAttributes();        // Promise<Record<string, any>>
+const one = await Purchasely.getBuiltInAttribute('ply_holdout'); // (key: string) => Promise<any>
+Purchasely.clearBuiltInAttributes();
+```
+
+Close every Purchasely screen that is on screen (for example when the user logs out):
+
+```typescript
+Purchasely.closeAllScreens(); // () => void
+```
+
 ## Events
 
 Listen for SDK events (paywall views, purchases, etc.) — unchanged (`addEventListener` has the alias `listenToEvents`):
@@ -402,6 +444,8 @@ const subscription = Purchasely.addEventListener((event) => {
 // Remove listener when no longer needed
 subscription.remove();
 ```
+
+6.3.0 adds two events for campaign experiments: `EXPERIMENT_ASSIGNED` and `EXPERIMENT_EXPOSED`. Both carry `properties.experiment_id` and `properties.experiment_variant_id`. Both names are in the `PLYEventName` union. See [What 6.3.0 adds](#after-600-what-610-611-620-and-630-add).
 
 ## Subscriptions
 
@@ -434,7 +478,10 @@ try {
   const loaded = await request.preload();
 
   if (loaded.type === PLYPresentationType.DEACTIVATED) {
-    // No paywall to display for this placement — do NOT display
+    // No screen for this placement (for example the variant of an experiment
+    // that shows no screen). display() would open nothing, so skip it.
+    // For an INLINE placement, call `await loaded.exposed()` once at the point
+    // where the user would have seen the screen (see "What 6.3.0 adds").
     return;
   }
   if (loaded.type === PLYPresentationType.CLIENT) {
@@ -461,7 +508,7 @@ try {
 
 ### Presentation lifecycle (display / close / back)
 
-A built `PLYPresentationRequest` exposes imperative controls plus a public `requestId` getter (populated after the first `preload()` / `display()`, otherwise `null`):
+A built `PLYPresentationRequest` exposes imperative controls plus a public `requestId` getter (`null` until the first `preload()` / `display()`). Each `preload()` assigns a **new** `requestId`. A `PLYPresentationView` that is already mounted keeps the `requestId` it had at mount (see [Inline Paywall](#inline-paywall-with-plypresentationview)):
 
 ```typescript
 const request = Purchasely.presentation.placement('ONBOARDING').build();
@@ -469,7 +516,7 @@ const request = Purchasely.presentation.placement('ONBOARDING').build();
 request.display();     // show (resolves at dismiss)
 request.close();       // dismiss programmatically
 request.back();        // navigate back inside a multi-step (Flow) presentation
-console.log(request.requestId); // string | null — used to correlate the embedded view
+console.log(request.requestId); // string | null, new after each preload(); correlates the embedded view
 ```
 
 > **`request.close()` platform difference.** On **iOS** it closes the **specific** presentation identified by its `requestId` (falling back to closing all Purchasely screens when the request is no longer tracked). On **Android** the native SDK does not yet expose a per-request close, so it dismisses **all** displayed presentations. If you stack presentations, closing one dismisses the others on Android.
@@ -545,15 +592,16 @@ try {
 
 > **Resolving a `.purchase` / `.restore` interceptor with `'success'` already auto-synchronizes the receipt** — do not also call `Purchasely.synchronize()` from inside that handler. Reserve manual `synchronize()` calls for purchases processed **outside** the interceptor flow (e.g. a "Restore Purchases" button, or a client-side/BYOS presentation). If you need to chain a follow-up placement that targets users by subscription state, `await Purchasely.synchronize()` yourself first so the receipt is guaranteed to have landed before the fetch.
 
-## After 6.0.0: what 6.1.0, 6.1.1 and 6.2.0 add
+## After 6.0.0: what 6.1.0, 6.1.1, 6.2.0 and 6.3.0 add
 
-All three releases are additive. No code change is required in an existing integration, with one TypeScript exception (see [`PLYSubscription` nullable fields](#plysubscription-nullable-fields)).
+All four releases are additive. No code change is required in an existing integration, with one TypeScript exception (see [`PLYSubscription` nullable fields](#plysubscription-nullable-fields)). 6.3.0 changes the iOS install (see [iOS Setup](#ios-setup)).
 
 | Bridge | Native iOS | Native Android | Content |
 |--------|------------|----------------|---------|
 | `6.1.0` | `6.1.0` | `6.1.0` | Web redemption listener, `anonymousUserId`, `proxy`, `WEB_CHECKOUT_STRIPE`, `REDEMPTION_*` events |
 | `6.1.1` | `6.1.2` | `6.1.1` | Native fixes only, no API change |
 | `6.2.0` | `6.2.0` | `6.2.0` | `emit`, `signPromotionalOfferWithToken`, `REFUND_HANDLING`, empty-list consent change |
+| `6.3.0` | `6.3.0` | `6.3.0` | Subscription status listener, experiment events and `exposed()`, `SUPPORT_INVESTIGATION`, SwiftPM iOS install |
 
 ### Web redemption listener (6.1.0)
 
@@ -644,6 +692,102 @@ Purchasely.revokeDataProcessingConsent([]); // grants every purpose back
 
 See [`../concepts/privacy-settings.md`](../concepts/privacy-settings.md).
 
+### Subscription status listener (6.3.0)
+
+`Purchasely.addUserSubscriptionStatusListener(callback)` tells you when the user has an active subscription or not. It works in Full and in Observer mode. The callback gets a `PLYUserSubscriptionStatus`: `{ isActive: boolean, reason: 'PURCHASED' | 'RESTORED' | 'EXPIRED' | 'WEB_REDEEMED' | null, subscription: PLYSubscription | null }`. `reason` is `null` for a status call. The SDK calls the listener once when you add it, then on each change, and on login and logout.
+
+```typescript
+import Purchasely from 'react-native-purchasely';
+
+const sub = Purchasely.addUserSubscriptionStatusListener((status) => {
+  setPremium(status.isActive);
+  if (status.reason === 'PURCHASED') {
+    showThankYouOnce(status.subscription); // deduplicate: see below
+  }
+});
+
+// Later, for example in an effect cleanup:
+sub.remove(); // or Purchasely.removeUserSubscriptionStatusListener(sub)
+```
+
+- You can add several listeners. Each call returns its own `EmitterSubscription`.
+- A listener that you add later gets the last known status once.
+- A replay can carry its original `reason`. A listener that you add later can receive `PURCHASED` again for a purchase that already happened. Deduplicate one-off effects (a thank-you screen, an analytics event), for example with the `subscription` data you already handled.
+- Deprecated since 6.3.0: `addPurchasedListener`, `removePurchasedListener`, `listenToPurchases`, `stopListeningToPurchases`. They still work. Use the status listener.
+
+### Campaign experiments: events and `exposed()` (6.3.0)
+
+A campaign can run an experiment. One variant can show no screen, and a holdout group exists. The SDK sends two events: `EXPERIMENT_ASSIGNED` and `EXPERIMENT_EXPOSED`. Read `properties.experiment_id` and `properties.experiment_variant_id`. The built-in attributes `ply_experiments` and `ply_holdout` exist.
+
+The variant without a screen is a presentation of type `DEACTIVATED`. Its behavior:
+
+- `display()` on a `DEACTIVATED` presentation opens no screen and gives no error. `onPresented` is not called. The dismiss callback (or the promise) resolves once with an empty outcome: no plan, no error. The SDK records the exposure itself at that `display()`.
+- `display()` on a `CLIENT` presentation, when your app has no custom screen provider, also opens nothing and resolves once.
+- For an **inline** placement you often do not call `display()`. Then call `exposed()` once on the object that `preload()` returned, at the point where the user would have seen the screen. Only do this for `DEACTIVATED`. Do not call `exposed()` after `display()`: the exposure would count twice.
+
+```typescript
+const request = Purchasely.presentation.placement('INLINE_PLACEMENT').build();
+const loaded = await request.preload();
+if (loaded.type === PLYPresentationType.DEACTIVATED) {
+  await loaded.exposed(); // Promise<void>
+  return;
+}
+```
+
+`request.exposed()` does the same and uses the latest `preload()`. `exposed()` rejects (code `ARG_INVALID`) when the presentation did not come from `preload()`.
+
+### Consent: `SUPPORT_INVESTIGATION` (6.3.0)
+
+`PLYDataProcessingPurpose.SUPPORT_INVESTIGATION` (`'support-investigation'`) records that the user objects to user-level support investigations. `ALL_NON_ESSENTIALS` includes it. On iOS, revoking `ANALYTICS` now also revokes identified analytics, as on Android. See [`../concepts/privacy-settings.md`](../concepts/privacy-settings.md).
+
+### Android restore when Google Play Billing is unavailable (6.3.0)
+
+On Android, `restoreAllProducts()` and `silentRestoreAllProducts()` now reject when Google Play Billing is unavailable. In 6.2 they resolved with `false`. Wrap the call in `try/catch`. Do not rely on an exact `error.code`.
+
+```typescript
+try {
+  await Purchasely.restoreAllProducts();
+} catch (e) {
+  showRestoreUnavailable(); // for example Play Billing is unavailable on this device
+}
+```
+
+### Other changes (6.3.0)
+
+- The `ply/restore` deeplink (`yourscheme://ply/restore`) restores purchases like the paywall Restore button. It works in Full mode only, and your app must allow deeplinks.
+- Android 6.3.0 uses Google Play Billing Library 9.1.0. Do not use APIs that Billing 9 removed (`SkuDetails`, `SkuDetailsParams`, `BillingClient.SkuType`, `QueryPurchaseHistoryParams`). Do not force Billing 8.3.0.
+- Android starts the SDK only when a screen of the app is open. A start in the background (push, job) waits for the next screen. User attributes and dynamic offerings that you set while the start waits are dropped: set them again after `start()` succeeds.
+- iOS: `synchronize()` and `restore()` called before `start()` return an error and do not crash.
+
+### Other public methods
+
+Methods that exist on the `Purchasely` default export and were not shown above. Signatures are from `src/index.ts`.
+
+| Method | Signature |
+|--------|-----------|
+| `closeAllScreens` | `() => void` |
+| `silentRestoreAllProducts` | `({ timeout?: number \| null } = {}) => Promise<boolean>` |
+| `getAnonymousUserId` | `() => Promise<string>` |
+| `isAnonymous` | `() => Promise<boolean>` |
+| `setDebugMode` | `(debugMode: boolean) => void` |
+| `allProducts` | `() => Promise<PLYProduct[]>` |
+| `productWithIdentifier` | `(vendorId: string) => Promise<PLYProduct>` |
+| `planWithIdentifier` | `(vendorId: string) => Promise<PLYPlan>` |
+| `setUserAttributeListener` / `clearUserAttributeListener` | `(listener: UserAttributeListener) => void` / `() => void` |
+| `setThemeMode` | `(theme: PLYThemeMode) => void` |
+| `setLanguage` | `(language: string) => void` |
+| `setLogLevel` | `(logLevel: LogLevels) => void` |
+| `incrementUserAttribute` / `decrementUserAttribute` | `({ key, value?, legalBasis? }) => void` (`value` defaults to 1) |
+| `userAttributes` / `userAttribute` | `() => Promise<Record<string, any>>` / `(key: string) => Promise<any>` |
+| `clearUserAttribute` / `clearUserAttributes` | `(key: string) => void` / `() => void` |
+| `clearBuiltInAttributes` | `() => void` |
+| `isEligibleForIntroOffer` | `(planVendorId: string) => Promise<boolean>` |
+| `userDidConsumeSubscriptionContent` | `() => void` |
+| `setDynamicOffering` | `(offering: PLYDynamicOffering) => Promise<boolean>` |
+| `getDynamicOfferings` | `() => Promise<PLYDynamicOffering[]>` |
+| `removeDynamicOffering` | `(reference: string) => void` |
+| `clearDynamicOfferings` | `() => void` |
+
 ### `PLYSubscription` nullable fields
 
 In 6.1.0, `purchaseToken`, `nextRenewalDate` and `cancelledDate` on `PLYSubscription` are typed `?: string | null`. iOS omits the key (you read `undefined`). Android sends an explicit `null`. Typed code that reads `subscription.purchaseToken` without a guard fails to compile: use `subscription.purchaseToken ?? null`. The runtime behavior did not change.
@@ -660,7 +804,7 @@ No API change. Native iOS 6.1.2 and Android 6.1.1 fix these points:
 ## Bridge & version alignment notes
 
 - The JS ↔ native bridge is still **NativeModules** (`Purchasely`) + event emitters. v6 changes the public JS surface, not the bridge transport.
-- **All Purchasely npm packages MUST be the exact same version** (`6.2.0`). Mixing versions causes runtime crashes. Pin exactly, never floating (`^6.2.0`, `6.x`).
+- **All Purchasely npm packages MUST be the exact same version** (`6.3.0`). Mixing versions causes runtime crashes. Pin exactly, never floating (`^6.3.0`, `6.x`).
 - Run a fresh install after pinning: `rm -rf node_modules && npm install`, then `pod install --repo-update` (iOS) and `./gradlew --refresh-dependencies` (Android) as needed.
 - See [`../sdk-versions.md`](../sdk-versions.md) for the canonical version table and [`./migration-v6.md`](./migration-v6.md) for the full v5 → v6 old→new mapping.
 

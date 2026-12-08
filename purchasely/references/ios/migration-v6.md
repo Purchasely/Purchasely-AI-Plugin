@@ -30,18 +30,18 @@ Version 6.0.0 (stable GA) introduces a fluent initialization builder, a granular
 
 ## Dependency
 
-Bump the Purchasely iOS package to `6.2.0` (latest stable; no breaking API change between 6.0.0 and 6.2.0).
+Bump the Purchasely iOS package to `6.3.0` (latest stable; 6.3.0 removes no public API, but a `switch` over `PLYEvent` or a custom `PLYPresentation` conformer can need an edit). After migrating, see [What 6.3.0 adds](api-reference.md#what-630-adds) in `api-reference.md`, including "Changes that can need code".
 
 **Swift Package Manager** (primary) — in `Package.swift` or the Xcode package list:
 
 ```swift
-.package(url: "https://github.com/Purchasely/Purchasely-iOS", from: "6.2.0")
+.package(url: "https://github.com/Purchasely/Purchasely-iOS", from: "6.3.0")
 ```
 
 **CocoaPods** — in the `Podfile`:
 
 ```ruby
-pod 'Purchasely', '~> 6.2'
+pod 'Purchasely', '~> 6.3'
 ```
 
 CocoaPods and binary distribution are published from the `Purchasely/Purchasely-iOS` repo; the SDK's own dev repo is SPM-only.
@@ -389,6 +389,8 @@ The `ply/products/*` and `ply/plans/*` deeplink formats are **removed** in v6, a
 | `app_scheme://ply/products/PRODUCT_ID` | `app_scheme://ply/placements/PLACEMENT_ID` |
 | `app_scheme://ply/plans/PLAN_ID` | `app_scheme://ply/placements/PLACEMENT_ID` |
 
+Since 6.3.0 the SDK also handles `app_scheme://ply/restore`. It restores purchases like the paywall Restore button. It works in Full mode only and the SDK ignores it in Observer mode. Deeplinks must be allowed.
+
 ## 8. Objective-C migration
 
 | v5 (Objective-C) | v6 (Objective-C) |
@@ -436,6 +438,10 @@ These v5 signatures are identical in v6 — leave them alone:
 ## Upgrading from 6.0.x / 6.1.x to 6.2.0
 
 6.2.0 has no breaking API change. One behavior changes: before 6.2.0 the SDK put the anonymous user id in `appAccountToken` / `applicationUsername`. Since 6.2.0 it puts a new random UUID for each purchase (the purchase context token, used to attribute the purchase). A server that reads this field to identify the user must use its own user mapping or Purchasely webhooks instead.
+
+## Upgrading to 6.3.0
+
+6.3.0 removes no public API. Two source changes can need code: a Swift `switch` over `PLYEvent` or `PLYEventProperty` with no `default` must handle the new cases, and a type of the app that conforms to `PLYPresentation` must add `exposed()`. The old `.ply_purchasedSubscription` notification is deprecated: move to `addUserSubscriptionStatusDelegate(_:)`. See [What 6.3.0 adds](api-reference.md#what-630-adds).
 
 ## Migration checklist
 

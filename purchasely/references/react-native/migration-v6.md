@@ -1,11 +1,11 @@
 # React Native — Migrating to the Purchasely 6.0 API
 
 > **Published as stable GA.** The React Native v6 API shipped in `6.0.0` and the
-> current install target is `react-native-purchasely: 6.2.0` (and the matching
+> current install target is `react-native-purchasely: 6.3.0` (and the matching
 > `@purchasely/react-native-purchasely-google` / `-android-player` / `-amazon` /
-> `-huawei` packages), live on npm alongside the native iOS `Purchasely 6.2.0`
-> and Android `io.purchasely:core 6.2.0` stable SDKs. See
-> [After 6.0.0](#after-600) for what 6.1.0, 6.1.1 and 6.2.0 add. The builder-based API
+> `-huawei` packages), live on npm alongside the native iOS `Purchasely 6.3.0`
+> and Android `io.purchasely:core 6.3.0` stable SDKs. See
+> [After 6.0.0](#after-600) for what 6.1.0, 6.1.1, 6.2.0 and 6.3.0 add. The builder-based API
 > documented below (`Purchasely.builder`, `Purchasely.presentation`,
 > `Purchasely.interceptAction`) is the current published surface — the v5
 > paywall API (`Purchasely.start({...})`, `fetchPresentation` /
@@ -69,10 +69,11 @@ A paywall is now called a **Presentation** (or *Screen*).
 
 ## Migration checklist
 
-1. Bump all five npm packages to **`6.2.0`** (`--save-exact` recommended;
-   `6.2.0` is stable GA so a caret range now resolves fine, but an exact pin
+1. Bump all five npm packages to **`6.3.0`** (`--save-exact` recommended;
+   `6.3.0` is stable GA so a caret range now resolves fine, but an exact pin
    keeps every Purchasely package in lockstep). `rm -rf node_modules && npm
-   install`, then `pod install --repo-update`. Bump the Android host
+   install`, then `pod install --repo-update` (CocoaPods 1.13 or later; remove `pod 'Purchasely'`
+   from the app `Podfile`, see [`integration.md`](./integration.md#ios-setup)). Bump the Android host
    `minSdkVersion` to **23** (was 21) and `compileSdk` to 35.
 2. Replace `Purchasely.start({...})` / `startWithAPIKey(...)` with the
    `Purchasely.builder(apiKey)…start()` chain. **Add `.runningMode('full')`
@@ -493,7 +494,9 @@ exactly as in v5:
 - **Listeners**: `addEventListener` / `removeEventListener` (aliases
   `listenToEvents` / `stopListeningToEvents`),
   `addPurchasedListener` / `removePurchasedListener` (aliases
-  `listenToPurchases` / `stopListeningToPurchases`),
+  `listenToPurchases` / `stopListeningToPurchases`; **deprecated since 6.3.0**,
+  use `addUserSubscriptionStatusListener`),
+  `addUserSubscriptionStatusListener` / `removeUserSubscriptionStatusListener` (new in 6.3.0),
   `addUserAttributeSetListener` / `removeUserAttributeSetListener`,
   `addUserAttributeRemovedListener` / `removeUserAttributeRemovedListener`,
   `setUserAttributeListener` / `clearUserAttributeListener`.
@@ -520,10 +523,10 @@ exactly as in v5:
 > `userSubscriptionsHistory()`.
 
 > **Native dependency.** This React Native release targets the Purchasely v6 native
-> SDKs (iOS `Purchasely 6.2.0`, Android `io.purchasely:core 6.2.0`),
-> published as stable GA releases on CocoaPods / Maven Central. See
+> SDKs (iOS `Purchasely 6.3.0`, Android `io.purchasely:core 6.3.0`),
+> published as stable GA releases (iOS through SwiftPM inside the `react-native-purchasely` pod, Android on Maven Central). See
 > [`../sdk-versions.md`](../sdk-versions.md) for the canonical pins. The published
-> **React Native** packages are all `6.2.0`, pinned exactly to those native
+> **React Native** packages are all `6.3.0`, pinned exactly to those native
 > versions for cross-package alignment. The v5 to v6 mapping below is unchanged
 > since `6.0.0` (native pins at `6.0.0`: iOS `6.0.0`, Android `6.0.1`).
 
@@ -542,7 +545,8 @@ GA added a few React Native surfaces that didn't exist at `6.0.0-rc.3`:
 - **`userSubscriptionsHistory({ invalidateCache })`** — same cache-bypass
   option as `userSubscriptions`.
 - **`restoreAllProducts` / `silentRestoreAllProducts({ timeout })`** — optional
-  timeout in **milliseconds**.
+  timeout in **milliseconds**. From 6.3.0 on Android, both reject when Google Play
+  Billing is unavailable (6.2 resolved `false`). Wrap the call in `try/catch`.
 - **`builder().automaticDeeplinkHandling(bool)`** — Android-only builder
   option.
 - **`getDynamicOfferings()`** now round-trips `billingPlanType`.
@@ -557,15 +561,17 @@ GA added a few React Native surfaces that didn't exist at `6.0.0-rc.3`:
 
 ## After 6.0.0
 
-Three releases followed `6.0.0`. They are additive: an existing `6.0.0`
-integration needs no code change, except one TypeScript typing change in `6.1.0`.
-The full samples are in [`integration.md`](./integration.md#after-600-what-610-611-and-620-add).
+Four releases followed `6.0.0`. They are additive: an existing `6.0.0`
+integration needs no code change, except one TypeScript typing change in `6.1.0`
+and the iOS install change in `6.3.0`.
+The full samples are in [`integration.md`](./integration.md#after-600-what-610-611-620-and-630-add).
 
 | Bridge | Native iOS | Native Android |
 |--------|------------|----------------|
 | `6.1.0` | `6.1.0` | `6.1.0` |
 | `6.1.1` | `6.1.2` | `6.1.1` |
 | `6.2.0` | `6.2.0` | `6.2.0` |
+| `6.3.0` | `6.3.0` | `6.3.0` |
 
 The iOS deployment target (15.1) and the Android `minSdkVersion` (23) did not
 change.
@@ -610,6 +616,23 @@ change.
 - Every purchase is linked to the paywall, placement, campaign and A/B test that
   started it, and audiences see active and expired subscriptions, web
   subscriptions included (native 6.2.0).
+
+### 6.3.0
+
+- `Purchasely.addUserSubscriptionStatusListener(callback)` returns an
+  `EmitterSubscription`. `addPurchasedListener`, `removePurchasedListener`,
+  `listenToPurchases` and `stopListeningToPurchases` are **deprecated**.
+- `EXPERIMENT_ASSIGNED` and `EXPERIMENT_EXPOSED` events, with `experiment_id` and
+  `experiment_variant_id`. A presentation of type `DEACTIVATED` has `exposed()`.
+- `PLYDataProcessingPurpose.SUPPORT_INVESTIGATION`.
+- **iOS install change.** The iOS SDK comes from SwiftPM inside the
+  `react-native-purchasely` pod. Remove `pod 'Purchasely'`. CocoaPods 1.13 or
+  later.
+- **Android.** `restoreAllProducts` and `silentRestoreAllProducts` reject when
+  Google Play Billing is unavailable. Billing Library 9.1.0.
+- `requestId`: each `preload()` assigns a new one. A mounted `PLYPresentationView`
+  keeps the `requestId` it had at mount.
+- Full details are in [`integration.md`](./integration.md#after-600-what-610-611-620-and-630-add).
 
 ---
 

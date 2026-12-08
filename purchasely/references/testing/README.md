@@ -88,7 +88,7 @@ A device account must be **both** to fully test: Internal Tester to install, Lic
 | `BillingResult.DEVELOPER_ERROR` / products empty | App not uploaded to a tester track yet, or the device account isn't a License Tester |
 | Purchases work but Purchasely shows no subscription | API key mismatched (Dev vs Prod), or the Google Service Account in the Console doesn't have access to the publisher account |
 | Sandbox purchase actually charged the card | Account is **not** a License Tester for this app — remove the payment method or add the tester immediately |
-| After GPBL v8 migration, prices empty | See [google-play-billing-v8](../troubleshooting/error-codes.md#google-play-billing-v8) — use `billing-ktx` |
+| After GPBL v8 migration, prices empty (SDK 5.4.0 to 5.7.x) | See [Google Play Billing](../troubleshooting/error-codes.md#google-play-billing-sdk-5x-fix-and-sdk-6-versions): use `billing-ktx`. SDK 6 includes its own Billing version; do not force one |
 
 ---
 

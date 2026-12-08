@@ -1,6 +1,6 @@
 # iOS API Reference
 
-> Documents the **v6** (stable GA, latest native iOS SDK **6.2.0**) public surface (Swift + Objective-C). Migrating from v5? See [`migration-v6.md`](migration-v6.md) and the legacy [`v5-api-reference.md`](v5-api-reference.md). Universal concepts (running modes, log levels, presentation types) also live in [`../concepts/`](../concepts/README.md).
+> Documents the **v6** (stable GA, latest native iOS SDK **6.3.0**) public surface (Swift + Objective-C). Migrating from v5? See [`migration-v6.md`](migration-v6.md) and the legacy [`v5-api-reference.md`](v5-api-reference.md). Universal concepts (running modes, log levels, presentation types) also live in [`../concepts/`](../concepts/README.md).
 
 ## Initialization — fluent builder
 
@@ -61,6 +61,8 @@ Purchasely
 | `handleDeeplink(_:)` | unset — pass a cold-start deeplink to display once the SDK has started |
 | `appAnonymousUserId(_:)` / `appAnonymousUserId(_:override:)` | unset — since `6.1.0`. Takes a `UUID?`. The SDK keeps an id already on the device unless `override: true` |
 | `proxy()` / `proxy(api:)` | off — since `6.1.0`. `proxy()` routes API traffic through `https://svc.purchasely.io`; `proxy(api: URL?)` takes your own `https` URL |
+| `showsPromotedInAppPurchasePaywall(_:)` | unset. Takes a `Bool`. Replaces the deprecated `setShowPromotedInAppPurchasePaywall(_:)` |
+| `appTechnology(_:)` | unset. Takes a `PLYAppTechnology` (`.native`, `.reactNative`, `.flutter`, `.cordova`, `.unity`, `.macCatalyst`). For bridges: a native app does not set it |
 | `webRedemptionDelegate(_:appHandlesRedemptionAlert:)` | unset — since `6.1.0`. `PLYWebRedemptionDelegate.webRedemptionCompleted(result:)` receives the web redemption result on the main thread. `appHandlesRedemptionAlert` defaults to `false` (the SDK shows its own popin) |
 
 > 📘 The pre-`start` class funcs `setEnvironment(_:)`, `setShowPromotedInAppPurchasePaywall(_:)`, `setAppTechnology(_:)`, `setSdkBridgeVersion(_:)`, `setThemeMode(_:)` are **deprecated** (removal in v7). Use the chain modifiers instead.
@@ -172,6 +174,8 @@ do {
 | `completion:` | The paywall was dismissed | `.onDismissed { outcome in … }` |
 
 `.onCloseRequested` fires on the close *request*; the final dismissal with the outcome still arrives via `.onDismissed`. This mirrors the Android builder's `onCloseRequested { }` hook.
+
+For an inline paywall (a view the app owns), since 6.3.0: when the paywall asks to close, the SDK calls `onCloseRequested`. The app removes the view. `onDismissed` follows the real removal. The removal must be idempotent, because the app can call it twice. If the app sets no `onCloseRequested`, the SDK calls `onDismissed` at once as in 6.2, but it no longer navigates the app screen.
 
 ```swift
 PLYPresentationBuilder.from(placementId: "ONBOARDING")
@@ -319,6 +323,8 @@ You can also hand a cold-start deeplink to the SDK at initialization:
 Purchasely.apiKey("YOUR_API_KEY").handleDeeplink(url).start { error in }
 ```
 
+Deeplinks the SDK handles include `ply/presentations/{ID}`, `ply/placements/{ID}`, `ply/flows`, `ply/redeem` and, since 6.3.0, `ply/restore`. `<your_scheme>://ply/restore` restores purchases like the paywall Restore button. It works in Full mode only and the SDK ignores it in Observer mode. Deeplinks must be allowed.
+
 ### `Purchasely.allowDeeplink(_:)` / `Purchasely.allowCampaigns(_:)`
 
 In v6, deeplinks display **immediately** by default. Defer them (e.g. during onboarding) and re-enable when ready. Replaces `readyToOpenDeeplink(_:)`, which was **removed** in v6.
@@ -390,6 +396,14 @@ Purchasely.setUserAttribute(withIntValue: 30, forKey: "age")
 Purchasely.setUserAttribute(withDoubleValue: 175.5, forKey: "height")
 Purchasely.setUserAttribute(withBoolValue: true, forKey: "is_premium")
 Purchasely.setUserAttribute(withDateValue: Date(), forKey: "signup_date")
+```
+
+Read an attribute back with `Purchasely.getUserAttribute(for:)`. It returns `nil` when the key is not set.
+
+```swift
+@objc public static func getUserAttribute(for key: String) -> Any?
+
+let age = Purchasely.getUserAttribute(for: "age")
 ```
 
 To set multiple attributes at once:
@@ -522,6 +536,24 @@ class MyEventDelegate: PLYEventDelegate {
 Purchasely.setEventDelegate(MyEventDelegate())
 ```
 
+Two related calls:
+
+```swift
+// A closure instead of a delegate
+@objc public class func setEventCallback(_ callback: @escaping (PLYEvent, [String: Any]?) -> ())
+
+// Remove the event delegate
+@objc public class func removeEventDelegate()
+```
+
+To receive the SDK log messages, add a logger that conforms to `PLYLogging`:
+
+```swift
+@objc public class func addLogger(_ logger: PLYLogging)
+
+// PLYLogging requires: func messageLogged(message: PLYMessage)
+```
+
 > Delegate callbacks fire on unknown threads. Hop to the main actor via `Task { @MainActor in … }` (not `DispatchQueue.main.async`) when mutating UI state.
 
 ### `Purchasely.setUserAttributeDelegate(_:)`
@@ -569,6 +601,114 @@ The other `signPromotionalOffer` overloads (`storeProductId:storeOfferId:success
 
 Since native iOS SDK `6.2.0`. Records that the user refused to share consumption data with Apple for refund requests. It is not part of `.allNonEssentials`. `revokeDataProcessingConsent(for:)` replaces the whole list on each call: pass every refused purpose in the same call.
 
+## `PLYPlan` price and offer members
+
+These members of `PLYPlan` are public on iOS. The `language` argument is optional (`nil` uses the device language).
+
+| Member | Type |
+|--------|------|
+| `localizedFullPrice(language:)` | `String?` |
+| `localizedPeriod(language:)` | `String?` |
+| `hasIntroductoryPrice` | `Bool` |
+| `introAmount` | `NSDecimalNumber?` |
+| `localizedFullIntroductoryPrice(language:)` | `String?` |
+| `localizedIntroductoryPrice(language:)` | `String?` |
+| `localizedIntroductoryPeriod(language:)` | `String?` |
+| `introductoryDuration(language:)` | `Int` (`0` when there is no intro offer) |
+| `hasFreeTrial` | `Bool` (the intro offer price is `0`) |
+| `hasPromoOffers` | `Bool` |
+
+## What 6.3.0 adds
+
+### Subscription status delegate
+
+`PLYUserSubscriptionStatusDelegate` reports the subscription status of the user. It works in Full and in Observer mode.
+
+```swift
+@objc public protocol PLYUserSubscriptionStatusDelegate: AnyObject {
+    func userSubscriptionStatusUpdated(_ status: PLYUserSubscriptionStatus)
+}
+
+@objc public class func addUserSubscriptionStatusDelegate(_ delegate: PLYUserSubscriptionStatusDelegate)
+@objc public class func removeUserSubscriptionStatusDelegate(_ delegate: PLYUserSubscriptionStatusDelegate)
+```
+
+```swift
+final class SubscriptionStatusObserver: PLYUserSubscriptionStatusDelegate {
+    func userSubscriptionStatusUpdated(_ status: PLYUserSubscriptionStatus) {
+        switch status.reason {
+        case .none:        break   // status call: nothing changed
+        case .purchased:   break
+        case .restored:    break
+        case .expired:     break
+        case .webRedeemed: break
+        @unknown default:  break
+        }
+        // status.isActive: true when the user has one or more active subscriptions
+        // status.subscription: PLYSubscription?
+    }
+}
+
+let observer = SubscriptionStatusObserver()   // keep a strong reference
+Purchasely.addUserSubscriptionStatusDelegate(observer)
+// later
+Purchasely.removeUserSubscriptionStatusDelegate(observer)
+```
+
+- The SDK holds the delegate weakly. Keep your own strong reference.
+- The SDK calls the delegate on the main thread.
+- A status call comes once when the status is known (reason `.none`). Then one call comes for each change, and on login and logout.
+- `subscription` is `nil` only in a status call for a user with no subscription (`isActive` is `false`).
+- `isActive` ignores non-consumables.
+- `Notification.Name.ply_purchasedSubscription` is deprecated. The SDK still posts it in 6.3.0. Move to the delegate.
+
+### `ply/restore` deeplink
+
+See [Deeplinks](#deeplinks). Full mode only.
+
+### Campaign experiments
+
+A campaign can run an experiment. One variant can show no screen, and a holdout group can exist. The SDK sends two new events: `.experimentAssigned` and `.experimentExposed`. It adds two event properties: `PLYEventProperty.experimentId` and `.experimentVariantId`. Two new built-in attributes exist: `ply_experiments` (a list) and `ply_holdout`.
+
+The variant without a screen arrives as a presentation of type `.deactivated`.
+
+- `display()` opens no screen and returns once through the dismiss callback with an empty outcome (no plan, no error). The SDK records the exposure itself.
+- For an inline placement, the app does not call `display()`. Call `presentation.exposed()` once, at the point where the user would have seen the screen.
+- Do not call `exposed()` after `display()`: the exposure counts twice.
+- `exposed()` does something only on a `.deactivated` presentation. On any other type it logs a warning.
+
+```swift
+let presentation = try await PLYPresentationBuilder.forPlacementId("INLINE_BANNER").build().preload()
+if presentation.type == .deactivated {
+    presentation.exposed()      // once, when the user would see the banner
+} else {
+    // show presentation.swiftUIView or presentation.controller
+}
+```
+
+### Consent: `supportInvestigation`
+
+`PLYDataProcessingPurpose.supportInvestigation` means the user objects to user-level support investigations. `.allNonEssentials` now holds: `.analytics`, `.identifiedAnalytics`, `.campaigns`, `.personalization`, `.thirdPartyIntegrations`, `.supportInvestigation`. It does not hold `.refundHandling`. iOS consent now follows the Android rules: revoking `.analytics` also revokes `.identifiedAnalytics`. The SDK clears integration ids (Adjust, AppsFlyer and others) only when `.thirdPartyIntegrations` is revoked.
+
+### Inline paywall close
+
+See the `onCloseRequested` text in [Builder hooks](#builder-hooks-map-of-the-legacy-callbacks). The app owns the removal of an inline view, and the removal must be idempotent.
+
+### Changes that can need code
+
+- A Swift `switch` over `PLYEvent` or `PLYEventProperty` with no `default` must handle the new cases.
+- A type of the app that conforms to `PLYPresentation` must add `func exposed()`.
+
+### Behavior changes
+
+- Screens opened from a screen appear when ready, with no loading screen.
+- A purchase in a flow is attributed to the step that converted.
+- Events carry the user attributes of the moment they happened.
+- Display timings are more accurate. Latency dashboards can show lower values.
+- `synchronize()` and `restore()` called before `start()` return an error instead of a crash.
+- A crash on iPad rotation is fixed.
+- A Console screen setting, "Ignore device text size", turns off Dynamic Type for that screen. It reduces accessibility.
+
 ## Objective-C type changes (v5 → v6)
 
 | v5 (Objective-C) | v6 (Objective-C) |
@@ -605,7 +745,7 @@ Type read from a loaded presentation:
 |------|-------------|
 | `.normal` | Standard presentation, ready to display |
 | `.fallback` | Fallback presentation (network issue, original not found) |
-| `.deactivated` | Presentation has been deactivated in the dashboard — do not display |
+| `.deactivated` | No screen to show: deactivated in the Console, or the variant of a campaign experiment that shows no screen. Since 6.3.0, `display()` opens no screen, calls no error and no `onPresented`, and calls the dismiss callback once with an empty outcome. The SDK records the exposure at that `display()`. For an inline placement, call `exposed()` instead |
 | `.client` | Client-side presentation (render your own paywall with Purchasely data) |
 
 ## Monthly Commitment (Apple)

@@ -50,10 +50,10 @@ Read the matching file before you answer. Paths are relative to this skill (`../
 | Promotional offer, offer code, developer determined offer, offer eligibility | `concepts/promotional-offers.md` |
 | `setDynamicOffering`, runtime plan or offer override | `concepts/dynamic-offerings.md` |
 | 12-month commitment billed monthly, Google Play installments | `concepts/monthly-commitment.md` |
-| Premium gating, entitlement check, restore | `concepts/subscription-checks.md` |
+| Premium gating, entitlement check, restore, subscription status listener (`addUserSubscriptionStatusListener` / `addUserSubscriptionStatusDelegate`, 6.3.0+), `ply/restore` deeplink | `concepts/subscription-checks.md` |
 | Native subscription management page, cancellation | `concepts/subscription-management.md` |
 | Observer-mode post-purchase ordering and dismissal | `concepts/observer-mode-post-purchase.md` |
-| Consent, GDPR, privacy purposes, user deletion request | `concepts/privacy-settings.md` |
+| Consent, GDPR, privacy purposes (incl. `supportInvestigation`, 6.3.0+), user deletion request | `concepts/privacy-settings.md` |
 | Programmatic purchase from app code | `concepts/programmatic-purchases.md` |
 | Language, translation, `ply_*` system strings, `setLanguage` | `concepts/localization.md` |
 | Lottie animation | `concepts/lottie-animations.md` |
@@ -61,6 +61,7 @@ Read the matching file before you answer. Paths are relative to this skill (`../
 | Web Checkout action or flow | `concepts/web-checkout.md` |
 | Rendering engine gotchas, layout differences | `concepts/rendering-engine.md` |
 | Forwarding SDK events to a third-party tool | `concepts/analytics-integration.md` |
+| Campaign experiment, holdout, `EXPERIMENT_ASSIGNED` / `EXPERIMENT_EXPOSED`, `ply_experiments`, `ply_holdout`, `exposed()`, `DEACTIVATED` presentation (6.3.0+) | `concepts/campaigns.md`, `concepts/presentation-types.md` |
 | Custom event, `Purchasely.emit`, `track_event` action, campaign triggered by an app event, `ply_custom_events_tracked` (native 6.2.0+) | `concepts/custom-events.md` |
 | One user with subscriptions on several stores, coexistence, double billing | `cross-platform-subscriptions.md` |
 | Current SDK versions, minimum OS and API levels | `sdk-versions.md` |
@@ -82,7 +83,7 @@ Platform files (exact setup and signatures) and troubleshooting files are listed
 
 ### SDK generation rules
 
-- **Native iOS, native Android, Flutter, React Native, and Cordova use SDK v6** (native iOS is stable GA at `6.2.0`; native Android is stable GA at `6.2.0` — Android never had a `6.0.0` tag; Flutter pins `6.2.0`, pulling native iOS `6.2.0` + Android core `6.2.0`; React Native pins `6.2.0` (stable GA, npm `latest` tag), pulling native iOS `6.2.0` + Android `6.2.0`; Cordova pins `6.2.0` (stable GA, npm `latest` tag — not `@next`) and pulls native iOS `6.2.0` / Android `6.2.0`).
+- **Native iOS, native Android, Flutter, React Native, and Cordova use SDK v6** (native iOS is stable GA at `6.3.0`; native Android is stable GA at `6.3.0` — Android never had a `6.0.0` tag; Flutter pins `6.3.0`, pulling native iOS `6.3.0` + Android core `6.3.0`; React Native pins `6.3.0` (stable GA, npm `latest` tag), pulling native iOS `6.3.0` + Android `6.3.0`; Cordova pins `6.3.0` (stable GA, npm `latest` tag — not `@next`) and pulls native iOS `6.3.0` / Android `6.3.0`).
 - **Cordova is on the v6 builder API** — `Purchasely.builder(apiKey)…start()` / `Purchasely.start({...}, ok, err)`, `Purchasely.presentation` builder/request, per-action `Purchasely.interceptAction(kind, handler)`.
 - Always answer iOS / Android / Flutter / React Native / Cordova with v6 APIs.
 - Never invent signatures. If exact syntax matters, load the matching reference file before answering.
@@ -196,8 +197,8 @@ Do not generate these for v6 native, Flutter, React Native, or Cordova:
 - native `fetchPresentation`, `setPaywallActionsInterceptor`, `presentationView` / `presentationController`
 - native iOS: `Purchasely.showController(_:type:from:)`, `PLYUIControllerType`, the legacy `PLYSubscriptionViewController` ("My Subscriptions" screen), `PLYEvent.subscriptionsListViewed` / `.cancellationReasonPublished` — iOS never had a `presentSubscriptions()` method, don't invent one
 - native Android: `Purchasely.subscriptionsFragment()`, `PLYSubscriptionsFragment`, the `ply/subscriptions` and `ply/cancellation_survey` deeplinks
-- Flutter `Purchasely.start(...)`, `fetchPresentation`, `presentPresentation*`, `setPaywallActionInterceptorCallback`, `onProcessAction`, `closePresentation()`, `closeAllScreens()`, `presentSubscriptions()`
-- React Native `Purchasely.start({...})`, `fetchPresentation`, `presentPresentation*`, `setPaywallActionInterceptor`, `onProcessAction`, `closePresentation()`, `closeAllScreens()`, `presentSubscriptions()`, `readyToOpenDeeplink`, `isDeeplinkHandled`, `setDefaultPresentationResultCallback`/`Handler`. ⚠️ **`isDeeplinkHandled(uri)` was renamed to `Purchasely.handleDeeplink(uri)` on React Native** (removed with no alias, matching native iOS/Android and Flutter) — generate `handleDeeplink`, never `isDeeplinkHandled`.
+- Flutter `Purchasely.start(...)`, `fetchPresentation`, `presentPresentation*`, `setPaywallActionInterceptorCallback`, `onProcessAction`, `closePresentation()`, `presentSubscriptions()`
+- React Native `Purchasely.start({...})`, `fetchPresentation`, `presentPresentation*`, `setPaywallActionInterceptor`, `onProcessAction`, `closePresentation()`, `presentSubscriptions()`, `readyToOpenDeeplink`, `isDeeplinkHandled`, `setDefaultPresentationResultCallback`/`Handler`. ⚠️ **`isDeeplinkHandled(uri)` was renamed to `Purchasely.handleDeeplink(uri)` on React Native** (removed with no alias, matching native iOS/Android and Flutter) — generate `handleDeeplink`, never `isDeeplinkHandled`.
 - Cordova `Purchasely.start(apiKey, stores, storeKit1, userId, logLevel, runningMode, ok, err)` (positional), `fetchPresentation*`, `presentPresentation*`, `presentProductWithIdentifier`, `presentPlanWithIdentifier`, `setPaywallActionInterceptor` + `onProcessAction`, `PaywallAction`, `readyToOpenDeeplink`, `isDeeplinkHandled`, `setDefaultPresentationResultHandler`, `presentSubscriptions()`, `showPresentation()`, `hidePresentation()` — all removed in Cordova 6.0.0 in favour of `Purchasely.builder(...)`/options-object `start`, `Purchasely.presentation`, `Purchasely.interceptAction`, `.allowDeeplink(true)`, `Purchasely.handleDeeplink(uri)`, and `setDefaultPresentationDismissHandler`.
 - Do not generate `purchase(planId:)`, `Purchasely.purchase({ planId })`, or generic `Purchasely.purchase(...)`
 - `PLYAttribute.oneSignalPlayerId` — removed with no alias; use `.oneSignalExternalId` / `.oneSignalUserId`. The backend audience key also changed (`onesignal_player_id` → `onesignal_external_id`) — any audience rule still keyed on the old value stops receiving data silently.

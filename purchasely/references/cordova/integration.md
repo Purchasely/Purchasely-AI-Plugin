@@ -11,21 +11,21 @@
 > - [`../concepts/user-attributes-targeting.md`](../concepts/user-attributes-targeting.md) — audience targeting + GDPR consent
 > - [`../concepts/privacy-settings.md`](../concepts/privacy-settings.md) — `revokeDataProcessingConsent` and privacy purposes
 > - [`../concepts/subscription-checks.md`](../concepts/subscription-checks.md) — gating premium content, restore purchases
-> - [`../sdk-versions.md`](../sdk-versions.md) — latest stable versions (pin to **6.2.0** for Cordova)
+> - [`../sdk-versions.md`](../sdk-versions.md) — latest stable versions (pin to **6.3.0** for Cordova)
 > - [`./migration-v6.md`](./migration-v6.md) — full v5 → v6 API mapping if migrating an existing integration
 
-**Cordova is on the v6 builder API** (`Purchasely.builder`, `Purchasely.presentation`, `Purchasely.interceptAction`) as a **stable** release (npm `latest`, not `@next`) — pulling native iOS `Purchasely 6.2.0` / Android `io.purchasely:core 6.2.0` at plugin 6.2.0 (6.1.0 pulled 6.1.0 / 6.1.0, 6.1.1 pulled iOS 6.1.2 / Android 6.1.1).
+**Cordova is on the v6 builder API** (`Purchasely.builder`, `Purchasely.presentation`, `Purchasely.interceptAction`) as a **stable** release (npm `latest`, not `@next`) — pulling native iOS `Purchasely 6.3.0` / Android `io.purchasely:core 6.3.0` at plugin 6.3.0 (6.2.0 pulled 6.2.0 / 6.2.0, 6.1.0 pulled 6.1.0 / 6.1.0, 6.1.1 pulled iOS 6.1.2 / Android 6.1.1).
 
 ## Installation
 
-Requirements: iOS 13.4+ (the native xcframework floor), Android minSdk 23, compileSdk 36, targetSdk 35, `cordova >=11.0.0`, `cordova-android >=12.0.0`. The bridge did not change these floors between 6.0.0 and 6.2.0. Pin all packages to **6.2.0** (see [`../sdk-versions.md`](../sdk-versions.md)).
+Requirements: iOS 13.4+ (the native xcframework floor), Android minSdk 23, compileSdk 36, targetSdk 35, `cordova >=11.0.0`, `cordova-android >=12.0.0`. The bridge did not change these floors between 6.0.0 and 6.3.0. Pin all packages to **6.3.0** (see [`../sdk-versions.md`](../sdk-versions.md)).
 
 ```bash
 # Core plugin
-cordova plugin add @purchasely/cordova-plugin-purchasely@6.2.0
+cordova plugin add @purchasely/cordova-plugin-purchasely@6.3.0
 
 # Google Play — required if targeting Google Play Store
-cordova plugin add @purchasely/cordova-plugin-purchasely-google@6.2.0
+cordova plugin add @purchasely/cordova-plugin-purchasely-google@6.3.0
 ```
 
 **CRITICAL: All Purchasely packages must be at the exact same version.**
@@ -108,10 +108,17 @@ request.preload().then(function(loaded) {
       });
       break;
     case Purchasely.PresentationType.deactivated:
-      // Do NOT display
+      // No screen for this user (for example the variant of a campaign experiment).
+      // Option 1: call request.display(). It opens no screen, returns no error, does not
+      // call onPresented, and resolves once with an empty outcome. The SDK records the exposure.
+      // Option 2: do not call display(). Call Purchasely.exposed(loaded) once instead
+      // (see "Experiments and exposure (6.3.0)").
       break;
     case Purchasely.PresentationType.client:
-      // Use your own UI with Purchasely plan data
+      // Use your own UI with Purchasely plan data, then report it with
+      // Purchasely.clientPresentationDisplayed(loaded) and
+      // Purchasely.clientPresentationClosed(loaded) (see "CLIENT presentations (6.3.0)").
+      // display() on a CLIENT presentation opens nothing and resolves once.
       showCustomPaywall(loaded.plans);
       break;
   }
@@ -321,9 +328,9 @@ Purchasely.synchronize(
 
 Fire-and-forget calls (`Purchasely.synchronize()`, no args) still work.
 
-## What 6.1.0, 6.1.1 and 6.2.0 add
+## What 6.1.0, 6.1.1, 6.2.0 and 6.3.0 add
 
-Plugin 6.1.0, 6.1.1 and 6.2.0 are additive. An existing 6.0.0 integration needs no code change, except for one value change (see [SubscriptionSource value change](#subscriptionsource-value-change-610)). Native pins: 6.1.0 = iOS `6.1.0` / Android `6.1.0`, 6.1.1 = iOS `6.1.2` / Android `6.1.1`, 6.2.0 = iOS `6.2.0` / Android `6.2.0`. The plugin has no inline or embedded presentation view in 6.2.0. Do not promise one.
+Plugin 6.1.0, 6.1.1, 6.2.0 and 6.3.0 are additive. An existing 6.0.0 integration needs no code change, except for one value change (see [SubscriptionSource value change](#subscriptionsource-value-change-610)). Native pins: 6.1.0 = iOS `6.1.0` / Android `6.1.0`, 6.1.1 = iOS `6.1.2` / Android `6.1.1`, 6.2.0 = iOS `6.2.0` / Android `6.2.0`, 6.3.0 = iOS `6.3.0` / Android `6.3.0`. The plugin has no inline or embedded presentation view in 6.3.0. Do not promise one.
 
 ### Web redemption listener (6.1.0)
 
@@ -391,7 +398,7 @@ Purchasely.signPromotionalOfferWithToken('product_id', 'offer_id', null,
 );
 ```
 
-`signPromotionalOffer(storeProductId, storeOfferId, success, error)` is **deprecated**. It signs over the anonymous user id, so Apple rejects a purchase that carries another value. On Android both methods call `success` with no value and sign nothing, so shared code can call them on both platforms.
+`signPromotionalOffer(storeProductId, storeOfferId, success, error)` is **deprecated** since 6.2.0. It signs over the anonymous user id, so Apple rejects a purchase that carries another value. On Android both methods call `success` with no value and sign nothing, so shared code can call them on both platforms.
 
 ### `refundHandling` consent purpose (6.2.0, iOS only)
 
@@ -413,11 +420,119 @@ Purchasely.revokeDataProcessingConsent([
 | Web checkout (Stripe) | `4`, named `none` in JS | `4`, named `webCheckoutStripe` | `4` |
 | No source | `4` | `5` | `5` |
 
+### Subscription status listener (6.3.0)
+
+`Purchasely.addUserSubscriptionStatusListener(success, error)` reports the subscription status of the user. It works in Full mode and in Observer mode. The `success` callback receives `{ isActive, reason, subscription }`:
+
+- `isActive` is `true` when the user has one or more active subscriptions.
+- `reason` is `'PURCHASED'`, `'RESTORED'`, `'EXPIRED'` or `'WEB_REDEEMED'`. It is `null` for a status call.
+- `subscription` has the same shape as one item of `userSubscriptions()`. It is `null` in a status call for a user with no subscription.
+
+The SDK calls `success` once with the current status when the SDK knows it, then at each change, and on login and logout. A second call to `addUserSubscriptionStatusListener` replaces the first callback. There is one listener at a time.
+
+```javascript
+Purchasely.addUserSubscriptionStatusListener(
+  function(status) {
+    updatePremiumUi(status.isActive);
+    if (status.reason === 'PURCHASED') {
+      showThankYou(status.subscription);
+    }
+  },
+  function(error) {
+    console.error('Subscription status error:', error);
+  }
+);
+
+// Later, to stop receiving the status:
+Purchasely.removeUserSubscriptionStatusListener();
+```
+
+`Purchasely.purchasedSubscription(success, error)` is **deprecated** since 6.3.0 and logs one warning. Use the status listener instead: it reports the status and the reason, not only a purchase or a restore.
+
+### Experiments and exposure (6.3.0)
+
+A campaign can run an experiment. One variant of the experiment shows no screen. The SDK serves that variant as a presentation of type `Purchasely.PresentationType.deactivated`. Two new events carry the experiment: `EXPERIMENT_ASSIGNED` and `EXPERIMENT_EXPOSED`. They have the properties `experiment_id` and `experiment_variant_id`. Two new built-in attributes exist: `ply_experiments` (a list) and `ply_holdout`.
+
+- `display()` on a `deactivated` presentation opens no screen and returns no error. It does not call `onPresented`. It resolves once with an empty outcome (the presentation, no plan, no error). The SDK records the exposure at that `display()`.
+- If the app preloads a `deactivated` presentation and does not call `display()`, call `Purchasely.exposed(presentation, success, error)` once, at the point where the user would have seen the screen. Pass the object that `preload()` returned. Do not call `exposed()` after `display()`: the exposure would count twice. The SDK ignores `exposed()` for other presentation types. Another value than a `preload()` object fails with `ARG_INVALID`.
+
+```javascript
+request.preload().then(function(loaded) {
+  if (loaded.type === Purchasely.PresentationType.deactivated) {
+    // The user reaches the place where the paywall would show.
+    Purchasely.exposed(loaded, function() {}, function(error) {
+      console.error('exposed failed:', error);
+    });
+  }
+});
+```
+
+### CLIENT presentations (6.3.0)
+
+For a presentation of type `Purchasely.PresentationType.client` (Build Your Own Screen), `display()` opens nothing when no custom screen exists, and resolves once. The app shows its own screen. Report it to Purchasely with the object that `preload()` returned:
+
+```javascript
+Purchasely.clientPresentationDisplayed(loaded, onOk, onError); // the screen appears
+Purchasely.clientPresentationClosed(loaded, onOk, onError);    // the screen goes away
+```
+
+Both calls fail with `ARG_INVALID` for a value that `preload()` did not return.
+
+### `supportInvestigation` consent purpose (6.3.0)
+
+`Purchasely.DataProcessingPurpose.supportInvestigation` is the string `'SUPPORT_INVESTIGATION'`. The user objects to user-level support investigations. `allNonEssentials` includes it. On iOS, `allNonEssentials` is now: analytics, identifiedAnalytics, campaigns, personalization, thirdPartyIntegrations, supportInvestigation. It does not include `refundHandling`. iOS consent now follows the Android rules: a revoked `analytics` also revokes `identifiedAnalytics`, and the integration ids (Adjust, AppsFlyer and others) clear only when `thirdPartyIntegrations` is revoked. On Android, to send a refusal that an older SDK stored, call `revokeDataProcessingConsent` again with `allNonEssentials`.
+
+### Platform notes (6.3.0)
+
+- Android: `restoreAllProducts` and `silentRestoreAllProducts` call the `error` callback when Google Play Billing is unavailable. 6.2.0 called `success`. Handle the `error` callback.
+- Android: 6.3.0 uses Google Play Billing Library 9.1.0. Do not force Billing 8.3.0.
+- Android: the SDK starts only when a screen of the app is open. A start in the background (push, job) waits for the next screen. User attributes and dynamic offerings that you set while the start waits are dropped: set them again after `start()` succeeds.
+- iOS: Cordova 8 uses SwiftPM. A Capacitor app can use SwiftPM or CocoaPods.
+- The `ply/restore` deeplink (`{your_scheme}://ply/restore`) restores purchases like the paywall Restore button. It works in Full mode only, and needs deeplinks allowed.
+
 ### Other behavior changes
 
 - 6.1.0: a listener that is removed or replaced now closes its Cordova callback, and all listener handles clear when the WebView reloads (`onReset`).
 - 6.1.1: native fixes only (iOS 6.1.2, Android 6.1.1), with no JavaScript change.
+- 6.3.0: native pins iOS 6.3.0 / Android 6.3.0. New JavaScript API: the status listener, `exposed`, `clientPresentationDisplayed`, `clientPresentationClosed`.
 - 6.2.0: every purchase is attributed to the paywall, placement, campaign and A/B test that started it. Audience targeting sees active and expired subscriptions, including web subscriptions.
+
+## Other API
+
+Exported functions that the sections above do not cover. Signatures come from `www/Purchasely.js` at 6.3.0. A callback that is not shown does not exist.
+
+| Function | Notes |
+| --- | --- |
+| `addEventListener(success, error)` / `removeEventListener()` | SDK events. `addEventsListener` and `removeEventsListener` are deprecated older aliases. |
+| `addUserAttributeListener(success, error)` / `removeUserAttributeListener()` | Called when a user attribute changes. |
+| `allProducts(success, error)` | All products with their plans. |
+| `productWithIdentifier(productId, success)` | One product. No `error` argument. |
+| `planWithIdentifier(planId, success)` | One plan. No `error` argument. |
+| `isEligibleForIntroOffer(planId, success, error)` | Intro offer eligibility of a plan. |
+| `getAnonymousUserId(success, error)` | The anonymous user id. |
+| `isAnonymous(success, error)` | `true` before any `userLogin`. |
+| `restoreAllProducts(success, error)` | Restore with the SDK UI flow. On Android 6.3.0, `error` is called when Google Play Billing is unavailable. |
+| `silentRestoreAllProducts(success, error)` | Restore without UI. Same Android error rule. |
+| `userDidConsumeSubscriptionContent()` | Tell the SDK that the user consumed subscription content. |
+| `closeAllScreens(success, error)` | Close every displayed Purchasely screen. `closePresentation(success, error)` is a deprecated alias. |
+| `removeActionInterceptor(kind, success, error)` | Stop intercepting one `Purchasely.PresentationAction`. |
+| `removeAllActionInterceptors(success, error)` | Stop intercepting every action kind. |
+| `removeDefaultPresentationDismissHandler()` | Remove the handler set with `setDefaultPresentationDismissHandler`. |
+| `setDynamicOffering(reference, planVendorId, offerVendorId, billingPlanType, success, error)` | Force a plan (and an offer) for a reference. `billingPlanType` is `Purchasely.BillingPlanType` (iOS 26.4+, Apple only). |
+| `getDynamicOfferings(success, error)` | List the dynamic offerings. |
+| `removeDynamicOffering(reference)` / `clearDynamicOfferings()` | Remove one, or all. |
+| `getBuiltInAttributes(success, error)` / `getBuiltInAttribute(key, success, error)` | Read the SDK-collected attributes. |
+| `clearBuiltInAttributes()` | Clear the built-in attributes. |
+| `userAttribute(key, success, error)` / `userAttributes(success, error)` | Read one attribute, or all. |
+| `clearUserAttribute(key)` / `clearUserAttributes()` | Clear one attribute, or all. |
+| `incrementUserAttribute(key, value)` / `decrementUserAttribute(key, value)` | `value` defaults to `1`. |
+| `setUserAttributeWithDate(key, value, processLegalBasis)` | Same shape as the `String`, `Boolean`, `Int` and `Double` setters. |
+| `setUserAttributeWithStringArray`, `...IntArray`, `...DoubleArray`, `...BooleanArray` `(key, value, processLegalBasis)` | Array attributes. |
+| `setAttribute(attribute, value)` | Set a third-party integration id. `attribute` is a `Purchasely.Attribute` value. |
+| `setDebugMode(enabled)` | Turn the SDK debug mode on or off. |
+| `setLanguage(language)` | Force the SDK language. |
+| `setLogLevel(logLevel)` | `logLevel` is a `Purchasely.LogLevel` value. |
+| `setThemeMode(mode)` | Set the theme mode of the screens. |
 
 ## Complete Integration Example
 

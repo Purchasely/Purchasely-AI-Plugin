@@ -31,6 +31,7 @@ Exposed in the SDK since **v5.4**, with the legal basis and revocability of each
 | **2** | Audience measurement, statistical analysis, journey optimization | Legitimate interest **or** consent | Yes |
 | **3** | Personalization of the journey and of the offers presented | Legitimate interest **or** consent | Yes |
 | **4** | Recommendation of offers displayed spontaneously (Campaigns) | Legitimate interest **or** consent | Yes |
+| **5** | Technical support and incident investigation at the level of the user (SDK 6.3.0+, purpose `supportInvestigation`) | Legitimate interest **or** consent | Yes |
 
 > The SDK is **not** wired to your CMP automatically. Translating the user's CMP choices into `revokeDataProcessingConsent` calls is the app's responsibility — there is no interface between the two.
 
@@ -43,7 +44,8 @@ Exposed in the SDK since **v5.4**, with the legal basis and revocability of each
 | `personalization` | Optional user attributes used for audience matching, paywall personalization, and offer customization. Essential attributes still work. |
 | `campaigns` | Automatically triggered Campaigns / in-app experiences. |
 | `thirdPartyIntegrations` | Forwarding subscription lifecycle events and subscription attributes to external integrations. |
-| `allNonEssentials` | Revokes analytics, identified analytics, personalization, campaigns, and third-party integrations in one call. |
+| `supportInvestigation` | SDK 6.3.0+ on all five platforms. Records that the user objects to user-level support investigations: the SDK sends `support-investigation` in the list of refused purposes, and Purchasely leaves this user out of those investigations. The SDK behavior on the device does not change. Names: iOS `PLYDataProcessingPurpose.supportInvestigation`, Android `PLYDataProcessingPurpose.SupportInvestigation`, Flutter `PLYDataProcessingPurpose.supportInvestigation`, React Native `PLYDataProcessingPurpose.SUPPORT_INVESTIGATION` (`'support-investigation'`), Cordova `Purchasely.DataProcessingPurpose.supportInvestigation` (`'SUPPORT_INVESTIGATION'`). |
+| `allNonEssentials` | Revokes analytics, identified analytics, personalization, campaigns, third-party integrations and (from 6.3.0) support investigation in one call. It does **not** include `refundHandling`. |
 | `refundHandling` | Native iOS SDK 6.2.0+, and the bridges 6.2.0+ (Flutter `PLYDataProcessingPurpose.refundHandling`, React Native `PLYDataProcessingPurpose.REFUND_HANDLING`, Cordova `Purchasely.DataProcessingPurpose.refundHandling`). Android ignores it, on native and on the bridges. Records that the user refused to share consumption data with Apple for refund requests. **Not** part of `allNonEssentials`. |
 
 Processing strictly required to operate subscriptions cannot be revoked through this API.
@@ -60,6 +62,10 @@ The SDK persists the choice until changed or until the app is reinstalled.
 > **Each call replaces the whole list.** `revokeDataProcessingConsent(for:)` stores the set you pass and discards the earlier one. To refuse `refundHandling` and `analytics`, pass both in one call: `Purchasely.revokeDataProcessingConsent(for: [.analytics, .refundHandling])`. `[.allNonEssentials]` does not cover `refundHandling`, so add it explicitly.
 
 On Android, an array that holds only `refundHandling` (unsupported there, so ignored) becomes an empty set and grants every purpose back.
+
+**iOS 6.3.0 aligns consent with Android.** Revoking `analytics` also revokes `identifiedAnalytics`. The SDK clears the integration ids (Adjust, AppsFlyer and similar) only when `thirdPartyIntegrations` is revoked. On iOS 6.3.0, `allNonEssentials` covers analytics, identifiedAnalytics, campaigns, personalization, thirdPartyIntegrations and supportInvestigation.
+
+**Android: send a stored refusal again (6.3.0).** A refusal that an older SDK stored does not change at the update. To send it with the new purposes, call `revokeDataProcessingConsent(setOf(PLYDataProcessingPurpose.AllNonEssentials))` again. The same tip applies on the other platforms when you rely on `allNonEssentials`.
 
 Custom events (SDK 6.2.0+ on native and on the bridges, `Purchasely.emit`) respect the `analytics` purpose: when it is revoked, the SDK sends no new custom event.
 

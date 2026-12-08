@@ -549,6 +549,118 @@ Since native Android SDK `6.2.0`. `plan.dump(): String` returns a multi-line rep
 - `PLYPurchaseResponse.expiredSubscriptions` is now `List<PLYSubscription>?` (`null` = the answer says nothing about expired subscriptions).
 - A paywall fetch without an API key fails with `PLYError.Configuration` (was `PLYError.Network`).
 
+## What `6.3.0` adds
+
+Native Android SDK `6.3.0` (latest). `6.2.1` fixed a network-change bug: it needs the `ACCESS_NETWORK_STATE` permission and API 24+.
+
+### Subscription status listener
+
+Works in Full and Observer mode. The SDK calls the listener on the main thread: once with the current status when you add it (a status call, with a `null` `reason`), then on each change, and on login and logout. Reasons: `PURCHASED`, `RESTORED`, `EXPIRED`, `WEB_REDEEMED`. Adding the same instance twice has no effect.
+
+```kotlin
+val listener = UserSubscriptionStatusListener { status ->
+    // status.isActive: true when the user has one or more active subscriptions
+    // status.reason: PLYUserSubscriptionStatusReason? (null for a status call)
+    // status.subscription: PLYSubscriptionData? (null only for a status call without subscription)
+    updateAccess(status.isActive)
+}
+Purchasely.addUserSubscriptionStatusListener(listener)
+// later, for example in onDestroy():
+Purchasely.removeUserSubscriptionStatusListener(listener)
+```
+
+Flow form. `userSubscriptionStatusFlow()` is cold: each collection registers its own listener and cancelling the collection removes it.
+
+```kotlin
+lifecycleScope.launch {
+    repeatOnLifecycle(Lifecycle.State.STARTED) {
+        Purchasely.userSubscriptionStatusFlow().collect { status ->
+            updateAccess(status.isActive)
+        }
+    }
+}
+```
+
+Signatures: `fun addUserSubscriptionStatusListener(listener: UserSubscriptionStatusListener)` and `fun removeUserSubscriptionStatusListener(listener: UserSubscriptionStatusListener)` (`@JvmStatic`); `fun userSubscriptionStatusFlow(): Flow<PLYUserSubscriptionStatus>` (not `@JvmStatic`); `fun interface UserSubscriptionStatusListener { fun onUserSubscriptionStatusUpdated(status: PLYUserSubscriptionStatus) }`; `class PLYUserSubscriptionStatus(val isActive: Boolean, val reason: PLYUserSubscriptionStatusReason?, val subscription: PLYSubscriptionData?)`.
+
+Java: `Purchasely.addUserSubscriptionStatusListener(status -> { ... })` works as a static call. Call the flow through `Purchasely.INSTANCE.userSubscriptionStatusFlow()`.
+
+Deprecated, removed in 7.0: `Purchasely.purchaseListener`, `PurchaseListener` and `Purchasely.livePurchase()`. Move to the listener or the flow.
+
+### `ply/restore` deeplink
+
+`app_scheme://ply/restore` restores purchases like the Restore button of a paywall. It works in Full mode only (the SDK ignores it in Observer mode) and needs `allowDeeplink = true`. The new public type is `PLYDeepLink.Restore(override val source: String)`.
+
+### Campaign experiments
+
+A campaign can run an experiment. One variant shows no screen: the SDK serves it as a presentation of type `PLYPresentationType.DEACTIVATED`.
+
+- New events `PLYEvent.ExperimentAssigned` (name `EXPERIMENT_ASSIGNED`) and `PLYEvent.ExperimentExposed` (name `EXPERIMENT_EXPOSED`). Their properties carry `experiment_id` and `experiment_variant_id`. The SDK builds them: the app only reads them.
+- New built-in attributes `ply_experiments` and `ply_holdout`.
+- `display()` on a `DEACTIVATED` presentation opens no screen and sends no error. `onPresented` is not called. The dismiss callback receives one empty outcome (no purchase result, no plan, no error). The SDK records the exposure at that `display()`.
+- `display()` on a `CLIENT` presentation without a custom screen provider also opens nothing and returns once.
+- `presentation.exposed()` (`fun exposed()` on the loaded `PLYPresentation`): call it once when the app preloads a `DEACTIVATED` presentation for an inline placement and does not call `display()`, at the moment the user would have seen the screen. Do not call it after `display()`: the exposure counts twice. It never throws and does nothing when the presentation serves no experiment.
+
+```kotlin
+val presentation = PLYPresentation { placementId("inline_banner") }.preload()
+if (presentation.type == PLYPresentationType.DEACTIVATED) {
+    presentation.exposed()      // the variant without a screen: record the exposure
+} else {
+    showInline(presentation)
+}
+```
+
+### Consent purpose `SupportInvestigation`
+
+`PLYDataProcessingPurpose.SupportInvestigation` means that the user objects to user-level support investigations. `PLYDataProcessingPurpose.AllNonEssentials` includes it. To send a refusal that an older SDK stored, call `revokeDataProcessingConsent(setOf(PLYDataProcessingPurpose.AllNonEssentials))` again.
+
+### Other changes in 6.3.0
+
+- **Google Play Billing 9.1.0** (6.2.x used 8.3.0). Do not use the APIs that Billing 9 removed (`SkuDetails`, `SkuDetailsParams`, `BillingClient.SkuType`, `QueryPurchaseHistoryParams`). See [initialization.md](initialization.md).
+- **Start rule.** The SDK starts only when a screen of the app is open. Attributes and dynamic offerings set while the start waits are dropped: set them again after `start()` succeeds. `APP_STARTED` is sent only after a successful start. See [initialization.md](initialization.md).
+- **Restore without Billing.** `restoreAllProducts` and `silentRestoreAllProducts` call `onError` with `PLYError.BillingUnavailable` when Google Play Billing is unavailable (6.2 reported a false success). Handle the error.
+- **`obfuscatedProfileId`.** The Google Play `obfuscatedProfileId` now holds a purchase context token, not a hash of the user id. Do not parse it.
+- **Navigate action URLs.** For `PLYPresentationAction.Navigate`, the SDK opens `http` and `https` URLs in its web view and other schemes with the app that owns them. It blocks `javascript`, `file`, `content`, `intent` and `data` URLs.
+- **R8.** The keep rules that the SDK ships are narrower. An app that reaches SDK classes by reflection, or that uses Lottie directly, adds its own keep rules.
+- **Integration ids in events.** SDK events carry the integration ids that the app set with `Purchasely.setAttribute`. The SDK removes them when the app refuses the third-party integrations purpose.
+- **Console setting "Ignore device text size".** A screen can ignore the Android font scale. This reduces accessibility.
+
+## Source-compatibility changes in `6.3.0`
+
+- `PLYEvent` has new subclasses (`ExperimentAssigned`, `ExperimentExposed`): a `when (event)` without `else` must add an `else` branch.
+- `PLYDeepLink` has a new subclass (`Restore`): add an `else` branch to any exhaustive `when (deeplink)`.
+- `PLYDataProcessingPurpose` has a new subclass (`SupportInvestigation`): add an `else` branch to any exhaustive `when`.
+- `PLYTransition.backgroundColors?.color()` is removed. Read `backgroundColors?.light` and `backgroundColors?.dark`.
+- `Purchasely.purchaseListener`, `PurchaseListener` and `livePurchase()` are deprecated (removed in 7.0).
+
+## Other `Purchasely` members
+
+Public members that the sections above do not name. Signatures are from the `6.3.0` source. Members that are not `@JvmStatic` need `Purchasely.INSTANCE` from Java.
+
+| Member | Notes |
+|--------|-------|
+| `val sdkVersion: String` | The SDK version string. |
+| `fun isStarted(): Boolean` | `true` when the SDK is configured. You rarely need it: the SDK manages its own state. |
+| `fun isAnonymous(): Boolean` | `true` when no `userId` is logged in. |
+| `val anonymousUserId: String` | The anonymous id of the SDK, or the one set with `anonymousUserId(...)` at init. |
+| `var networkTimeOut: Long` | Network timeout in seconds. Default `10L`. |
+| `fun addLogger(logging: PLYLogging)` | Receives each SDK log. `PLYLogging` has one method, `fun messageLogged(message: PLYMessage)`. `PLYMessage(message: String, logLevel: LogLevel, date: Date, throwable: Throwable? = null)`. |
+| `fun retrieveLogs(): List<String>` | The logs that the SDK recorded. Attach them to a support request. |
+| `fun userDidConsumeSubscriptionContent()` | Sends the `SubscriptionContentUsed` event. Call it when the user uses content that a subscription unlocks. |
+| `fun restoreAllProducts(onSuccess: PLYRestoreResultHandler? = null, onError: PLYErrorHandler? = null)` | Restores purchases. `PLYRestoreResultHandler = (plan: PLYPlan?) -> Unit`, `PLYErrorHandler = (error: PLYError?) -> Unit`. Without a running mode that validates transactions, `onError` gets `PLYError.Configuration`. |
+| `fun silentRestoreAllProducts(onSuccess: PLYRestoreResultHandler? = null, onError: PLYErrorHandler? = null)` | Same, in silent mode. |
+| `fun getBuiltInAttributes(): Map<String, Any>` | All built-in attributes (`ply_*`). |
+| `fun getBuiltInAttribute(key: String): Any?` | One built-in attribute. |
+| `fun clearBuiltInAttributes()` | Clears the built-in attributes. Not `@JvmStatic`. |
+| `fun setCustomScreenProvider(provider: PLYCustomScreenProvider?)` | Supplies a screen of the app for a step of a Flow. `PLYCustomScreenProvider.onCustomScreenRequested(presentation: PLYPresentation): PLYCustomScreen?`. `PLYCustomScreen` is `PLYCustomScreen.View(view)` or `PLYCustomScreen.Fragment(fragment)`. Pass `null` to remove it. |
+| `fun clientPresentationDisplayed(presentation: PLYPresentation)` | Tell the SDK that the app shows its own screen for a `PLYPresentationType.CLIENT` presentation. The SDK logs an error for another type. |
+| `fun clientPresentationClosed(presentation: PLYPresentation)` | Tell the SDK that the app closed that screen. |
+| `suspend fun setDynamicOffering(reference: String, planVendorId: String, offerVendorId: String? = null): Boolean` | Maps a `reference` to a plan (and an offer). A callback form exists: `setDynamicOffering(reference, planVendorId, offerVendorId, callback: (Boolean) -> Unit)` (`@JvmStatic`). |
+| `suspend fun getDynamicOfferings(): List<PLYDynamicOffering>` | Reads the offerings. Callback form: `getDynamicOfferings(callback: (List<PLYDynamicOffering>) -> Unit)` (`@JvmStatic`). |
+| `fun removeDynamicOffering(reference: String)` | Removes one offering (`@JvmStatic`). `clearDynamicOfferings()` removes all. |
+
+The properties `appTechnology` and `sdkBridgeVersion` are for the cross-platform bridges: an app does not set them.
+
 ## Plan offers — intro/trial helpers renamed
 
 | Removed (v5) | Replacement (v6) |

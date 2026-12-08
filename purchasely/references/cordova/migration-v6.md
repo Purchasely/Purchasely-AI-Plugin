@@ -4,8 +4,8 @@
 > `@purchasely/cordova-plugin-purchasely: 6.0.0` (and the matching
 > `@purchasely/cordova-plugin-purchasely-google: 6.0.0`), live on npm under the
 > `latest` dist-tag alongside the native iOS `Purchasely 6.0.0` and Android
-> `io.purchasely:core 6.0.1`. The install target is now **6.2.0** (native iOS
-> `Purchasely 6.2.0`, Android `io.purchasely:core 6.2.0`); see
+> `io.purchasely:core 6.0.1`. The install target is now **6.3.0** (native iOS
+> `Purchasely 6.3.0`, Android `io.purchasely:core 6.3.0`); see
 > [After 6.0.0](#after-600). Unlike React Native / Flutter / native iOS / Android
 > (still pre-release at the time of writing), **Cordova 6.0.0 is a stable GA
 > release** — no `@next` / release-candidate tag is involved. The builder-based
@@ -79,9 +79,9 @@ A paywall is now called a **Presentation** (or *Screen*).
 ## Migration checklist
 
 1. Detect the Cordova project (`config.xml`, `plugin.xml` dependents, `www/`
-   call sites) and bump both plugins to **`6.2.0`** exactly
-   (`cordova plugin add @purchasely/cordova-plugin-purchasely@6.2.0` and
-   `...-google@6.2.0`); never a floating range. Re-run `cordova prepare`.
+   call sites) and bump both plugins to **`6.3.0`** exactly
+   (`cordova plugin add @purchasely/cordova-plugin-purchasely@6.3.0` and
+   `...-google@6.3.0`); never a floating range. Re-run `cordova prepare`.
 2. Grep for legacy v5 symbols (the ones removed below):
    `presentPresentationForPlacement`, `presentPresentationWithIdentifier`,
    `fetchPresentation`, `fetchPresentationForPlacement`,
@@ -589,11 +589,13 @@ subscriptions without a commitment:
 - `incrementUserAttribute(key, value)` / `decrementUserAttribute(key, value)`
   default `value` to `1` when omitted.
 - `signPromotionalOffer(...)` is a **no-op on Android** (resolves without
-  signing) — it only does real work on iOS.
+  signing) — it only does real work on iOS. It is deprecated since 6.2.0.
 - `Purchasely.Attribute` gained `ONESIGNAL_USER_ID`.
 - `Purchasely.PresentationType` — `{ normal: 0, fallback: 1, deactivated: 2,
-  client: 3 }`. `deactivated` means no paywall is configured for that
-  placement (do not display); `client` means Build-Your-Own-Screen — render
+  client: 3 }`. `deactivated` means no screen for this user (no paywall is configured for
+  that placement, or the user is in the variant of a campaign experiment that
+  shows no screen). `display()` opens nothing and resolves once with an empty
+  outcome (6.3.0); `client` means Build-Your-Own-Screen — render
   your own UI from the presentation's `plans`.
 - Exported constants: `LogLevel`, `RunningMode`, `Attribute`, `PurchaseResult`,
   `PlanType`, `SubscriptionSource`, `InterceptResult`, `PresentationType`,
@@ -605,15 +607,16 @@ subscriptions without a commitment:
 
 ## After 6.0.0
 
-Plugin 6.1.0, 6.1.1 and 6.2.0 are additive. Code written for 6.0.0 keeps
+Plugin 6.1.0, 6.1.1, 6.2.0 and 6.3.0 are additive. Code written for 6.0.0 keeps
 working, except for one value change (see below). Each addition has a code
-sample in [`integration.md`](./integration.md#what-610-611-and-620-add).
+sample in [`integration.md`](./integration.md#what-610-611-620-and-630-add).
 
 | Plugin | Native iOS | Native Android | Adds |
 | --- | --- | --- | --- |
 | 6.1.0 | `6.1.0` | `6.1.0` | Web redemption listener, anonymous user id, `proxy`, `SubscriptionSource.webCheckoutStripe` |
 | 6.1.1 | `6.1.2` | `6.1.1` | Native fixes only, no JavaScript change |
 | 6.2.0 | `6.2.0` | `6.2.0` | `emit`, `signPromotionalOfferWithToken`, `refundHandling` purpose |
+| 6.3.0 | `6.3.0` | `6.3.0` | Subscription status listener, `exposed`, `clientPresentationDisplayed` / `clientPresentationClosed`, `supportInvestigation` purpose |
 
 ### 6.1.0
 
@@ -657,12 +660,31 @@ sample in [`integration.md`](./integration.md#what-610-611-and-620-add).
 - Purchases are attributed to the paywall that started them. Audience
   targeting sees active and expired subscriptions, including web ones.
 
+### 6.3.0
+
+- `Purchasely.addUserSubscriptionStatusListener(success, error)` and
+  `removeUserSubscriptionStatusListener()` report `{ isActive, reason,
+  subscription }`. They work in Full and Observer mode. A second add replaces
+  the callback. `purchasedSubscription()` is deprecated.
+- Campaign experiments: the variant without a screen is a `deactivated`
+  presentation. Use `display()` (resolves once, empty outcome) or
+  `Purchasely.exposed(presentation, success, error)` when you do not display.
+  New events `EXPERIMENT_ASSIGNED` and `EXPERIMENT_EXPOSED`.
+- `Purchasely.clientPresentationDisplayed(presentation, success, error)` and
+  `clientPresentationClosed(presentation, success, error)` exist for `client`
+  presentations.
+- `Purchasely.DataProcessingPurpose.supportInvestigation`
+  (`'SUPPORT_INVESTIGATION'`), included in `allNonEssentials`.
+- Android: `restoreAllProducts` and `silentRestoreAllProducts` call `error`
+  when Google Play Billing is unavailable.
+- iOS: Cordova 8 uses SwiftPM. Capacitor uses SwiftPM or CocoaPods.
+
 ---
 
 ## Known limitations
 
-Cordova (6.0.0 to 6.2.0) intentionally does **not** have full API parity with
-React Native / Flutter. None of these gaps was closed by 6.1.0, 6.1.1 or 6.2.0.
+Cordova (6.0.0 to 6.3.0) intentionally does **not** have full API parity with
+React Native / Flutter. None of these gaps was closed by 6.1.0, 6.1.1, 6.2.0 or 6.3.0, except the BYOS hooks below (6.3.0).
 Do not tell a developer these are available:
 
 - **No inline/embedded presentation view.** Cordova is a WebView plugin with
@@ -675,9 +697,10 @@ Do not tell a developer these are available:
 - **`automaticDeeplinkHandling` (Android start option) is not available** on
   Cordova.
 - **BYOS `clientPresentationDisplayed` / `clientPresentationClosed` hooks are
-  not available** on Cordova. Use `presentation.type ===
-  Purchasely.PresentationType.client` from a `preload()`/`display()` result to
-  detect a Build-Your-Own-Screen presentation instead.
+  available from 6.3.0 only.** They do not exist in 6.0.0 to 6.2.0. In those
+  versions, use `presentation.type === Purchasely.PresentationType.client`
+  from a `preload()`/`display()` result to detect a Build-Your-Own-Screen
+  presentation.
 - **Event transport.** Cordova uses `cordova.exec` keep-alive callbacks (no
   `NativeEventEmitter`) for listeners — the event payload shapes match
   RN/Flutter even though the transport differs.
@@ -694,7 +717,8 @@ working exactly as in v5:
 - **User**: `userLogin`, `userLogout` (now takes an optional
   `clearUserAttributes` bool), `getAnonymousUserId`, `isAnonymous`.
 - **Products**: `allProducts`, `productWithIdentifier`, `planWithIdentifier`,
-  `purchaseWithPlanVendorId`, `signPromotionalOffer`, `isEligibleForIntroOffer`,
+  `purchaseWithPlanVendorId`, `signPromotionalOffer` (deprecated since 6.2.0, use
+  `signPromotionalOfferWithToken`), `isEligibleForIntroOffer`,
   `setDynamicOffering`, `getDynamicOfferings`, `removeDynamicOffering`,
   `clearDynamicOfferings`.
 - **Subscriptions data**: `userSubscriptions`, `userSubscriptionsHistory`
@@ -716,11 +740,11 @@ working exactly as in v5:
 > above.
 
 > **Native dependency.** This Cordova release targets the Purchasely v6 native
-> SDKs (iOS `Purchasely 6.2.0`, Android `io.purchasely:core 6.2.0` at plugin
-> 6.2.0), published as **stable** releases on CocoaPods / Maven Central — see
+> SDKs (iOS `Purchasely 6.3.0`, Android `io.purchasely:core 6.3.0` at plugin
+> 6.3.0), published as **stable** releases on CocoaPods / Maven Central — see
 > [`../sdk-versions.md`](../sdk-versions.md) for the canonical pins. Both
 > Cordova packages (`@purchasely/cordova-plugin-purchasely` and
-> `@purchasely/cordova-plugin-purchasely-google`) are `6.2.0`, pinned exactly.
+> `@purchasely/cordova-plugin-purchasely-google`) are `6.3.0`, pinned exactly.
 
 ---
 

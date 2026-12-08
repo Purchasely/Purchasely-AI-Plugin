@@ -121,6 +121,42 @@ await PurchaselyBuilder.apiKey('<YOUR_API_KEY>')
 
 > **Native iOS / Android SDK 6.2.0+.** Link a campaign to one of your own custom events in the Console, then call `Purchasely.emit(...)`. The campaign follows the same rules as the `APP_STARTED` trigger: dates, capping, exposure window and the `campaigns` consent purpose. Select several events and the campaign starts when one fires (OR). Add property filters (AND/OR groups) to start only when the event properties match. `allowCampaigns = false` keeps the campaign until the app sets it to `true`. An SDK older than 6.2.0 ignores these campaigns. A custom event never opens the campaigns of a Purchasely event with the same name. Details: [custom-events.md](custom-events.md).
 
+## Campaign experiments (6.3.0+)
+
+A campaign can run an **experiment**. The experiment has a variant that shows no screen, and a holdout group. Use it to measure what a screen changes against users who see nothing.
+
+**How it reaches the SDK.** The variant without a screen arrives as a presentation of type `DEACTIVATED`. The SDK sends two events and sets two built-in attributes:
+
+| Item | Meaning |
+|------|---------|
+| `EXPERIMENT_ASSIGNED` | The SDK assigned the user to a variant of the experiment. |
+| `EXPERIMENT_EXPOSED` | The user was exposed to the variant (with or without a screen displayed). |
+| Event properties | `experiment_id`, `experiment_variant_id` |
+| `ply_experiments` | Built-in attribute: the list of experiments of the user. Each item has `experiment_id`, `experiment_variant_id`, `assigned_at` and `is_active`. |
+| `ply_holdout` | Built-in attribute with `in_holdout` and `version`. A user in the holdout gets no campaign. |
+
+Event names per platform: iOS `PLYEvent.experimentAssigned` / `.experimentExposed` and `PLYEventProperty.experimentId` / `.experimentVariantId`. Android `PLYEvent.ExperimentAssigned` / `PLYEvent.ExperimentExposed`. Flutter `PLYEventName.EXPERIMENT_ASSIGNED` / `EXPERIMENT_EXPOSED` and `PLYEventProperties.experiment_id` / `experiment_variant_id`. React Native uses the same names in `PLYEventName` and `properties.experiment_id` / `experiment_variant_id`. Cordova passes the names and properties as strings. The events also carry the `placement_id` or the triggering event of the campaign. The SDK clears `ply_experiments` and `ply_holdout` at a logout of a logged-in user, at a login from one identified user to another, and on `clearBuiltInAttributes()`. A login from an anonymous user keeps them. On Android and iOS, a `when` or `switch` on `PLYEvent` without a default branch must handle the new cases.
+
+**What `display()` does on a `DEACTIVATED` presentation (6.3.0, all platforms).** No screen opens and there is no error. `onPresented` is not called. The dismiss callback or outcome is called once, with an empty outcome (no plan, no error). The SDK records the exposure itself at that `display()` call. See [presentation-types.md](presentation-types.md).
+
+**When to call `exposed()`.** Call `presentation.exposed()` when all these points are true:
+
+- the placement is **inline** (the app embeds the content, it does not call `display()`);
+- the presentation type is `DEACTIVATED`;
+- the user reaches the point where they would have seen the screen.
+
+Call it **once**. Do **not** call it after `display()`: the SDK already recorded the exposure, and a second call counts it twice. On any other type, do not call it.
+
+| Platform | Call |
+|----------|------|
+| iOS | `presentation.exposed()` when `presentation.type == .deactivated` |
+| Android | `presentation.exposed()` when `type == PLYPresentationType.DEACTIVATED` |
+| Flutter | `await presentation.exposed()` on the result of `preload()` (else `PlatformException` `ARG_INVALID`) |
+| React Native | `await presentation.exposed()` on the object from `preload()`; `request.exposed()` uses the latest preload and rejects with `ARG_INVALID` otherwise |
+| Cordova | `Purchasely.exposed(presentation, success, error)` with the object from `preload()` |
+
+An iOS type of your app that conforms to `PLYPresentation` must add `exposed()`.
+
 ## Placement-based campaigns — no extra SDK code
 
 You already fetch the placement (native iOS/Android v6: `PLYPresentationBuilder.forPlacementId("PLACEMENT_ID")` / `PLYPresentation { placementId("PLACEMENT_ID") }`; React Native v6: `Purchasely.presentation.placement("PLACEMENT_ID").build()`; Flutter v6: `PLYPresentationBuilder.placement("PLACEMENT_ID").build()`; Cordova v6: `Purchasely.presentation.placement("PLACEMENT_ID").build()`). When a campaign targets that placement and the user matches the audience, the SDK substitutes the campaign's Screen for the Placement's default rules. Same presentation-type handling, same display path. Nothing to change in your code.
@@ -162,4 +198,5 @@ Property bag includes `campaign_id`, `campaign_name`, `screen_id`, `audience_id`
 - [user-attributes-targeting.md](user-attributes-targeting.md) — building audiences for `WHO`
 - [promotional-offers.md](promotional-offers.md) — pairing campaigns with discounted offers
 - [analytics-integration.md](analytics-integration.md) — mirroring `CAMPAIGN_*` events to third-party tools
-- [presentation-types.md](presentation-types.md) — type guard applies the same way for campaign Screens
+- [presentation-types.md](presentation-types.md) — type guard applies the same way for campaign Screens; `exposed()`
+- [user-attributes-targeting.md](user-attributes-targeting.md): `ply_experiments` and `ply_holdout` attributes

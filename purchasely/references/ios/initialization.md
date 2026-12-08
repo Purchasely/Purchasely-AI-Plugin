@@ -6,7 +6,7 @@
 
 ### Swift Package Manager (primary)
 
-Add the package URL in Xcode (File ▸ Add Packages ▸ enter the URL), selecting **Up to Next Major Version** `from: "6.2.0"`:
+Add the package URL in Xcode (File ▸ Add Packages ▸ enter the URL), selecting **Up to Next Major Version** `from: "6.3.0"`:
 
 ```
 https://github.com/Purchasely/Purchasely-iOS
@@ -16,7 +16,7 @@ Or add to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Purchasely/Purchasely-iOS", from: "6.2.0")
+    .package(url: "https://github.com/Purchasely/Purchasely-iOS", from: "6.3.0")
 ]
 ```
 
@@ -25,7 +25,7 @@ dependencies: [
 Add to your `Podfile`:
 
 ```ruby
-pod 'Purchasely', '~> 6.2'
+pod 'Purchasely', '~> 6.3'
 ```
 
 Then run:
@@ -41,7 +41,7 @@ CocoaPods and binary distribution are published from the `Purchasely/Purchasely-
 Add to your `Cartfile`:
 
 ```
-binary "https://raw.githubusercontent.com/Purchasely/Purchasely-iOS/master/Purchasely.json" ~> 6.2
+binary "https://raw.githubusercontent.com/Purchasely/Purchasely-iOS/master/Purchasely.json" ~> 6.3
 ```
 
 Then run:
@@ -158,6 +158,7 @@ struct MyApp: App {
 
 - **Always call on the main thread** and in `didFinishLaunchingWithOptions`. Calling it later may cause missed events or deeplinks.
 - The completion / `await` confirms the SDK has fetched its configuration. Display paywalls only after it returns without error.
+- Since 6.3.0, `Purchasely.addUserSubscriptionStatusDelegate(_:)` reports the subscription status in both running modes. See [`api-reference.md`](api-reference.md#what-630-adds).
 - If `appUserId` is `nil`, Purchasely generates an anonymous user ID. Call `Purchasely.userLogin(with:)` later when the user authenticates.
 
 ## Running Modes

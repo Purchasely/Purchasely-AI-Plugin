@@ -49,6 +49,11 @@ Casing / type reference per platform:
 | Flutter | `PLYPresentationActionKind.purchase` / `.restore` / `.login` / `.close` / `.navigate` / `.openPresentation` / `.promoCode` |
 | Cordova | `Purchasely.PresentationAction` string values: `close` (`'close'`), `closeAll` (`'close_all'`), `login` (`'login'`), `navigate` (`'navigate'`), `purchase` (`'purchase'`), `restore` (`'restore'`), `openPresentation` (`'open_presentation'`), `openPlacement` (`'open_placement'`), `promoCode` (`'promo_code'`), `webCheckout` (`'web_checkout'`) |
 
+## Restore by deeplink and navigate URLs (6.3.0+)
+
+- **`ply/restore` deeplink (6.3.0+).** `your_scheme://ply/restore` restores purchases like the paywall `restore` button. It runs in Full mode only: the SDK ignores it in Observer mode. Deeplinks must be allowed (`allowDeeplink`). Android exposes it as `PLYDeepLink.Restore`: an exhaustive `when` on `PLYDeepLink` without an `else` branch must add this case. The restore result reaches the [subscription status listener](subscription-checks.md#subscription-status-listener-630) with the reason `RESTORED`.
+- **`navigate` action URL on Android (6.3.0+).** The SDK opens `http` and `https` URLs in the web view. It opens other schemes with the app that handles them. It blocks `javascript`, `file`, `content`, `intent` and `data` URLs.
+
 ## Registering the interceptor
 
 Register at initialization, ideally right after `start()`. On native iOS/Android v6, React Native v6, Flutter v6, and Cordova v6 you register one interceptor **per action**; re-registering the same action replaces the previous handler.
