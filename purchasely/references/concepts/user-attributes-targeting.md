@@ -133,9 +133,14 @@ Built-in attributes are set by the SDK, not by your code. Use them in Console au
 | `ply_active_subscriptions` | List: one entry per active subscription | native iOS + Android 6.2.0 |
 | `ply_expired_subscriptions` | List: one entry per expired subscription (iOS: subject to data processing consent) | native iOS + Android 6.2.0 |
 
+- **Experiments (6.3.0+, all platforms):** `ply_experiments` is a list, one item per experiment of the user (`experiment_id`, `experiment_variant_id`, `assigned_at`, `is_active`). `ply_holdout` holds `in_holdout` and `version`: a user in the holdout gets no campaign. The SDK clears both at a logout of a logged-in user, at a login from one identified user to another, and on `clearBuiltInAttributes()`. A login from an anonymous user keeps them. See [campaigns.md](campaigns.md#campaign-experiments-630).
 - The two custom event counters count what the SDK sent, not what your code called. See [custom-events.md](custom-events.md).
 - Audiences now see the active and expired subscriptions of the user on every request, including subscriptions bought on the web (Stripe, web-to-app). Use them to target on the details of a subscription.
 - On iOS, `clearBuiltInAttributes()` also clears the cached subscriptions used for audience targeting.
+
+## Android 6.3.0: attributes set while `start()` waits are dropped
+
+On Android, the SDK starts only when a screen of the app is open. A start in the background (a push, a job) waits for the next screen. User attributes and dynamic offerings that you set while the start waits are dropped. Set them again after `start()` succeeds. `APP_STARTED` is sent only after a successful start, so the session count can drop.
 
 ## GDPR consent pattern
 

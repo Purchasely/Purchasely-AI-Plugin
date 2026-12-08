@@ -410,7 +410,8 @@ PLYPresentationBuilder
         case .normal, .fallback:
             presentation.display(from: self)
         case .deactivated:
-            print("Presentation is deactivated — do not display")
+            // 6.3.0: display() opens no screen and returns once. For an inline placement, call presentation.exposed() once instead.
+            break
         case .client:
             self.showCustomPaywall(plans: presentation.plans)
         @unknown default:

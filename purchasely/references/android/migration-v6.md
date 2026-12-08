@@ -6,22 +6,22 @@ To recognize legacy v5 code in a project before rewriting it, see [v5-api-refere
 
 ## Build And Dependency Changes
 
-Pin every native Android Purchasely artifact to `6.2.0` (latest stable; the v6 chronology was `rc.1` → `rc.2` → `rc.3` → `6.0.1` → … → `6.2.0`; no `6.0.0` tag was ever cut):
+Pin every native Android Purchasely artifact to `6.3.0` (latest stable; the v6 chronology was `rc.1` → `rc.2` → `rc.3` → `6.0.1` → … → `6.2.0` → `6.2.1` → `6.3.0`; no `6.0.0` tag was ever cut):
 
 ```kotlin
-implementation("io.purchasely:core:6.2.0")
-implementation("io.purchasely:google-play:6.2.0")      // Google Play
-implementation("io.purchasely:player:6.2.0")           // optional video support
+implementation("io.purchasely:core:6.3.0")
+implementation("io.purchasely:google-play:6.3.0")      // Google Play
+implementation("io.purchasely:player:6.3.0")           // optional video support
 // alternative stores (only if used):
-implementation("io.purchasely:huawei-services:6.2.0")  // Huawei AppGallery
-implementation("io.purchasely:amazon:6.2.0")           // Amazon Appstore
+implementation("io.purchasely:huawei-services:6.3.0")  // Huawei AppGallery
+implementation("io.purchasely:amazon:6.3.0")           // Amazon Appstore
 ```
 
 `io.purchasely:core` is a **fat AAR** — internal modules (`:common`, `:network`, `:storage`, …) are fused into it, so there are no separate Maven coordinates to add for them and their `io.purchasely.*` FQNs are unaffected. There is **no** `presentation-compose` artifact and no Compose composable (a Compose renderer is in active development for a future release). For Compose embedding today, wrap the Android `View` from `buildView(...)` in an `AndroidView`.
 
 `io.purchasely:core` bundles a `lint.jar` (an internal `:core-lint` module) — it runs automatically for any consumer and flags missing `context()` / `apiKey()` in the DSL/Builder, and `runningMode(PLYRunningMode.Full)` configured without `stores(...)`.
 
-If `6.2.0` is only installed on the developer machine, add `mavenLocal()` in `dependencyResolutionManagement.repositories` before `google()` and `mavenCentral()`.
+If `6.3.0` is only installed on the developer machine, add `mavenLocal()` in `dependencyResolutionManagement.repositories` before `google()` and `mavenCentral()`.
 
 SDK v6 uses the modern Android toolchain: Gradle **≥ 9.3** (floor; the SDK's own dev wrapper runs 9.6.1), AGP **9.0.1**, Kotlin **2.3.21** (K2 compiler — fixes issues present in the 2.2.x line used by early v6 release candidates), JDK 17 to build, `minSdk 23`, `compileSdk 36`, `targetSdk 35`.
 
@@ -31,7 +31,7 @@ The reified entry points `interceptAction<T> { … }` / `removeActionInterceptor
 
 With AGP 9, remove the explicit `org.jetbrains.kotlin.android` plugin; AGP provides Android Kotlin support directly. Keep specialized Kotlin plugins such as Compose or Serialization when the app uses them. Also remove `android { kotlinOptions { ... } }` once `kotlin-android` is gone.
 
-Google Play Billing resolves to v8.3.0 through Purchasely Google Play. If the app directly uses BillingClient, update direct Billing dependencies to `com.android.billingclient:billing:8.3.0` and migrate `queryProductDetailsAsync` to read `queryResult.productDetailsList`.
+Google Play Billing resolves to v9.1.0 through Purchasely Google Play (`6.2.x` used 8.3.0). If the app directly uses BillingClient, update direct Billing dependencies to `com.android.billingclient:billing:9.1.0`, migrate `queryProductDetailsAsync` to read `queryResult.productDetailsList`, and remove the APIs that Billing 9 removed (`SkuDetails`, `SkuDetailsParams`, `BillingClient.SkuType`, `QueryPurchaseHistoryParams`). Do not force Billing `8.3.0` with `6.3.0`.
 
 ## Initialization
 
@@ -144,7 +144,7 @@ val presentation = PLYPresentation {
 }.preload()
 
 when (presentation.type) {
-    PLYPresentationType.DEACTIVATED -> Unit
+    PLYPresentationType.DEACTIVATED -> Unit // 6.3.0: display() opens nothing but records the exposure; for an inline view call presentation.exposed() instead
     PLYPresentationType.CLIENT -> showClientScreen(presentation)
     else -> presentation.display(activity) { outcome ->
         when (outcome.purchaseResult) {
@@ -482,18 +482,22 @@ All `intro*` / `introductory*` methods and `INTRO_*` / `TRIAL_*` tags were remov
 - `PLYPurchaseResponse.expiredSubscriptions` is now `List<PLYSubscription>?`. `null` means the answer says nothing about expired subscriptions.
 - A paywall fetch without an API key now fails with `PLYError.Configuration` (was `PLYError.Network`). The SDK sends no request.
 
+## Upgrading to 6.3.0
+
+6.3.0 adds the subscription status listener, the `ply/restore` deeplink and the campaign experiment events. It moves Google Play Billing to 9.1.0 and has three source-compatibility changes (new subclasses of `PLYEvent`, `PLYDeepLink` and `PLYDataProcessingPurpose`, and `PLYTransition.backgroundColors?.color()` removed). The SDK also starts only when a screen of the app is open. See [api-reference.md](api-reference.md) (sections "What `6.3.0` adds" and "Source-compatibility changes in `6.3.0`") and [initialization.md](initialization.md).
+
 ## Verification Checklist
 
 Mechanical, in order:
 
-1. **Dependencies** pinned to `6.2.0`; no `presentation-compose` artifact; alt-store artifacts use `huawei-services` / `amazon`.
+1. **Dependencies** pinned to `6.3.0`; no `presentation-compose` artifact; alt-store artifacts use `huawei-services` / `amazon`.
 2. **Toolchain**: Gradle ≥ 9.3, AGP 9.0.1, Kotlin 2.3.21, JDK 17 to build, `minSdk 23`, `compileSdk 36`, `targetSdk 35`; `org.jetbrains.kotlin.android` plugin and `kotlinOptions {}` removed under AGP 9; Kotlin module on `jvmTarget = 11` (or interceptors use the `Class`-based overload).
 3. **Init**: `runningMode(PLYRunningMode.Full)` set if the app needs purchase validation / auto-close; `PaywallObserver` -> `Observer`; init callback is `start { error -> }`.
 4. **Imports** moved to `io.purchasely.ext.presentation.*`.
 5. **Builder** has no `flowId(...)` / `productId(...)` / `planId(...)`; Flows shown via `app_scheme://ply/flows/FLOW_ID`.
 6. **Interceptor**: `setPaywallActionsInterceptor` replaced by typed `interceptAction` (Kotlin reified or Java `Class`-based); `PLYPresentationAction` enum constants -> sealed subclasses; `PLYPresentationInfo` -> `PLYInterceptorInfo`.
 7. **Outcome**: callbacks read `PLYPresentationOutcome`; `PLYProductViewResult` -> `PLYPurchaseResult`; StateFlow handles `is PLYPresentationState.Dismissed`.
-8. **Deeplinks**: redundant `handleDeeplink(intent.data)` removed (auto-intercepted) unless on `singleTask`/`singleTop` without `setIntent(intent)`.
+8. **Deeplinks**: redundant `handleDeeplink(intent.data)` removed (auto-intercepted) unless on `singleTask`/`singleTop` without `setIntent(intent)`. `ply/restore` (6.3.0+) restores purchases in Full mode; the `when (deeplink)` blocks of the app need an `else` branch for `PLYDeepLink.Restore`.
 9. **Offers**: `intro*` / `INTRO_*` / `TRIAL_*` -> `offer*` / `OFFER_*`.
 10. **Removed UI**: `subscriptionsFragment()`, `purchaseHistory()`, `isPastSubscriber()` replaced.
 11. **UI handler**: if `PLYUIHandler.onAlert` displays custom dialogs, every branch ends with `proceed()` or `alert.onDismiss()` — otherwise the Screen stays displayed and unresponsive.

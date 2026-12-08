@@ -33,7 +33,7 @@ To see what actually resolved on a device, use [Debug Mode](../troubleshooting/d
 3. **The Placement identifier does not match the Console** — Placement IDs are exact, case-sensitive strings.
 4. **The SDK was not started, or started with a blank API key** — in that state it stays inert: no Screen, no analytics, no purchase, and no crash.
 5. **It is a draft.** Draft Screens are only visible with Debug Mode enabled on the device.
-6. **An A/B test variant intentionally serves no Screen** (paywall vs no-paywall test) — a `DEACTIVATED` presentation is the expected result. See [presentation-types.md](presentation-types.md).
+6. **An A/B test variant intentionally serves no Screen** (paywall vs no-paywall test) — a `DEACTIVATED` presentation is the expected result. The same holds for the variant without a screen of a campaign experiment (6.3.0+). See [presentation-types.md](presentation-types.md).
 
 ## A published change is not visible in the app
 

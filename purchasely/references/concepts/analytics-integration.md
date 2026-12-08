@@ -42,13 +42,16 @@ API per platform:
 | iOS | `Purchasely.setEventDelegate(self)` with a class conforming to `PLYEventDelegate` |
 | Android | `Purchasely.eventListener = object : EventListener { override fun onEvent(event: PLYEvent) { … } }` |
 | React Native | `Purchasely.addEventListener((event) => { … })` |
-| Flutter | `Purchasely.purchaseListener` / `Purchasely.eventStream.listen((event) => { … })` |
-| Cordova | `Purchasely.addEventsListener((event) => { … })` |
+| Flutter | `Purchasely.listenToEvents((event) => { … })` (alias `Purchasely.addEventListener`). `Purchasely.purchaseListener` and `Purchasely.eventStream` do not exist. |
+| Cordova | `Purchasely.addEventListener((event) => { … }, err => { … })` (`addEventsListener` is the older, deprecated alias) |
 
 See [UI SDK Events](https://docs.purchasely.com/docs/ui-sdk-events) for the full event taxonomy and property bag fields.
 
 - **Custom events do not reach this hook.** An event your app sends with `Purchasely.emit` (native 6.2.0+) never arrives in `PLYEventDelegate` / the event listener. Forward it to your analytics SDK from your own code. See [custom-events.md](custom-events.md).
 - **New events in 6.1.0 (native iOS and Android):** `REDEMPTION_CONSUMED` and `REDEMPTION_FAILED` report a web-to-app redemption. A replayed redemption sends `REDEMPTION_CONSUMED` with a `replay` flag.
+- **Experiment events (6.3.0+, all platforms):** `EXPERIMENT_ASSIGNED` (the SDK assigned the user to a variant of a campaign experiment) and `EXPERIMENT_EXPOSED` (the user reached the variant: a screen shown, or the variant without a screen, `DEACTIVATED`). Both carry `experiment_id` and `experiment_variant_id`. iOS `.experimentAssigned` / `.experimentExposed` with `PLYEventProperty.experimentId` / `.experimentVariantId`. Android `PLYEvent.ExperimentAssigned` / `ExperimentExposed`. Flutter `PLYEventName.EXPERIMENT_ASSIGNED` / `EXPERIMENT_EXPOSED` with `PLYEventProperties.experiment_id` / `experiment_variant_id`. React Native uses the same names in `PLYEventName` and `properties.experiment_id` / `experiment_variant_id`. Cordova passes the names and properties as strings. A Swift `switch` or a Kotlin `when` on the event without a default branch must handle the new cases. See [campaigns.md](campaigns.md#campaign-experiments-630).
+- **`PLACEMENT_OPENED` (Android only, 6.3.0+):** sent when the user taps a button with the **Open Placement** action. It carries `placement_id`. Android: `PLYEvent.PlacementOpened`.
+- **Android 6.3.0:** events include the integration ids that you set with `Purchasely.setAttribute`. The SDK removes them when the `thirdPartyIntegrations` purpose is refused (see [privacy-settings.md](privacy-settings.md)).
 - **Android 6.2.0:** `PLYEvent` has a new subclass for custom events. A `when (event)` on `PLYEvent` without an `else` branch no longer compiles. Add an `else` branch.
 
 ## Recommended architecture — an analytics wrapper
@@ -146,7 +149,7 @@ Purchasely.eventListener = object : EventListener {
 
 ### React Native / Flutter / Cordova
 
-Same shape — keep one `AnalyticsManager` (or `AnalyticsService`, `Telemetry`, whatever your codebase calls it), forward Purchasely events with `Purchasely.addEventListener` (RN / Cordova) or `Purchasely.eventStream.listen` (Flutter), and pass through to your N vendor SDKs.
+Same shape — keep one `AnalyticsManager` (or `AnalyticsService`, `Telemetry`, whatever your codebase calls it), forward Purchasely events with `Purchasely.addEventListener` (RN / Cordova) or `Purchasely.listenToEvents` (Flutter), and pass through to your N vendor SDKs.
 
 ## What to track from the client vs the server
 

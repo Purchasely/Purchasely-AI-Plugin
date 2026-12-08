@@ -15,7 +15,7 @@ class PremiumActivity : AppCompatActivity() {
             }.preload()
 
             when (presentation.type) {
-                PLYPresentationType.DEACTIVATED -> Unit
+                PLYPresentationType.DEACTIVATED -> Unit // 6.3.0: display() opens nothing but records the exposure; for an inline view call presentation.exposed() instead
                 PLYPresentationType.CLIENT -> showCustomScreen(presentation)
                 else -> presentation.display(this@PremiumActivity) { outcome ->
                     if (outcome.purchaseResult == PLYPurchaseResult.PURCHASED) refreshAccess()

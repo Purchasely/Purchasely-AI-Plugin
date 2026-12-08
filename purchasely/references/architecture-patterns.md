@@ -162,7 +162,7 @@ When the SDK running mode changes (Full ↔ Observer), call `Purchasely.close()`
 ### Why
 
 - Building + preloading + displaying gives full control over the presentation lifecycle (and `preload` does the network work, so a later `display` is instant)
-- You can inspect `presentation.type` before deciding what to do (`NORMAL`, `CLIENT`, `DEACTIVATED`)
+- You can inspect `presentation.type` before deciding what to do (`NORMAL`, `CLIENT`, `DEACTIVATED`). On 6.3.0+, `display()` on a `DEACTIVATED` presentation opens nothing and returns once with an empty outcome. For an inline placement that you do not `display()`, call `exposed()` once (see [concepts/presentation-types.md](concepts/presentation-types.md))
 - You can handle errors from the preload step separately from display errors
 
 ### Pattern
@@ -288,7 +288,7 @@ if (inlineResult is FetchResult.Success) {
 - **Available on Swift, Kotlin (including Compose), Flutter and React Native. Cordova is not supported.**
 - **Pre-fetch first.** A nested view is built from a **preloaded** presentation, not from a placement ID (Android `buildView(context)` requires a loaded presentation).
 - **The height is configured in the Composer**, on the first item (the layout) of the Screen structure, and exposed as `PLYPresentation.height` on the preloaded presentation — size the container from it instead of hardcoding.
-- **The host view owns layout and removal.** UIKit: add the presentation's view as a subview and pin its four anchors. SwiftUI: `presentation.swiftUIView`. Android: add the built view to your container. On close the SDK calls `onCloseRequested` — **removing the view from your layout is your responsibility**, the SDK does not do it.
+- **The host view owns layout and removal.** UIKit: add the presentation's view as a subview and pin its four anchors. SwiftUI: `presentation.swiftUIView`. Android: add the built view to your container. On close the SDK calls `onCloseRequested` — **removing the view from your layout is your responsibility**, the SDK does not do it. Make the removal **idempotent**: the SDK can ask twice, so a second removal must do nothing. On iOS 6.3.0, `onDismissed` follows the real removal of the view. If you set no `onCloseRequested`, `onDismissed` is called at once as in 6.2, but the SDK no longer navigates the app screen.
 - **An unbounded container is the usual cause of a blank or clipped inline paywall** — the host must give it a real height.
 - **The Console preview is not a size reference** for a nested paywall: it renders at full-screen proportions while the device renders at your container's size.
 
@@ -323,7 +323,7 @@ Always handle all `FetchResult` variants:
 |------|--------|
 | `Success` | Display or build view normally |
 | `Client` | App must build its own paywall UI using plan data from the presentation |
-| `Deactivated` | Do nothing — placement is disabled in the Purchasely console |
+| `Deactivated` | Do nothing — placement is disabled in the Purchasely console, or the user is in the variant without a screen of an experiment. For an inline placement on 6.3.0+, call `presentation.exposed()` once. `display()` on 6.3.0+ is safe (no screen, one empty outcome) |
 | `Error` | Log the error, fail gracefully (no crash, no empty screen) |
 
 ---

@@ -196,7 +196,7 @@ When a teammate says "paywall is broken", ask in this order:
 - **`start()` callback never called (Android < 6.1.0):** a `configure()` that returned early left the callback pending. Fixed in native Android 6.1.0, upgrade. On Flutter, React Native and Cordova, the bridge 6.1.0 embeds native 6.1.0, the bridge 6.1.1 embeds iOS 6.1.2 / Android 6.1.1, and the bridge 6.2.0 embeds native 6.2.0.
 - **SDK not initialized:** Ensure `Purchasely.apiKey(...).start()` has completed successfully before calling any presentation method. Wait for the `start()` completion (`error == nil`) or the awaited call to return without throwing.
 - **Invalid placement ID:** Verify the placement vendor ID in the Purchasely dashboard matches exactly (case-sensitive).
-- **Presentation type is DEACTIVATED:** Always check `presentation.type` before displaying — see [presentation-types.md](../concepts/presentation-types.md). A deactivated presentation returns valid data but should not be shown.
+- **Presentation type is DEACTIVATED:** Always check `presentation.type` before displaying — see [presentation-types.md](../concepts/presentation-types.md). A deactivated presentation returns valid data but has no screen to show. Before 6.3.0, do not display it. From 6.3.0, `display()` on it opens nothing and calls the dismiss callback once with an empty outcome; for an inline placement that you do not `display()`, call `exposed()` once.
 - **Wrong thread (iOS):** On iOS, `start()` must be called on the main thread. Calling from a background queue can silently fail.
 - **No active presentation:** Ensure a presentation is assigned to the placement in the dashboard.
 

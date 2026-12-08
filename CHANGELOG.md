@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format is based on 
 
 ### Added
 
+- SDK 6.3.0 on every platform (native iOS and Android, Flutter, React Native, Cordova): the references and skills document the subscription status listener (`addUserSubscriptionStatusDelegate` on iOS, `addUserSubscriptionStatusListener` elsewhere, `userSubscriptionStatusFlow()` on Android), the `ply/restore` deeplink, campaign experiments (`EXPERIMENT_ASSIGNED` / `EXPERIMENT_EXPOSED` events, `ply_experiments` / `ply_holdout`, `exposed()`), the `supportInvestigation` consent purpose and the "Ignore device text size" screen setting.
+- Public methods that the references did not name before, with their signatures: for example iOS `setEventCallback`, `addLogger`, `getUserAttribute(for:)` and the `PLYPlan` price members; Android `addLogger`, `setCustomScreenProvider`, the dynamic offering and built-in attribute methods; `closeAllScreens`, `getBuiltInAttribute(s)` and the array attribute setters on the bridges; a table of the other Cordova exports.
+- `purchasely-review`: checks for the deprecated purchase listeners, the Android 6.3.0 restore error, the experiment variant without a screen and the inline paywall close. `purchasely-debug`: three 6.3.0 symptoms.
 - `.mcp.json`: the plugin declares the Purchasely MCP server, `https://mcp.purchasely.io/mcp`. Claude Code, Copilot CLI and Codex install it with the plugin. You sign in with your Purchasely account the first time your assistant uses it.
 - `README.md` in the plugin folder: what the plugin does, and what it runs, sends, and fetches. The plugin directories show it on the listing.
 - `.claude-plugin/plugin.json`: `displayName` and `author.url`.
@@ -19,6 +22,10 @@ All notable changes to this project are documented here. The format is based on 
 
 ### Changed
 
+- `references/sdk-versions.md`, the platform references and the skills pin native iOS, native Android, Flutter, React Native and Cordova to `6.3.0`. The `purchasely-migrate` description names the new target pins.
+- Android: the references say that 6.3.0 uses Google Play Billing 9.1.0. The advice to force Billing `8.3.0` is removed.
+- React Native: from 6.3.0 the iOS SDK comes from Swift Package Manager inside the `react-native-purchasely` pod (no `pod 'Purchasely'`, CocoaPods 1.13+).
+- A `DEACTIVATED` presentation: from 6.3.0, `display()` opens nothing and returns once with an empty outcome. The references no longer say "do not display" or "undefined behaviour".
 - `.codex-plugin/plugin.json`: `mcpServers` points to `.mcp.json`. `shortDescription` is `Purchasely SDK and Console`, within the 30-character limit of the OpenAI directory. The descriptions mention the MCP server.
 - `.claude-plugin/marketplace.json`: the plugin description mentions the MCP server.
 - `skills/purchasely-sdk-expert/SKILL.md`: the description names custom events, a keyword that only the removed session-start text carried.
@@ -31,6 +38,9 @@ All notable changes to this project are documented here. The format is based on 
 
 ### Fixed
 
+- Cordova: `clientPresentationDisplayed` and `clientPresentationClosed` exist from 6.3.0. The references said they were not available.
+- Flutter: `Purchasely.closeAllScreens()` exists in v6. `sdk-versions.md` said it did not.
+- `purchasely-review`: the removed `intro*` / `introductory*` plan methods concern Android only. The iOS `PLYPlan` keeps them.
 - `.codex-plugin/plugin.json`: `supportURL` points to https://www.purchasely.com/support. The OpenAI directory requires it.
 - `.codex-plugin/plugin.json`: `termsOfServiceURL` points to https://www.purchasely.com/terms-of-service. The previous address, `/terms-and-conditions`, answers 404.
 
@@ -90,6 +100,8 @@ All notable changes to this project are documented here. The format is based on 
 ## [2.1.1] — 2026-09-02
 
 A marketplace install of the Claude Code plugin reported `failed to load` since `2.0.0`. The plugin's own manifest declared a hooks file that Claude Code already loads by convention, so the `SessionStart` hook never reached the session.
+- `.codex-plugin/plugin.json`: `supportURL` points to https://www.purchasely.com/support. The OpenAI directory requires it.
+- `.codex-plugin/plugin.json`: `termsOfServiceURL` points to https://www.purchasely.com/terms-of-service. The previous address, `/terms-and-conditions`, answers 404.
 
 ### Fixed
 

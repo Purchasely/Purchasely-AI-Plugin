@@ -1,6 +1,6 @@
 # Flutter Integration
 
-Purchasely Flutter is on the **v6 API**, the same generation as the native iOS and Android SDKs, and is **GA / stable** (no longer a pre-release). The plugin pins the **6.2.0** Dart packages (`purchasely_flutter`, `purchasely_google`, `purchasely_android_player` are all `6.2.0`, published on pub.dev), which pull the published **native SDKs** — iOS `Purchasely 6.2.0` on the CocoaPods trunk, Android `io.purchasely:core 6.2.0` on Maven Central. All public Dart types carry the **`PLY` prefix** (`PLYPresentationBuilder`, `PLYPresentationRequest`, `PLYPresentationOutcome`, `PLYTransition`, …), aligning with the iOS/Android naming convention. The one exception is **SDK initialization**: the builder is started via `Purchasely.apiKey(...)` (a static method on `Purchasely` that returns a `PurchaselyBuilder`).
+Purchasely Flutter is on the **v6 API**, the same generation as the native iOS and Android SDKs, and is **GA / stable** (no longer a pre-release). The plugin pins the **6.3.0** Dart packages (`purchasely_flutter`, `purchasely_google`, `purchasely_android_player` are all `6.3.0`, published on pub.dev), which pull the published **native SDKs** — iOS `Purchasely 6.3.0` on the CocoaPods trunk, Android `io.purchasely:core 6.3.0` on Maven Central. All public Dart types carry the **`PLY` prefix** (`PLYPresentationBuilder`, `PLYPresentationRequest`, `PLYPresentationOutcome`, `PLYTransition`, …), aligning with the iOS/Android naming convention. The one exception is **SDK initialization**: the builder is started via `Purchasely.apiKey(...)` (a static method on `Purchasely` that returns a `PurchaselyBuilder`).
 
 Three areas changed shape from v5: **starting the SDK** (`Purchasely.apiKey(...)`), **displaying / preloading / closing a presentation** (`PLYPresentationBuilder` + `PLYPresentationRequest`), and the **action interceptor** (`Purchasely.interceptAction`). Everything else on the `Purchasely` class — purchases, restore, identity, catalog, subscriptions data, user attributes, events, dynamic offerings, consent and config — remains source-compatible. See [`migration-v6.md`](./migration-v6.md) for the full v5 → v6 old→new mapping.
 
@@ -15,33 +15,33 @@ Three areas changed shape from v5: **starting the SDK** (`Purchasely.apiKey(...)
 > - [`../concepts/user-attributes-targeting.md`](../concepts/user-attributes-targeting.md) — audience targeting + GDPR consent
 > - [`../concepts/privacy-settings.md`](../concepts/privacy-settings.md) — `revokeDataProcessingConsent` and privacy purposes
 > - [`../concepts/subscription-checks.md`](../concepts/subscription-checks.md) — gating premium content, restore purchases
-> - [`../sdk-versions.md`](../sdk-versions.md) — latest versions (Flutter is **6.2.0**, stable)
+> - [`../sdk-versions.md`](../sdk-versions.md) — latest versions (Flutter is **6.3.0**, stable)
 
 ## Installation
 
-**Requires Dart ≥ 3.0.0.** Pin all three packages to the exact same version, `6.2.0` (a caret range like `^6.2.0` is fine for reproducible builds, but pin exactly if you prefer to control upgrades manually):
+**Requires Dart ≥ 3.0.0.** Pin all three packages to the exact same version, `6.3.0` (a caret range like `^6.3.0` is fine for reproducible builds, but pin exactly if you prefer to control upgrades manually):
 
 ```bash
 # Core SDK
-flutter pub add purchasely_flutter:6.2.0
+flutter pub add purchasely_flutter:6.3.0
 
 # Google Play — required if targeting Google Play Store
-flutter pub add purchasely_google:6.2.0
+flutter pub add purchasely_google:6.3.0
 
 # Video Player — optional, for video support in paywalls on Android
-flutter pub add purchasely_android_player:6.2.0
+flutter pub add purchasely_android_player:6.3.0
 ```
 
 **CRITICAL: All Purchasely packages must be at the exact same version.** Check `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  purchasely_flutter: ^6.2.0
-  purchasely_google: ^6.2.0
-  purchasely_android_player: ^6.2.0
+  purchasely_flutter: ^6.3.0
+  purchasely_google: ^6.3.0
+  purchasely_android_player: ^6.3.0
 ```
 
-> **Native dependency.** `purchasely_flutter 6.2.0` pulls the native SDKs transitively — iOS `Purchasely 6.2.0` (CocoaPods trunk and Swift Package) and Android `io.purchasely:core 6.2.0` (Maven Central). `purchasely_google` pulls `io.purchasely:google-play 6.2.0` and `purchasely_android_player` pulls `io.purchasely:player 6.2.0`. The toolchain floors did not change since 6.0.0 (Dart ≥ 3.0.0, iOS 13.4, `minSdk 23`, `compileSdk 36`). Both are stable, published GA releases, so the project builds from the public repositories with no `mavenLocal()` and no development pod. You do not bump the native pods/gradle dependencies yourself; the plugin's pinning is correct.
+> **Native dependency.** `purchasely_flutter 6.3.0` pulls the native SDKs transitively — iOS `Purchasely 6.3.0` (CocoaPods trunk and Swift Package) and Android `io.purchasely:core 6.3.0` (Maven Central). `purchasely_google` pulls `io.purchasely:google-play 6.3.0` and `purchasely_android_player` pulls `io.purchasely:player 6.3.0`. The toolchain floors did not change since 6.0.0 (Dart ≥ 3.0.0, iOS 13.4, `minSdk 23`, `compileSdk 36`). Both are stable, published GA releases, so the project builds from the public repositories with no `mavenLocal()` and no development pod. You do not bump the native pods/gradle dependencies yourself; the plugin's pinning is correct.
 
 ### iOS Setup
 
@@ -353,6 +353,10 @@ Purchasely.listenToEvents((event) {
 });
 ```
 
+`Purchasely.addEventListener(block)` and `Purchasely.removeEventListener()` are aliases of `listenToEvents` and `stopListeningToEvents`.
+
+6.3.0 adds two events for campaign experiments: `PLYEventName.EXPERIMENT_ASSIGNED` and `PLYEventName.EXPERIMENT_EXPOSED`. They carry the properties `PLYEventProperties.experiment_id` and `PLYEventProperties.experiment_variant_id`. See [What 6.3.0 adds](#what-630-adds).
+
 ## Subscriptions
 
 Fetch the user's active subscriptions (unchanged):
@@ -383,7 +387,8 @@ try {
   final presentation = await request.preload();
 
   if (presentation.type == PLYPresentationType.deactivated) {
-    // No paywall to display for this placement — do NOT display
+    // This variant has no screen. display() would open nothing and resolve once
+    // with an empty outcome. For an inline placement, see exposed() in "What 6.3.0 adds".
     return;
   }
   if (presentation.type == PLYPresentationType.client) {
@@ -415,7 +420,7 @@ final outcome = await PLYPresentationBuilder.placement('ONBOARDING')
     .display(const PLYTransition.drawer(height: PLYTransitionDimension.percentage(0.5)));
 ```
 
-`PLYPresentationType` values: `normal` (default paywall), `fallback` (requested one not found), `deactivated` (no paywall), `client` (your own BYOS paywall).
+`PLYPresentationType` values: `normal` (default paywall), `fallback` (requested one not found), `deactivated` (no screen: the variant of a campaign experiment, or no paywall for the placement), `client` (your own BYOS paywall).
 
 ### Presentation lifecycle (display / close / back)
 
@@ -512,7 +517,7 @@ try {
 
 ## What 6.1.0, 6.1.1 and 6.2.0 add
 
-All three releases are additive. The one change that can break a build is the `PLYSubscriptionSource` enum case added in 6.1.0 (see below). 6.1.0 pulls native iOS `6.1.0` and Android `6.1.0`. 6.1.1 pulls iOS `6.1.2` and Android `6.1.1`, with no Dart API change. 6.2.0 pulls iOS `6.2.0` and Android `6.2.0`.
+These three releases are additive. The one change that can break a build is the `PLYSubscriptionSource` enum case added in 6.1.0 (see below). 6.1.0 pulls native iOS `6.1.0` and Android `6.1.0`. 6.1.1 pulls iOS `6.1.2` and Android `6.1.1`, with no Dart API change. 6.2.0 pulls iOS `6.2.0` and Android `6.2.0`.
 
 ### Web redemption listener (6.1.0)
 
@@ -591,10 +596,109 @@ The enum case is `refundHandling` (wire value `REFUND_HANDLING`). `allNonEssenti
 - 6.2.0: every purchase is linked to the paywall, placement, campaign and A/B test that started it.
 - 6.2.0: audience targeting sees active and expired subscriptions, including web subscriptions. On Android, the built-in attributes `ply_active_subscriptions` and `ply_expired_subscriptions` are new.
 
+## What 6.3.0 adds
+
+6.3.0 is additive. It pulls native iOS `6.3.0` and Android `6.3.0`. On iOS, the Swift Package and the CocoaPods pod both use `6.3.0`. The `listenToPurchases` methods are deprecated, but they still work.
+
+### Subscription status listener
+
+`addUserSubscriptionStatusListener` works in Full mode and in Observer mode. The SDK calls it once with the current status (a status call), then on each change, and on login and logout. A second call replaces the first listener.
+
+```dart
+Purchasely.addUserSubscriptionStatusListener((PLYUserSubscriptionStatus status) {
+  // status.isActive: true when the user has one or more active subscriptions
+  // status.subscription: PLYSubscription?
+  // status.reason: purchased | restored | expired | webRedeemed, or null on a status call
+  if (status.reason == null) {
+    // Current status at start or at registration, not a change
+    updateAccess(status.isActive);
+  } else if (status.reason == PLYUserSubscriptionStatusReason.expired) {
+    updateAccess(false);
+  } else {
+    updateAccess(status.isActive);
+  }
+});
+
+// Remove it (no argument)
+Purchasely.removeUserSubscriptionStatusListener();
+```
+
+`listenToPurchases` and `stopListeningToPurchases` are deprecated. Use the listener above.
+
+### Campaign experiments
+
+A campaign can run an experiment. One variant can show no screen. The SDK serves that variant as a presentation of type `PLYPresentationType.deactivated`.
+
+- `display()` on a `deactivated` presentation opens no screen and returns no error. `onPresented` is not called. The future resolves once with an empty outcome (no plan, no error). The SDK records the exposure itself at that call.
+- `display()` on a `client` presentation without a custom screen provider also opens nothing and resolves once.
+- For an inline placement that you render yourself, `preload()` the request. When the user reaches the point where the screen would appear, call `exposed()` once. Do not call `exposed()` after `display()`, because that counts the exposure twice. `exposed()` has an effect only on a `deactivated` presentation from `preload()`. On another object, the call fails with a `PlatformException` (`ARG_INVALID`).
+
+```dart
+final presentation = await PLYPresentationBuilder.placement('INLINE').build().preload();
+if (presentation.type == PLYPresentationType.deactivated) {
+  await presentation.exposed(); // sends EXPERIMENT_EXPOSED
+  return;
+}
+```
+
+The new events are `EXPERIMENT_ASSIGNED` and `EXPERIMENT_EXPOSED`, with the properties `experiment_id` and `experiment_variant_id`. 6.3.0 also adds the built-in attributes `ply_experiments` and `ply_holdout`.
+
+### Consent purpose `supportInvestigation`
+
+`PLYDataProcessingPurpose.supportInvestigation` means the user objects to user-level support investigations. `allNonEssentials` includes it. It does not include `refundHandling`.
+
+### Android restore without Google Play billing
+
+On Android, `restoreAllProducts` and `silentRestoreAllProducts` throw a `PlatformException` (code `"-1"`) when Google Play billing is unavailable. Version 6.2.0 returned `false`. Wrap the call:
+
+```dart
+try {
+  final restored = await Purchasely.restoreAllProducts();
+  print('Restored: $restored');
+} on PlatformException catch (e) {
+  print('Restore failed: ${e.code} ${e.message}');
+}
+```
+
+## Other public methods
+
+These methods exist in the Flutter plugin. Earlier docs did not name them.
+
+```dart
+// Close every displayed Purchasely presentation, however it was opened
+await Purchasely.closeAllScreens();                       // Future<void>
+
+// Remove the handler set with setDefaultPresentationDismissHandler
+await Purchasely.removeDefaultPresentationDismissHandler(); // Future<void>
+
+// Aliases of listenToEvents / stopListeningToEvents
+Purchasely.addEventListener((PLYEvent event) { /* ... */ }); // void
+Purchasely.removeEventListener();                            // void
+
+// Built-in (SDK-computed) user attributes
+final value = await Purchasely.getBuiltInAttribute('KEY');    // Future<dynamic>
+final all = await Purchasely.getBuiltInAttributes();          // Future<Map<dynamic, dynamic>>
+
+// Time limit for a restore. A TimeoutException replaces an endless wait
+// (for example on an emulator without Google Play).
+final restored = await Purchasely.restoreAllProducts(timeout: const Duration(seconds: 20));
+final silent = await Purchasely.silentRestoreAllProducts(timeout: const Duration(seconds: 20));
+```
+
+`PLYPresentationBuilder` also has these optional modifiers:
+
+```dart
+PLYPresentationBuilder.placement('ONBOARDING')
+    .progressColor('#FF6600')   // String? hex color of the loading indicator
+    .displayCloseButton(true)   // bool: show or hide the close button
+    .displayBackButton(false)   // bool: show or hide the back button
+    .build();
+```
+
 ## Bridge & version alignment notes
 
 - The Dart ↔ native bridge is still **MethodChannel** (`purchasely`) + **EventChannels** (`purchasely-events`, `purchasely-purchases`, `purchasely-user-attributes`). v6 changes the public Dart surface, not the bridge transport.
-- **All three `purchasely_*` packages MUST be the exact same version** (`6.2.0`). Mixing versions causes runtime crashes. Now that the release is stable, a caret range (`^6.2.0`) applied consistently to all three is fine; pin exactly if you prefer to control upgrades manually.
+- **All three `purchasely_*` packages MUST be the exact same version** (`6.3.0`). Mixing versions causes runtime crashes. Now that the release is stable, a caret range (`^6.3.0`) applied consistently to all three is fine; pin exactly if you prefer to control upgrades manually.
 - Run a fresh install after pinning: `flutter clean && flutter pub get`, then `pod install --repo-update` (iOS) and `./gradlew --refresh-dependencies` (Android) as needed.
 - See [`../sdk-versions.md`](../sdk-versions.md) for the canonical version table and [`./migration-v6.md`](./migration-v6.md) for the full v5 → v6 old→new mapping.
 

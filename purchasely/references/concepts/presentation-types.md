@@ -2,7 +2,7 @@
 
 Applies to: **iOS, Android, React Native, Flutter, Cordova**.
 
-Every fetched/preloaded presentation carries a `type` field telling you what the dashboard returned. **You must check the type before displaying** — calling `display(...)` on a `DEACTIVATED` presentation is undefined behaviour and a `CLIENT` presentation isn't a real paywall at all. Native iOS/Android, React Native, Flutter and Cordova v6 all obtain the presentation with `PLYPresentationBuilder` / the `PLYPresentation { }` DSL / `Purchasely.presentation....build()` + `preload`; the v5 `fetchPresentation` / `fetchPresentationForPlacement` methods are removed in v6.
+Every fetched/preloaded presentation carries a `type` field telling you what the dashboard returned. **Check the type before you act on it.** A `CLIENT` presentation isn't a real paywall at all. **Before 6.3.0**, calling `display(...)` on a `DEACTIVATED` presentation is undefined behaviour: guard it. **From 6.3.0**, `display()` on a `DEACTIVATED` presentation is safe on every platform: no screen opens, there is no error, `onPresented` is not called, and the dismiss callback or outcome is called once with an empty outcome (no plan, no error). The SDK records the exposure of a campaign experiment itself at that `display()` call (see [campaigns.md](campaigns.md#campaign-experiments-630)). Keep the type guard anyway: it avoids a pointless dismiss callback and lets you call `exposed()` for an inline placement. Native iOS/Android, React Native, Flutter and Cordova v6 all obtain the presentation with `PLYPresentationBuilder` / the `PLYPresentation { }` DSL / `Purchasely.presentation....build()` + `preload`; the v5 `fetchPresentation` / `fetchPresentationForPlacement` methods are removed in v6.
 
 ## The four types
 
@@ -10,8 +10,8 @@ Every fetched/preloaded presentation carries a `type` field telling you what the
 |------|---------|--------|
 | `NORMAL` | A real paywall returned by the dashboard. | Display it. |
 | `FALLBACK` | A fallback paywall (network issue, original not found, or audience targeting fell through). | Display it — fallbacks exist to ensure the user always sees something. |
-| `DEACTIVATED` | The presentation was disabled on the dashboard for this user / audience / placement. | **Do NOT display.** Skip silently or send the user elsewhere. |
-| `CLIENT` | Client-side presentation — the dashboard returned **only the data** (plans, products, metadata) but expects **your own UI**. | Build your own paywall with `presentation.plans`. |
+| `DEACTIVATED` | The presentation was disabled on the dashboard for this user / audience / placement, or the user is in the variant without a screen of a campaign experiment (6.3.0+). | Before 6.3.0: **do not display**, skip silently or send the user elsewhere. From 6.3.0: `display()` opens nothing and returns once with an empty outcome. For an **inline** placement that you do not `display()`, call `exposed()` once (see below). |
+| `CLIENT` | Client-side presentation — the dashboard returned **only the data** (plans, products, metadata) but expects **your own UI**. | Build your own paywall with `presentation.plans`. Report it with `clientPresentationDisplayed` / `clientPresentationClosed` (see below). `display()` on a `CLIENT` presentation without a custom screen provider opens nothing and returns once (6.3.0). |
 
 > **Naming gotcha:** the placement ID string must match the Console exactly. Typos silently return a `DEACTIVATED` presentation.
 
@@ -41,7 +41,10 @@ switch presentation.type {
 case .normal, .fallback:
     presentation.display(from: self)
 case .deactivated:
-    // Dashboard disabled this presentation — skip
+    // Disabled, or the variant without a screen of an experiment (6.3.0+).
+    // Inline placement, no display(): call presentation.exposed() once, at the point
+    // where the user would have seen the screen. Never call it after display().
+    presentation.exposed()
     return
 case .client:
     // Build your own UI from presentation.plans
@@ -61,7 +64,7 @@ PLYPresentation { placementId("PREMIUM_PAYWALL") }.preload { loaded, error ->
     when (loaded.type) {
         PLYPresentationType.NORMAL,
         PLYPresentationType.FALLBACK -> loaded.display(activity)
-        PLYPresentationType.DEACTIVATED -> { /* skip */ }
+        PLYPresentationType.DEACTIVATED -> loaded.exposed() // 6.3.0+, inline only, once; skip otherwise
         PLYPresentationType.CLIENT -> showCustomPaywall(loaded.plans)
     }
 }
@@ -89,7 +92,8 @@ switch (presentation.type) {
     break;
   }
   case PLYPresentationType.DEACTIVATED:
-    return; // skip silently
+    await presentation.exposed(); // 6.3.0+, inline only, once
+    return;
   case PLYPresentationType.CLIENT:
     showCustomPaywall(presentation.plans);
     break;
@@ -117,6 +121,7 @@ switch (presentation.type) {
     handleResult(outcome);
     break;
   case PLYPresentationType.deactivated:
+    await presentation.exposed(); // 6.3.0+, inline only, once
     return;
   case PLYPresentationType.client:
     showCustomPaywall(presentation.plans);
@@ -138,7 +143,9 @@ request.preload().then(presentation => {
       request.display().then(outcome => handleResult(outcome));
       break;
     case Purchasely.PresentationType.deactivated:
-      return; // skip silently
+      // 6.3.0+, inline only, once
+      Purchasely.exposed(presentation, () => {}, err => console.error(err));
+      return;
     case Purchasely.PresentationType.client:
       showCustomPaywall(presentation.plans);
       break;
@@ -146,11 +153,36 @@ request.preload().then(presentation => {
 }).catch(err => console.error(err));
 ```
 
+## `exposed()` for a `DEACTIVATED` presentation (6.3.0+)
+
+A campaign experiment can serve a variant without a screen as a `DEACTIVATED` presentation. When you call `display()`, the SDK records the exposure. When you embed an **inline** placement and do not call `display()`, call `exposed()` once, at the point where the user would have seen the screen. The SDK then sends `EXPERIMENT_EXPOSED`.
+
+- Call it **once**. Never call it after `display()`: the exposure counts twice.
+- Call it on a `DEACTIVATED` presentation only. The SDK ignores other types, and Flutter and React Native reject an object that did not come from `preload()` with `ARG_INVALID`.
+- iOS `presentation.exposed()`. Android `presentation.exposed()`. Flutter `await presentation.exposed()`. React Native `await presentation.exposed()` (or `request.exposed()` for the latest preload). Cordova `Purchasely.exposed(presentation, success, error)`.
+- An iOS type of your app that conforms to `PLYPresentation` must add `exposed()`.
+
+Details and the events: [campaigns.md](campaigns.md#campaign-experiments-630).
+
+## `CLIENT` presentations: report display and close
+
+When you show your own screen for a `CLIENT` presentation, tell the SDK when it appears and when it goes away, with the object from `preload()`:
+
+| Platform | Calls |
+|----------|-------|
+| iOS | `Purchasely.clientPresentationDisplayed(with:)` / `clientPresentationClosed(with:)` |
+| Android | `Purchasely.clientPresentationDisplayed(presentation)` / `clientPresentationClosed(presentation)` |
+| Flutter | `Purchasely.clientPresentationDisplayed(presentation)` / `clientPresentationClosed(presentation)` |
+| React Native | `Purchasely.clientPresentationDisplayed(presentation)` / `clientPresentationClosed(presentation)` |
+| Cordova (6.3.0+) | `Purchasely.clientPresentationDisplayed(presentation, success, error)` / `clientPresentationClosed(presentation, success, error)` |
+
+See [byos.md](byos.md) for custom screens inside a Flow.
+
 ## Why this matters
 
 The dashboard can disable a placement for an audience without redeploying the app. Apps that don't guard the type will:
 
-- Display a deactivated placement (visible to users you wanted to exclude).
+- Display a deactivated placement on an SDK older than 6.3.0 (visible to users you wanted to exclude), or miss the `exposed()` call of an inline placement on 6.3.0+.
 - Crash or show a blank screen when the SDK returns `CLIENT` and they call `display()` on it.
 - Mis-attribute analytics events when a fallback fires silently.
 

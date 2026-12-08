@@ -1,11 +1,11 @@
 # Flutter — Migrating to the Purchasely 6.0 API
 
 > **GA / stable.** The Flutter v6 API shipped in `6.0.0`. The install target is
-> now `purchasely_flutter: 6.2.0` (and the matching `purchasely_google` /
-> `purchasely_android_player` packages, also `6.2.0`), which pulls native iOS
-> `Purchasely 6.2.0` and Android `io.purchasely:core 6.2.0`. The v5 to v6 mapping
-> below is unchanged since 6.0.0. See [After 6.0.0](#after-600) for 6.1.0, 6.1.1
-> and 6.2.0. The builder-based API documented below
+> now `purchasely_flutter: 6.3.0` (and the matching `purchasely_google` /
+> `purchasely_android_player` packages, also `6.3.0`), which pulls native iOS
+> `Purchasely 6.3.0` and Android `io.purchasely:core 6.3.0`. The v5 to v6 mapping
+> below is unchanged since 6.0.0. See [After 6.0.0](#after-600) for 6.1.0, 6.1.1, 6.2.0
+> and 6.3.0. The builder-based API documented below
 > (`Purchasely.apiKey(...)`, `PLYPresentationBuilder`, `Purchasely.interceptAction`)
 > is the current published surface — the v5 API (`Purchasely.start(...)`,
 > `fetchPresentation` / `presentPresentation[ForPlacement]`,
@@ -266,7 +266,7 @@ final request = PLYPresentationBuilder.placement('<YOUR_PLACEMENT_ID>').build();
 final presentation = await request.preload(); // resolves when the screen is loaded
 
 if (presentation.type == PLYPresentationType.deactivated) {
-  return; // No paywall to display for this placement
+  return; // The variant has no screen. display() would open nothing (see integration.md, 6.3.0)
 }
 if (presentation.type == PLYPresentationType.client) {
   return; // Display your own paywall (BYOS) — plan summaries are in presentation.plans
@@ -426,7 +426,9 @@ name, signature and behaviour:
 
 - **Purchases**: `purchaseWithPlanVendorId`, `signPromotionalOffer`.
 - **Restore**: `restoreAllProducts`, `silentRestoreAllProducts`,
-  `userDidConsumeSubscriptionContent`.
+  `userDidConsumeSubscriptionContent`. On Android with 6.3.0, both restore
+  methods throw a `PlatformException` (code `-1`) when Google Play billing is
+  unavailable. Earlier versions returned `false`. Wrap the call in `try/catch`.
 - **Identity**: `userLogin`, `userLogout` (new optional `{bool clearUserAttributes = true}` parameter — pass `false` to keep custom attributes across logout), `isAnonymous`, `anonymousUserId`.
 - **Catalog**: `allProducts`, `productWithIdentifier`, `planWithIdentifier`,
   `isEligibleForIntroOffer`.
@@ -439,8 +441,9 @@ name, signature and behaviour:
   `decrementUserAttribute`, `userAttribute`, `userAttributes`,
   `clearUserAttribute`, `clearUserAttributes`, `clearBuiltInAttributes`,
   `setAttribute`, `setUserAttributeListener` / `clearUserAttributeListener`.
-- **Events**: `listenToEvents` / `stopListeningToEvents`, `listenToPurchases` /
-  `stopListeningToPurchases`.
+- **Events**: `listenToEvents` / `stopListeningToEvents`. `listenToPurchases` /
+  `stopListeningToPurchases` still work, but they are deprecated since 6.3.0.
+  Use `addUserSubscriptionStatusListener` (see [After 6.0.0](#after-600)).
 - **Dynamic offerings**: `setDynamicOffering`, `getDynamicOfferings`,
   `removeDynamicOffering`, `clearDynamicOfferings`.
 - **Consent**: `revokeDataProcessingConsent`.
@@ -477,21 +480,22 @@ name, signature and behaviour:
 > were **removed** in v6. Use `allowDeeplink` / `handleDeeplink` instead.
 
 > **Native dependency.** The current Flutter release targets the Purchasely native
-> SDKs iOS `Purchasely 6.2.0` and Android `io.purchasely:core 6.2.0`, published as
+> SDKs iOS `Purchasely 6.3.0` and Android `io.purchasely:core 6.3.0`, published as
 > stable GA releases on CocoaPods / Maven Central — see
 > [`../sdk-versions.md`](../sdk-versions.md) for the canonical pins. The published
-> **Flutter** package is `purchasely_flutter: 6.2.0`, which pulls those native
+> **Flutter** package is `purchasely_flutter: 6.3.0`, which pulls those native
 > versions transitively. The 6.0.0 package pulled iOS `6.0.0` and Android `6.0.1`.
 
 ## After 6.0.0
 
-The code samples are in [`integration.md`](./integration.md). All three releases are additive.
+The code samples are in [`integration.md`](./integration.md). All four releases are additive.
 
 | Version | Native iOS / Android | What it adds |
 |---------|----------------------|--------------|
 | 6.1.0 | `6.1.0` / `6.1.0` | `webRedemptionListener`, `anonymousUserId`, `proxy`, `PLYSubscriptionSource.webCheckoutStripe`, events `REDEMPTION_CONSUMED` and `REDEMPTION_FAILED` |
 | 6.1.1 | `6.1.2` / `6.1.1` | No Dart API change. iOS fix: a closed drawer, popin or modal now removes the SDK window and sends `PRESENTATION_CLOSED` |
 | 6.2.0 | `6.2.0` / `6.2.0` | `emit`, `signPromotionalOfferWithToken`, `PLYDataProcessingPurpose.refundHandling`, `signPromotionalOffer` deprecated |
+| 6.3.0 | `6.3.0` / `6.3.0` | `addUserSubscriptionStatusListener`, experiment events, `presentation.exposed()`, `PLYDataProcessingPurpose.supportInvestigation`, `listenToPurchases` deprecated |
 
 Behavior changes to check:
 
@@ -502,4 +506,7 @@ Behavior changes to check:
 - **`signPromotionalOffer` is deprecated (6.2.0).** It signs over the anonymous user id. In Observer mode on iOS, use `signPromotionalOfferWithToken` and put the returned `purchaseContextToken` in the purchase.
 - **Consent (6.2.0).** `allNonEssentials` does not include `refundHandling`. `revokeDataProcessingConsent` replaces the whole list. On iOS, `allNonEssentials` combined with other purposes no longer drops the other purposes.
 - **Purchases and audiences (6.2.0).** A purchase is linked to the paywall, placement, campaign and A/B test that started it. Audience targeting sees web subscriptions.
+- **Listener (6.3.0).** `listenToPurchases` / `stopListeningToPurchases` are deprecated. Use `addUserSubscriptionStatusListener`.
+- **Restore on Android (6.3.0).** `restoreAllProducts` and `silentRestoreAllProducts` throw a `PlatformException` (code `-1`) when Google Play billing is unavailable.
+- **Deactivated presentations (6.3.0).** `display()` on a `deactivated` presentation opens no screen and resolves once with an empty outcome.
 - **Toolchain.** The floors did not change: Dart ≥ 3.0.0, iOS 13.4, `minSdk 23`, `compileSdk 36`.

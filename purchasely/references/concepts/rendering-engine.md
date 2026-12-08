@@ -62,6 +62,10 @@ Internal modules (`:common`, `:network`, `:storage`, etc.) are folded into the s
 
 A Compose rendering engine is in active development for a future release — don't rely on it or design around it yet.
 
+## Ignore device text size (6.3.0+)
+
+By default the text of a Screen follows the text size that the user sets in the device settings (iOS Dynamic Type, Android font scale). A very large text size can cut or overlap the text. The Console screen setting **Ignore device text size** keeps the text at the size set in the Screen Composer. It works per Screen on iOS, Android, React Native, Flutter and Cordova from SDK 6.3.0. An older SDK ignores the setting. The setting reduces accessibility: users who need large text cannot enlarge it. Turn it on only for a Screen that you cannot adapt to large text.
+
 ## Events & rendering
 
 Since **6.0.0-rc.3**, `PRESENTATION_VIEWED` is protected from the SDK's local event-eviction: the local event cap was raised from 100 to 200, and `PRESENTATION_VIEWED` is exempted from FIFO eviction specifically. Builds before rc.3 could silently drop this event under high-volume Flows (many steps viewed in quick succession) once the local cap was hit.
