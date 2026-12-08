@@ -50,7 +50,7 @@ When in doubt, lean on the language: "recommended", "optional pattern", "conside
 
 ## Publishing / refreshing on agentskill.sh
 
-The eight skills are published on [agentskill.sh](https://agentskill.sh) as `@purchasely/purchasely-sdk-expert`, `@purchasely/purchasely-integrate`, `@purchasely/purchasely-review`, `@purchasely/purchasely-debug`, `@purchasely/purchasely-migrate`, `@purchasely/purchasely-cli`, `@purchasely/purchasely-analytics`, and `@purchasely/purchasely-paywall`.
+The nine skills are published on [agentskill.sh](https://agentskill.sh) as `@purchasely/purchasely-sdk-expert`, `@purchasely/purchasely-integrate`, `@purchasely/purchasely-review`, `@purchasely/purchasely-debug`, `@purchasely/purchasely-migrate`, `@purchasely/purchasely-cli`, `@purchasely/purchasely-analytics`, `@purchasely/purchasely-paywall`, and `@purchasely/purchasely-audit`.
 
 **Force a re-scan** (after a push, a skill rename, or a description change) — agentskill.sh runs a daily background sync, but you can trigger it on demand by POSTing the GitHub repo URL to the public submit endpoint:
 
@@ -105,7 +105,7 @@ For push-time sync without manual calls, set up a GitHub webhook → `https://ag
 
 ## Publishing / refreshing on skills.sh
 
-The same eight skills are also installable through the [`skills` CLI](https://www.skills.sh/docs):
+The same nine skills are also installable through the [`skills` CLI](https://www.skills.sh/docs):
 
 ```bash
 npx skills add Purchasely/Purchasely-AI-Plugin
@@ -119,7 +119,7 @@ To **validate the repo layout** locally before pushing (catches frontmatter / di
 npx --yes skills add . --list
 ```
 
-Should report `Found 8 skills` with names `purchasely-analytics`, `purchasely-cli`, `purchasely-debug`, `purchasely-integrate`, `purchasely-migrate`, `purchasely-paywall`, `purchasely-review`, `purchasely-sdk-expert`. The CLI auto-discovers `skills/` and the `.claude-plugin/` manifests — no extra config needed.
+Should report `Found 9 skills` with names `purchasely-analytics`, `purchasely-audit`, `purchasely-cli`, `purchasely-debug`, `purchasely-integrate`, `purchasely-migrate`, `purchasely-paywall`, `purchasely-review`, `purchasely-sdk-expert`. The CLI auto-discovers `skills/` and the `.claude-plugin/` manifests — no extra config needed.
 
 # context-mode — MANDATORY routing rules
 

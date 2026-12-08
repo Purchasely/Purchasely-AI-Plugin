@@ -60,6 +60,8 @@ After Step 2, run the cross-check and add a **Console cross-check** section to t
 - **Integration errors**: `list_client_errors`. Report each active error next to the code it points to.
 - **SDK versions in the field**: `get_dashboard_sdk_versions`, compared with the version pinned in the project.
 
+For a deeper check of the Console itself (unreachable audiences, attributes never set, campaign events never sent, uncapped campaigns), use the skill purchasely-audit.
+
 ## Step 1 — Detect the Platform
 
 Determine the platform by inspecting the project files. Check in this order and stop at the first match:

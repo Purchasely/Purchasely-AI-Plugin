@@ -15,6 +15,7 @@ For workflow tasks, use the dedicated skills instead:
 - v5 → v6 upgrade → `purchasely-migrate`
 - Metrics of the app (MRR, conversions, subscriptions, A/B test results, a drop) → `purchasely-analytics`
 - Create, edit or publish a screen or a flow → `purchasely-paywall`
+- Check the Console configuration against the app's code → `purchasely-audit`
 
 > **A symptom report is not automatically debug work.** "X does not work" is very often a documented product rule, not a defect. Look the topic up in the routing index below and read the matching reference before anything else. When a reference documents the behavior as intended, answer with the citation and stop. Hand over to `purchasely-debug` only when the observed behavior diverges from the documented one.
 

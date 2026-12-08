@@ -10,6 +10,7 @@ Use the canonical Purchasely skills instead of duplicating SDK guidance in this 
 - Fetch the placements, products, plans, campaigns, and custom events of an app, or its key metrics, with the `purchasely` CLI: @./skills/purchasely-cli/SKILL.md
 - Answer questions about the app's metrics (MRR, conversions, subscriptions, retention, A/B tests, campaigns) or diagnose a conversion drop with the Purchasely MCP server: @./skills/purchasely-analytics/SKILL.md
 - Create, edit, check and publish a paywall screen or a flow with the Purchasely MCP server: @./skills/purchasely-paywall/SKILL.md
+- Cross-check the Console configuration with the app's code and report the anomalies (placements, audiences, attributes, campaign events, SDK version): @./skills/purchasely-audit/SKILL.md
 
 ## References
 

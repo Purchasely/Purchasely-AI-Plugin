@@ -5,7 +5,7 @@ Purchasely helps mobile apps grow their in-app revenue with native paywalls, A/B
 This plugin gives your AI assistant two things:
 
 - **Skills for the Purchasely SDK.** They answer SDK questions and guide the integration, the review, the debugging, and the migration from SDK v5. When the MCP server is connected, they read your real Console configuration first.
-- **Skills for your Console.** `purchasely-analytics` answers questions about your metrics and diagnoses a conversion drop, read-only. `purchasely-paywall` generates and edits screens and flows, checks them against the App Store and Google Play rules, and publishes only after you approve a screenshot.
+- **Skills for your Console.** `purchasely-analytics` answers questions about your metrics and diagnoses a conversion drop, read-only. `purchasely-paywall` generates and edits screens and flows, checks them against the App Store and Google Play rules, and publishes only after you approve a screenshot. `purchasely-audit` compares your Console configuration with your app's code and lists what to fix, read-only.
 - **The Purchasely MCP server**, at `https://mcp.purchasely.io/mcp`. After you sign in with your Purchasely account, your assistant can read and update your Console configuration and data: apps, placements, screens, campaigns, A/B tests, and subscriptions.
 
 ## What the plugin runs, sends, and fetches
