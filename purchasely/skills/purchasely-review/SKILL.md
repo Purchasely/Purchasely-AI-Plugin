@@ -53,9 +53,9 @@ A review only reads: do not call a tool that changes data.
 
 After Step 2, run the cross-check and add a **Console cross-check** section to the report:
 
-- **Placements**: every placement id in the code against `list_placements` (`vendor_id`). An id the Console does not know is a WARNING: check in `../../references/concepts/screen-resolution.md` what the SDK shows then. A Console placement that no code calls is INFO only (another platform, an older app version or a campaign can use it).
+- **Placements**: every placement id in the code against `list_placements` (`vendor_id`). An id the Console does not know is a WARNING: Purchasely answers it with the default placement of the app (`is_default`), or with nothing when the app has none. A Console placement that no code calls is INFO only (another platform, an older app version or a campaign can use it).
 - **Plans and products**: plan ids used in code (programmatic purchases, plan lookups) against `get_product_catalog`.
-- **Custom events**: names passed to `Purchasely.emit` against `list_custom_events`. The name must match exactly.
+- **Custom events**: names passed to `Purchasely.emit` against `list_custom_events`. The code must send the `name` of the event exactly, not its `vendor_id`.
 - **Stores**: the stores set up in the code against `list_platforms`.
 - **Integration errors**: `list_client_errors`. Report each active error next to the code it points to.
 - **SDK versions in the field**: `get_dashboard_sdk_versions`, compared with the version pinned in the project.
