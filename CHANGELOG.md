@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format is based on 
 
 ## [Unreleased]
 
+## [2.5.0] — 2026-12-08
+
 ### Added
 
 - SDK 6.3.0 on every platform (native iOS and Android, Flutter, React Native, Cordova): the references and skills document the subscription status listener (`addUserSubscriptionStatusDelegate` on iOS, `addUserSubscriptionStatusListener` elsewhere, `userSubscriptionStatusFlow()` on Android), the `ply/restore` deeplink, campaign experiments (`EXPERIMENT_ASSIGNED` / `EXPERIMENT_EXPOSED` events, `ply_experiments` / `ply_holdout`, `exposed()`), the `supportInvestigation` consent purpose and the "Ignore device text size" screen setting.
