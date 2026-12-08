@@ -1,6 +1,6 @@
 {
   "name": "purchasely",
-  "version": "2.5.1",
+  "version": "2.5.2",
   "description": "Purchasely SDK integration assistant for implementation, review, and debugging across iOS, Android, React Native, Flutter, and Cordova, with the Purchasely MCP server for your Console configuration and data.",
   "author": {
     "name": "Purchasely",
