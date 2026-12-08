@@ -10,6 +10,8 @@ All notable changes to this project are documented here. The format is based on 
 - `README.md` in the plugin folder: what the plugin does, and what it runs, sends, and fetches. The plugin directories show it on the listing.
 - `.claude-plugin/plugin.json`: `displayName` and `author.url`.
 - Plugin icons with the Purchasely brand mark: `.claude-plugin/icon.png` (1280 px, for the Anthropic directory), and `logo` and `composerIcon` in the Codex manifest (`.codex-plugin/logo.png`, `.codex-plugin/composer-icon.png`).
+- `.mcp.json`: the `purchasely` server declares its OAuth setup for the OpenAI plugin portal (`extensions["com.openai"].auth`: OAuth with dynamic client registration, on `https://mcp.purchasely.io/oauth/client`). Without it, the portal refuses the ZIP with `mcp_auth_incomplete`. Claude Code, Cursor and Codex sign in as before.
+- `.codex-plugin/plugin.json`: `extensions["com.openai"]` with the review declaration (no commerce: the plugin sells nothing to the ChatGPT user) and the release notes of the first public version.
 
 ### Removed
 
@@ -24,6 +26,7 @@ All notable changes to this project are documented here. The format is based on 
 - `README.md` and `skills/purchasely-cli/SKILL.md`: the `purchasely` CLI 1.0.0 is a native program. It does not need Node any more.
 - Codex manifest, for the OpenAI directory listing: `longDescription` describes the MCP server and the SDK skills in 435 characters, and two of the three `defaultPrompt` entries ask about Console data instead of the SDK.
 - Codex manifest: `brandColor` moves to the new brand green, `#002420`, and `brandColorDark` is `#EEF3E9` (OpenAI asks for a 2:1 contrast against `#212121`).
+- Codex manifest: `capabilities` lists what the plugin does in words (`Read your app monetization setup`, `Read revenue analytics`, `Create and update campaigns and A/B tests`) instead of `read` and `write`. The second `defaultPrompt` is `List my running campaigns and the placement each one targets.`
 - `.codex-plugin/composer-icon.png`: the brand mark now fills the whole square, edge to edge on a transparent background (512 px, brand green `#002420`). The previous icon kept a margin, so the waves disappeared at the small size of the Codex and ChatGPT composer.
 
 ### Fixed

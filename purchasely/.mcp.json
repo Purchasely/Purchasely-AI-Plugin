@@ -3,7 +3,20 @@
     "purchasely": {
       "type": "http",
       "url": "https://mcp.purchasely.io/mcp",
-      "description": "Purchasely MCP server: your Console configuration and data, after you sign in with your Purchasely account"
+      "description": "Purchasely MCP server: your Console configuration and data, after you sign in with your Purchasely account",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://mcp.purchasely.io/oauth/client/authorize",
+            "tokenUrl": "https://mcp.purchasely.io/oauth/client/token",
+            "registrationUrl": "https://mcp.purchasely.io/oauth/client/register",
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
     }
   }
 }
