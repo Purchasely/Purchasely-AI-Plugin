@@ -144,7 +144,8 @@ val presentation = PLYPresentation {
 }.preload()
 
 when (presentation.type) {
-    PLYPresentationType.DEACTIVATED -> Unit // 6.3.0: display() opens nothing but records the exposure; for an inline view call presentation.exposed() instead
+    // DEACTIVATED (6.3.0): display() opens nothing, returns one empty outcome and records the exposure.
+    // For an inline view that you do not display, call presentation.exposed() instead.
     PLYPresentationType.CLIENT -> showClientScreen(presentation)
     else -> presentation.display(activity) { outcome ->
         when (outcome.purchaseResult) {

@@ -609,14 +609,9 @@ Purchasely.addUserSubscriptionStatusListener((PLYUserSubscriptionStatus status) 
   // status.isActive: true when the user has one or more active subscriptions
   // status.subscription: PLYSubscription?
   // status.reason: purchased | restored | expired | webRedeemed, or null on a status call
-  if (status.reason == null) {
-    // Current status at start or at registration, not a change
-    updateAccess(status.isActive);
-  } else if (status.reason == PLYUserSubscriptionStatusReason.expired) {
-    updateAccess(false);
-  } else {
-    updateAccess(status.isActive);
-  }
+  // A status call (reason null) and a change call both carry isActive.
+  // An EXPIRED call can have isActive true: another subscription is still active.
+  updateAccess(status.isActive);
 });
 
 // Remove it (no argument)

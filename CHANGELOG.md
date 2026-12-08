@@ -101,8 +101,6 @@ All notable changes to this project are documented here. The format is based on 
 ## [2.1.1] — 2026-09-02
 
 A marketplace install of the Claude Code plugin reported `failed to load` since `2.0.0`. The plugin's own manifest declared a hooks file that Claude Code already loads by convention, so the `SessionStart` hook never reached the session.
-- `.codex-plugin/plugin.json`: `supportURL` points to https://www.purchasely.com/support. The OpenAI directory requires it.
-- `.codex-plugin/plugin.json`: `termsOfServiceURL` points to https://www.purchasely.com/terms-of-service. The previous address, `/terms-and-conditions`, answers 404.
 
 ### Fixed
 

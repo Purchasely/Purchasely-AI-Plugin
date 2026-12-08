@@ -289,7 +289,7 @@ You can still use the simpler `placementId` form when you do not preload:
 
 > **A mounted view keeps its `requestId` (6.3.0).** The view keeps the `requestId` that the request had when the view mounted. A later `request.preload()` assigns a new `requestId`, but the mounted view does not change. To show the newer preload, remount the view with a new React `key`, for example `<PLYPresentationView key={requestKey} request={request} />`. Increase `requestKey` after each `preload()`.
 
-> **Inline close (6.3.0).** When the inline paywall asks to close (for example a close button), the SDK calls your `onCloseRequested` callback. Remove the view in that callback. `onDismissed` follows when the view is really removed. The removal must be idempotent, because it can run twice. If you set no `onCloseRequested`, the SDK calls `onDismissed` at once, as in 6.2. The SDK no longer navigates the app screen on iOS.
+> **Inline close (6.3.0).** When the inline paywall asks to close (for example a close button), the bridge removes the native paywall from `PLYPresentationView`, then `onPresentationClosed` receives the outcome. You do not remove the native view in `onCloseRequested`. To remove the empty space, unmount the `PLYPresentationView` component in `onPresentationClosed`. The SDK no longer navigates the app screen on iOS.
 
 ## Action Interceptor
 
