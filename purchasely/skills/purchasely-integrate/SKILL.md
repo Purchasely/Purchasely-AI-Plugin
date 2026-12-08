@@ -7,8 +7,6 @@ description: "Use when integrating the Purchasely SDK into a mobile app — guid
 
 You are guiding a developer through integrating the Purchasely SDK into their mobile app. You must write actual code into the user's project — not just explain what to do.
 
-If `purchasely` is on PATH, use it (skill purchasely-cli) to fetch the placements, products, plans and custom events of the app before you write code.
-
 Reference documentation is available in the `../../references/` directory of this plugin. Before integrating, read `../../references/purchasely-architecture.md` to understand the end-to-end platform (SDK ↔ Purchasely Server ↔ stores ↔ your backend ↔ third-party tools) and the Full-mode purchase flow. If the app already sells subscriptions on the web (Stripe, another subscription platform, in-house billing), also read `../../references/cross-platform-subscriptions.md` — Purchasely accepts S2S Stripe receipts and the coexistence model has subtle defaults to know about.
 
 The bundled references are intentionally curated, not a full copy of the public docs. If a required integration detail is missing, looks stale, or depends on an exact SDK signature / current Console behavior, verify it against the official Purchasely documentation at https://docs.purchasely.com/ before writing code.
@@ -52,6 +50,24 @@ The bundled references are intentionally curated, not a full copy of the public 
 - `../../references/troubleshooting/screen-issue-report.md` — Template for escalating Screen Composer bugs to Purchasely Support
 
 **Latest SDK versions** — always pin to the versions listed in `../../references/sdk-versions.md` (single source of truth). When this skill mentions installation, pin to exact versions from that doc, not floating versions.
+
+## Console data: MCP or CLI
+
+Write the integration with the real identifiers of the app, never placeholders you made up. Choose the source once per session:
+
+1. If the Purchasely MCP tools are available in the session (`list_apps`, `list_placements`…; your client may show them with a prefix), use them.
+2. Otherwise, if `purchasely` is on PATH, use the CLI (skill purchasely-cli).
+3. Otherwise, ask the developer for the placement ids, plan ids and custom event names, or write clearly marked placeholders (`PLACEMENT_ID`) and list them in the final summary.
+
+With the MCP, before you write code:
+
+1. `list_apps`, and ask which application is the target when there are several.
+2. `list_placements`: use the real `vendor_id` of each placement in the presentation request.
+3. `get_product_catalog`: the products, their plans and the store product ids, for programmatic purchases and subscription checks.
+4. `list_custom_events` for the names passed to `Purchasely.emit`, and `list_user_attributes` for the attribute keys that audiences read.
+5. `list_platforms`: set up only the stores the app has in the Console.
+
+If a placement or a custom event is missing, tell the developer. Create it (`create_placement`, `create_custom_event`) only when they ask; their client asks them to confirm the write. The SDK API key does not come from a tool: the developer copies it from the Console (App settings) into the app configuration. Do not ask them to paste it in the conversation.
 
 ## Expert checkpoint
 

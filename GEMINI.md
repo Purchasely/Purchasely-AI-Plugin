@@ -8,6 +8,8 @@ Use the canonical Purchasely skills instead of duplicating SDK guidance in this 
 - Debug a runtime issue: @./skills/purchasely-debug/SKILL.md
 - Migrate native iOS, native Android, Flutter, React Native, or Cordova from SDK v5 to v6: @./skills/purchasely-migrate/SKILL.md
 - Fetch the placements, products, plans, campaigns, and custom events of an app, or its key metrics, with the `purchasely` CLI: @./skills/purchasely-cli/SKILL.md
+- Answer questions about the app's metrics (MRR, conversions, subscriptions, retention, A/B tests, campaigns) or diagnose a conversion drop with the Purchasely MCP server: @./skills/purchasely-analytics/SKILL.md
+- Create, edit, check and publish a paywall screen or a flow with the Purchasely MCP server: @./skills/purchasely-paywall/SKILL.md
 
 ## References
 
