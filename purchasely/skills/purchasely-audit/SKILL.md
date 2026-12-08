@@ -25,8 +25,8 @@ Search the whole project (`rg`), excluding build output and dependencies. Collec
 |---|---|
 | Placement ids (v6) | iOS `PLYPresentationBuilder.forPlacementId(`; Android `placementId(`; Flutter `PresentationBuilder.placement(`; React Native and Cordova `Purchasely.presentation.placement(` |
 | Placement ids (v5, older code) | `fetchPresentation(`, `presentPresentationForPlacement(` (the placement id argument) |
-| User attributes set | `Purchasely.setUserAttribute(`, `setUserAttributeWith…(`, `setUserAttributes(`, `incrementUserAttribute(` (the first argument is the key) |
-| Custom events sent | `Purchasely.emit(` (native 6.2.0+, bridges 6.2.0+; see `../../references/concepts/custom-events.md`) |
+| User attributes set | `setUserAttribute(`, `setUserAttributeWith…(`, `setUserAttributes(`, `incrementUserAttribute(`. Read the key, not the value: on iOS the key is the `forKey:` argument (`setUserAttribute(withStringValue: "John", forKey: "first_name")` sets `first_name`) and `incrementUserAttribute(withKey:)`; on Android and the bridges the key is the first argument; for `setUserAttributes(` the keys are the dictionary or map keys |
+| Custom events sent | `Purchasely.emit(`, and Objective-C `emitWithName:` (`[Purchasely emitWithName:@"…" properties:…]`). Native 6.2.0+, bridges 6.2.0+; see `../../references/concepts/custom-events.md` |
 | SDK version | iOS `Package.resolved` or `Podfile.lock` (`Purchasely`); Android `build.gradle(.kts)` or `libs.versions.toml` (`io.purchasely:core`); `package.json` (`react-native-purchasely`, `@purchasely/cordova-plugin-purchasely`); `pubspec.lock` (`purchasely_flutter`) |
 
 ## Checks
@@ -50,7 +50,7 @@ For each placement found in the code, read `get_placement` (its ordered audience
 
 Read `list_campaigns` with `status: running`, then `get_campaign` for each. A version 2 campaign targets placements (`placement_ids`) or trigger events (`config.when`), never both.
 
-- **Trigger event never sent**: a custom event in `config.when` that no `Purchasely.emit(` call sends (compare with `list_custom_events` for the exact declared name). High impact: the campaign never starts.
+- **Trigger event never sent**: a custom event in `config.when` that no collected custom event sends (`Purchasely.emit(` or `emitWithName:`) (compare with `list_custom_events` for the exact declared name). High impact: the campaign never starts.
 - **Uncapped trigger campaigns**: several running campaigns on the same trigger event with no cap. Medium impact: the user can see one at every occurrence of the event. Capping exists only on trigger campaigns; a campaign served through a placement is evaluated at every call and takes no cap (`../../references/concepts/campaigns.md`). Do not report a placement campaign as uncapped; report two running campaigns on the same placement as an ordering question instead (`reorder_campaigns` is the Console fix).
 
 ### 4. SDK version against Console features
