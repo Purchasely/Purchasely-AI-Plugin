@@ -199,4 +199,4 @@ Property bag includes `campaign_id`, `campaign_name`, `screen_id`, `audience_id`
 - [promotional-offers.md](promotional-offers.md) — pairing campaigns with discounted offers
 - [analytics-integration.md](analytics-integration.md) — mirroring `CAMPAIGN_*` events to third-party tools
 - [presentation-types.md](presentation-types.md) — type guard applies the same way for campaign Screens; `exposed()`
-- [user-attributes-targeting.md](user-attributes-targeting.md) — `ply_experiments` and `ply_holdout` attributes
+- [user-attributes-targeting.md](user-attributes-targeting.md): `ply_experiments` and `ply_holdout` attributes

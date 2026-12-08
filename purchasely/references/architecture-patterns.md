@@ -323,7 +323,7 @@ Always handle all `FetchResult` variants:
 |------|--------|
 | `Success` | Display or build view normally |
 | `Client` | App must build its own paywall UI using plan data from the presentation |
-| `Deactivated` | Do nothing — placement is disabled in the Purchasely console, or the user is in the variant without a screen of an experiment. For an inline placement on 6.3.0+, call `presentation.exposed()` once. `display()` on 6.3.0+ is safe (no screen, one empty outcome) |
+| `Deactivated` | Do nothing: placement is disabled in the Purchasely console, or the user is in the variant without a screen of an experiment. For an inline placement on 6.3.0+, call `presentation.exposed()` once. `display()` on 6.3.0+ is safe (no screen, one empty outcome) |
 | `Error` | Log the error, fail gracefully (no crash, no empty screen) |
 
 ---

@@ -39,7 +39,8 @@ All notable changes to this project are documented here. The format is based on 
 ### Fixed
 
 - Cordova: `clientPresentationDisplayed` and `clientPresentationClosed` exist from 6.3.0. The references said they were not available.
-- Flutter: `Purchasely.closeAllScreens()` exists in v6. `sdk-versions.md` said it did not.
+- Flutter and React Native: `Purchasely.closeAllScreens()` exists in v6. `sdk-versions.md`, `purchasely-debug`, `purchasely-review` and `purchasely-sdk-expert` said it did not.
+- `concepts/analytics-integration.md`: the Flutter event API is `Purchasely.listenToEvents` (alias `addEventListener`). The file named `purchaseListener` and `eventStream`, which do not exist.
 - `purchasely-review`: the removed `intro*` / `introductory*` plan methods concern Android only. The iOS `PLYPlan` keeps them.
 - `.codex-plugin/plugin.json`: `supportURL` points to https://www.purchasely.com/support. The OpenAI directory requires it.
 - `.codex-plugin/plugin.json`: `termsOfServiceURL` points to https://www.purchasely.com/terms-of-service. The previous address, `/terms-and-conditions`, answers 404.

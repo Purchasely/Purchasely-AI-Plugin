@@ -296,4 +296,4 @@ After a manual gate-then-purchase flow, dismiss the paywall after resolving the 
 - [running-modes.md](running-modes.md) — Full vs Observer mode affects who runs the restore
 - [paywall-actions.md](paywall-actions.md) — intercepting the `RESTORE` action in Observer mode
 - [observer-mode-post-purchase.md](observer-mode-post-purchase.md) — per-platform Observer-mode dismissal APIs
-- [troubleshooting/error-codes.md](../troubleshooting/error-codes.md) — `BillingUnavailable`
+- [troubleshooting/error-codes.md](../troubleshooting/error-codes.md): `BillingUnavailable`

@@ -260,7 +260,7 @@ allprojects {
 }
 ```
 
-> **Native dependency.** `react-native-purchasely 6.3.0` pins the native iOS 6.3.0 / Android 6.3.0 SDKs — Android `io.purchasely:core` / `google-play` / `player` on **Maven Central**. From 6.3.0 the iOS SDK comes from Swift Package Manager inside the `react-native-purchasely` pod, not from the `Purchasely` pod: remove any `pod 'Purchasely'` line or `Purchasely-iOS` package from the app, and use CocoaPods 1.13 or later. See [`../../references/react-native/integration.md`](../../references/react-native/integration.md).
+> **Native dependency.** `react-native-purchasely 6.3.0` pins the native iOS 6.3.0 / Android 6.3.0 SDKs: Android `io.purchasely:core` / `google-play` / `player` on **Maven Central**. From 6.3.0 the iOS SDK comes from Swift Package Manager inside the `react-native-purchasely` pod, not from the `Purchasely` pod: remove any `pod 'Purchasely'` line or `Purchasely-iOS` package from the app, and use CocoaPods 1.13 or later. See [`../../references/react-native/integration.md`](../../references/react-native/integration.md).
 
 ### Flutter
 

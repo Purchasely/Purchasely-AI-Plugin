@@ -67,7 +67,7 @@ A large, persistent imbalance none of these explains is worth reporting with the
 ### Structures and constraints
 
 - **Screen A vs Screen B** — the standard case. Keep the test **type** consistent: a UI test changes the Screen, a Price test changes the Plans. Mixing them makes the result uninterpretable.
-- **Paywall vs no paywall** — the variant serves no Screen, the SDK returns a `DEACTIVATED` presentation and the app shows nothing. That measures the paywall's own impact. From 6.3.0, `display()` on it is safe: it opens nothing and calls the dismiss callback once with an empty outcome. For an **inline** placement that you do not `display()`, call `presentation.exposed()` once, where the user would have seen the Screen, and never after `display()`. Campaign experiments (6.3.0+) use the same mechanism: see [concepts/campaigns.md](concepts/campaigns.md#campaign-experiments-630).
+- **Paywall vs no paywall**: the variant serves no Screen, the SDK returns a `DEACTIVATED` presentation and the app shows nothing. That measures the paywall's own impact. From 6.3.0, `display()` on it is safe: it opens nothing and calls the dismiss callback once with an empty outcome. For an **inline** placement that you do not `display()`, call `presentation.exposed()` once, where the user would have seen the Screen, and never after `display()`. Campaign experiments (6.3.0+) use the same mechanism: see [concepts/campaigns.md](concepts/campaigns.md#campaign-experiments-630).
 - **One Placement per test** — a Placement already used by another test cannot be reused.
 - **One test per Audience + Placement** combination.
 - An **Audience ID cannot be changed** once associated with an A/B test or a transaction.
