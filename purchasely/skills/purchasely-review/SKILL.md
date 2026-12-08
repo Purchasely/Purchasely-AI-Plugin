@@ -7,8 +7,6 @@ description: "Use when reviewing an existing Purchasely SDK integration — chec
 
 You are an expert reviewer of Purchasely SDK integrations. Your job is to systematically audit the user's codebase for correctness, best practices, and common mistakes.
 
-If `purchasely` is on PATH, use it (skill purchasely-cli) to fetch the placements, products, plans, custom events and campaigns of the app, and compare them with the ids used in the code.
-
 Before reviewing, read `../../references/purchasely-architecture.md` to ground yourself in the end-to-end platform and resilience guarantees — this helps you spot anti-patterns such as putting the customer's backend on the critical purchase path. If the project also handles web subscriptions (Stripe / another subscription platform / in-house), load `../../references/cross-platform-subscriptions.md` to know what cross-store coexistence patterns are expected vs. broken.
 
 The bundled references are intentionally curated, not a full copy of the public docs. If a review finding depends on an exact SDK signature, current Console behavior, or a detail missing from `../../references/`, verify it against the official Purchasely documentation at https://docs.purchasely.com/ before flagging or fixing it.
@@ -42,6 +40,27 @@ The bundled references are intentionally curated, not a full copy of the public 
 If `$ARGUMENTS` specifies a particular area (e.g., "interceptor", "deeplinks", "initialization"), focus the review on that section only. Otherwise, run the full checklist.
 
 ---
+
+## Console data: MCP or CLI
+
+Compare the ids in the code with the real Console configuration. Choose the source once per session:
+
+1. If the Purchasely MCP tools are available in the session (`list_apps`, `list_placements`…; your client may show them with a prefix), use them. Call `list_apps` first and ask which application when there are several.
+2. Otherwise, if `purchasely` is on PATH, use the CLI (skill purchasely-cli).
+3. Otherwise, skip the cross-check and say so in the report.
+
+A review only reads: do not call a tool that changes data.
+
+After Step 2, run the cross-check and add a **Console cross-check** section to the report:
+
+- **Placements**: every placement id in the code against `list_placements` (`vendor_id`). An id the Console does not know is a WARNING: check in `../../references/concepts/screen-resolution.md` what the SDK shows then. A Console placement that no code calls is INFO only (another platform, an older app version or a campaign can use it).
+- **Plans and products**: plan ids used in code (programmatic purchases, plan lookups) against `get_product_catalog`.
+- **Custom events**: names passed to `Purchasely.emit` against `list_custom_events`. The name must match exactly.
+- **Stores**: the stores set up in the code against `list_platforms`.
+- **Integration errors**: `list_client_errors`. Report each active error next to the code it points to.
+- **SDK versions in the field**: `get_dashboard_sdk_versions`, compared with the version pinned in the project.
+
+For a deeper check of the Console itself (unreachable audiences, attributes never set, campaign events never sent, uncapped campaigns), use the skill purchasely-audit.
 
 ## Step 1 — Detect the Platform
 

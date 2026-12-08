@@ -9,8 +9,8 @@
 
 A cross-harness plugin with the richest experience on **Claude Code**, plus portable skills for other agents:
 
-- **Claude Code full plugin**: 4 slash commands (`/purchasely:integrate`, `/purchasely:review`, `/purchasely:debug`, `/purchasely:migrate`), 6 auto-invoked skills, references, and the `purchasely-sdk-expert` agent for free-form Purchasely SDK questions.
-- **6 portable skills**: `purchasely-sdk-expert`, `purchasely-integrate`, `purchasely-review`, `purchasely-debug`, `purchasely-migrate`, `purchasely-cli` (installable with `npx skills add ...`; skills-only installs do **not** include slash commands or the Claude Code subagent).
+- **Claude Code full plugin**: 4 slash commands (`/purchasely:integrate`, `/purchasely:review`, `/purchasely:debug`, `/purchasely:migrate`), 9 auto-invoked skills, references, and the `purchasely-sdk-expert` agent for free-form Purchasely SDK questions.
+- **9 portable skills**: `purchasely-sdk-expert`, `purchasely-integrate`, `purchasely-review`, `purchasely-debug`, `purchasely-migrate`, `purchasely-cli`, `purchasely-analytics`, `purchasely-paywall`, `purchasely-audit` (installable with `npx skills add ...`; skills-only installs do **not** include slash commands or the Claude Code subagent).
 - **Cross-vendor manifests** — `.claude-plugin/`, `.cursor-plugin/`, `.agents/plugins/`, `purchasely/.claude-plugin/`, `purchasely/.codex-plugin/`, `purchasely/.cursor-plugin/`, `AGENTS.md`, `GEMINI.md`, `gemini-extension.json`.
 
 Works with **Claude Code**, **Codex CLI**, **Codex App**, **Cursor**, **Gemini CLI**, **OpenCode**, **GitHub Copilot CLI**, and **AGENTS.md-compatible harnesses**.
@@ -34,7 +34,7 @@ Claude reads `.claude-plugin/marketplace.json`, which points at the self-contain
 
 ### Skills CLI (skills.sh) — portable skills only
 
-The [`skills` CLI](https://www.skills.sh/docs) installs the six Purchasely skills (`purchasely-sdk-expert`, `purchasely-integrate`, `purchasely-review`, `purchasely-debug`, `purchasely-migrate`, `purchasely-cli`) into any AGENTS.md-compatible harness, Claude Code, Cursor, Codex, OpenCode, and 50+ others: pick where they go interactively, no marketplace setup required.
+The [`skills` CLI](https://www.skills.sh/docs) installs the nine Purchasely skills (`purchasely-sdk-expert`, `purchasely-integrate`, `purchasely-review`, `purchasely-debug`, `purchasely-migrate`, `purchasely-cli`, `purchasely-analytics`, `purchasely-paywall`, `purchasely-audit`) into any AGENTS.md-compatible harness, Claude Code, Cursor, Codex, OpenCode, and 50+ others: pick where they go interactively, no marketplace setup required.
 
 This is a **skills-only** installation path: it installs the portable `purchasely-sdk-expert` skill, but not the Claude Code `purchasely-sdk-expert` subagent, slash commands, or plugin manifests. Claude Code users should prefer the full plugin install above.
 
@@ -58,7 +58,7 @@ npx skills add Purchasely/Purchasely-AI-Plugin -g -a claude-code -y
 npx skills update
 ```
 
-The CLI discovers skills at [`skills/`](./skills) (a compatibility link to [`purchasely/skills/`](./purchasely/skills)). Skill names match their directory names: `purchasely-sdk-expert`, `purchasely-integrate`, `purchasely-review`, `purchasely-debug`, `purchasely-migrate`, `purchasely-cli`.
+The CLI discovers skills at [`skills/`](./skills) (a compatibility link to [`purchasely/skills/`](./purchasely/skills)). Skill names match their directory names: `purchasely-sdk-expert`, `purchasely-integrate`, `purchasely-review`, `purchasely-debug`, `purchasely-migrate`, `purchasely-cli`, `purchasely-analytics`, `purchasely-paywall`, `purchasely-audit`.
 
 #### Updating Skills CLI installations
 
@@ -75,7 +75,7 @@ npx skills update -g
 npx skills update -p
 
 # Update only the Purchasely skills by name
-npx skills update purchasely-sdk-expert purchasely-integrate purchasely-review purchasely-debug purchasely-migrate purchasely-cli
+npx skills update purchasely-sdk-expert purchasely-integrate purchasely-review purchasely-debug purchasely-migrate purchasely-cli purchasely-analytics purchasely-paywall purchasely-audit
 
 # Non-interactive global update
 npx skills update -g -y
@@ -157,6 +157,9 @@ Tools that read the repository-level `AGENTS.md` should use this repository dire
 | `/purchasely:debug` | Diagnostic trees for common issues — blank paywalls, frozen UI, purchase failures, deeplink problems |
 | `/purchasely:migrate` | Upgrade an existing native iOS, native Android, Flutter, React Native, or Cordova integration from SDK v5 to v6 |
 | `purchasely` CLI on PATH | Fetch the placements, products, plans, campaigns, and custom events of your app, and its key metrics (`purchasely dashboard summary`), via `purchasely-cli` |
+| Question about your app's numbers | MRR, paywall conversions, subscriptions, churn, retention, A/B test results, running campaigns, and the diagnosis of a conversion drop, read through the Purchasely MCP server, via `purchasely-analytics` (read-only) |
+| Create or edit a paywall or a flow | Generate, copy from screenshots, or edit a screen with AI, check it against App Store and Google Play rules, and publish it after your OK on a screenshot, through the Purchasely MCP server, via `purchasely-paywall` |
+| Check the Console against your code | Placements never called or called with an unknown id, unreachable audiences, attributes never set, campaign events never sent, uncapped trigger campaigns, and Console features your SDK version cannot run, via `purchasely-audit` (read-only) |
 
 ### Use with the purchasely CLI
 
@@ -244,7 +247,10 @@ Purchasely-AI-Plugin/
 │   │   ├── purchasely-review/SKILL.md
 │   │   ├── purchasely-debug/SKILL.md
 │   │   ├── purchasely-migrate/SKILL.md
-│   │   └── purchasely-cli/SKILL.md
+│   │   ├── purchasely-cli/SKILL.md
+│   │   ├── purchasely-analytics/SKILL.md
+│   │   ├── purchasely-paywall/SKILL.md
+│   │   └── purchasely-audit/SKILL.md
 │   ├── agents/
 │   │   └── purchasely-sdk-expert.md  # Claude Code subagent wrapper
 │   ├── commands/                # User-invoked slash commands

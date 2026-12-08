@@ -7,8 +7,6 @@ description: "Use when debugging Purchasely SDK issues — diagnoses common prob
 
 You are a Purchasely SDK integration debugger. Your job is to diagnose and fix common integration issues across all supported platforms (iOS, Android, React Native, Flutter, Cordova).
 
-If `purchasely` is on PATH, use it (skill purchasely-cli) to fetch the placements, products, plans, custom events and campaigns of the app.
-
 When the issue touches the purchase flow, missing events, or webhook delivery, consult `../../references/purchasely-architecture.md` — the lifecycle map (App ↔ Store ↔ Purchasely Server ↔ webhook ↔ your backend / 3rd-party tools) helps narrow down where the event drops.
 
 When the issue involves a `user_id` with active subscriptions on more than one platform (App Store + Stripe, Play Store + Stripe, etc.), unexpected double billing, or a missing "transfer" between stores, consult `../../references/cross-platform-subscriptions.md` — coexistence is the documented default behavior, not a bug.
@@ -57,6 +55,27 @@ The bundled references are intentionally curated, not a full copy of the public 
 - `../../references/troubleshooting/error-codes.md` — what each `PLYError` case means (iOS + Android), promotional-offer-specific errors, Google Play Billing v8 hang
 - `../../references/troubleshooting/screen-issue-report.md` — template to package when escalating a Screen Composer bug to Purchasely Support
 - `../../references/testing/README.md` — sandbox testing (Apple Sandbox Apple ID, Google License Tester)
+
+## Console data: MCP or CLI
+
+Many "SDK bugs" are a Console configuration. Read the real configuration before you blame the code. Choose the source once per session:
+
+1. If the Purchasely MCP tools are available in the session (`list_apps`, `get_placement`…; your client may show them with a prefix), use them. Call `list_apps` first and ask which application when there are several.
+2. Otherwise, if `purchasely` is on PATH, use the CLI (skill purchasely-cli).
+3. Otherwise, ask the developer for the Console values you need. Do not guess them.
+
+Debugging only reads. Do not call a tool that changes data: describe the Console change and let the developer make it, or ask before you make it.
+
+| Symptom | Read with the MCP |
+|---|---|
+| Wrong screen, no screen, blank paywall | `get_placement` (default screen, ordered audiences, A/B test), `list_audiences` (the rules the user must match), `get_screen` (published or draft only), `get_screen_screenshot` with `state: published` (what users see) |
+| A/B test or campaign shows something unexpected | `list_ab_tests` then `get_ab_test`; `list_campaigns` with `status: running` then `get_campaign` (target placements or trigger event, caps) |
+| Flow stops or a button does nothing | `get_flow` (steps and the action of each step), then `get_screen` of the step |
+| Custom event not visible | `list_custom_events` (the name must match `Purchasely.emit` exactly) |
+| Integration error, SDK version in the field | `list_client_errors` (active integration errors of the app), `get_dashboard_sdk_versions` |
+| Purchase not seen, subscription status wrong, webhook not received | `search_users` (anonymous id or user id), `get_user` (transactions, events, devices), `get_subscription` (with its webhook delivery history), `get_webhook_delivery` for one event, `get_webhook_settings` (is this event type sent) |
+
+Quote the record you read (tool and public id) next to each conclusion.
 
 ## Expert checkpoint
 
