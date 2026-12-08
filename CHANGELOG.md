@@ -10,6 +10,8 @@ All notable changes to this project are documented here. The format is based on 
 - `README.md` in the plugin folder: what the plugin does, and what it runs, sends, and fetches. The plugin directories show it on the listing.
 - `.claude-plugin/plugin.json`: `displayName` and `author.url`.
 - Plugin icons with the Purchasely brand mark: `.claude-plugin/icon.png` (1280 px, for the Anthropic directory), and `logo` and `composerIcon` in the Codex manifest (`.codex-plugin/logo.png`, `.codex-plugin/composer-icon.png`).
+- `skills/purchasely-analytics/SKILL.md`: a read-only skill that answers questions about the metrics of an app with the dashboard tools of the Purchasely MCP server: MRR, paywall views and conversions, subscription starts, paying subscription movements, retention, MAU, A/B test variant stats, and running campaigns with the placement each one targets. It states the date range and the currency, reads `explain_dashboard` when a definition matters, and has a workflow to diagnose a conversion drop (compare periods, split by platform, placement, audience and screen, check recent changes to campaigns, placements, screens and A/B tests, check client errors and SDK versions).
+- `skills/purchasely-paywall/SKILL.md`: a skill that creates and edits screens and flows with the Purchasely MCP server (`generate_screen`, `generate_screen_from_screenshots`, `edit_screen_with_ai`, `generate_flow` and their status tools), shows the preview and a screenshot, runs a store compliance checklist (App Store Guideline 3.1.2, Google Play subscription disclosures, restore purchases, terms and privacy links), and calls `publish_screen` only after the user approves a screenshot. It says that a screen generated from Claude gets placeholder pictures.
 
 ### Removed
 
@@ -17,6 +19,9 @@ All notable changes to this project are documented here. The format is based on 
 
 ### Changed
 
+- `skills/purchasely-debug`, `purchasely-review`, `purchasely-integrate` and `purchasely-sdk-expert`: a **Console data: MCP or CLI** section. When the Purchasely MCP tools are available, the skill reads the real Console data with them, otherwise with the `purchasely` CLI, otherwise it asks. Debug reads the placement, its audiences, the screen and its published picture, the campaigns, the client errors, the user and the webhook deliveries; review compares the placements, plans, custom events and stores of the code with the Console; integrate fetches the real placement ids, plans, custom events and stores before it writes code.
+- `skills/purchasely-cli/SKILL.md`: prefers the MCP tools when they are available, and points to `purchasely-analytics` and `purchasely-paywall`.
+- `README.md`, `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, the plugin `README.md` and `.claude-plugin/marketplace.json` list the eight skills.
 - `.codex-plugin/plugin.json`: `mcpServers` points to `.mcp.json`. `shortDescription` is `Purchasely SDK and Console`, within the 30-character limit of the OpenAI directory. The descriptions mention the MCP server.
 - `.claude-plugin/marketplace.json`: the plugin description mentions the MCP server.
 - `skills/purchasely-sdk-expert/SKILL.md`: the description names custom events, a keyword that only the removed session-start text carried.

@@ -7,6 +7,8 @@ description: "Use when the developer mentions the purchasely CLI, or when an int
 
 You use the public `purchasely` command line tool to read the Console configuration of an app, so the SDK code you write uses real ids and names instead of guesses.
 
+**MCP first.** The plugin also declares the Purchasely MCP server. If its tools are available in the session (`list_apps`, `list_placements`…), use them instead of the CLI and keep that choice for the session: they need no install and no key, and they cover more (dashboards, A/B test stats, screens). Use the skill purchasely-analytics for metrics and purchasely-paywall for screens. Use this skill when the MCP is not connected, or when the developer asks for the CLI.
+
 ## Setup
 
 1. Check that the CLI exists: `purchasely --version`. From 1.0.0, it is a native program for macOS and Linux, with no Node.
