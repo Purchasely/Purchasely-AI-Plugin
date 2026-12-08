@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format is based on 
 
 ## [Unreleased]
 
+### Changed
+
+- `skills/purchasely-migrate` and `purchasely-sdk-expert`: wording that the agentskill.sh security scan read as urgency ("immediately") or as a command call (`cordova.exec()`). The instructions do not change.
+
 ## [2.5.1] — 2026-12-08
 
 ### Fixed
