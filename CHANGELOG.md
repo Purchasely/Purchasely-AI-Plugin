@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format is based on 
 
 ## [Unreleased]
 
+## [2.5.1] — 2026-12-08
+
+### Fixed
+
+- `references/react-native/integration.md`: the logout example says that `closeAllScreens()` calls the native SDK, so the snippet guard of `npm test` passes again.
+- `references/concepts/screen-resolution.md`: an unknown placement id gets the app's default placement, and no screen only when the app has none.
+- `references/concepts/observer-mode-post-purchase.md`: React Native v6 has `closeAllScreens()`.
+
 ## [2.5.0] — 2026-12-08
 
 ### Added
