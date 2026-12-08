@@ -90,7 +90,7 @@ Platform files (exact setup and signatures) and troubleshooting files are listed
 - **Android**: Kotlin / Java, Google Play Billing, Huawei IAP, Amazon IAP, Gradle
 - **React Native**: TypeScript bridge to native SDKs
 - **Flutter**: Dart bridge via MethodChannel/EventChannel
-- **Cordova**: JavaScript bridge via `cordova.exec()`
+- **Cordova**: JavaScript bridge through the Cordova `exec` API
 
 ### SDK generation rules
 
