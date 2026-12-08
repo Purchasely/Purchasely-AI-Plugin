@@ -66,12 +66,14 @@ Many "SDK bugs" are a Console configuration. Read the real configuration before 
 
 Debugging only reads. Do not call a tool that changes data: describe the Console change and let the developer make it, or ask before you make it.
 
+The `get_*` and `list_*` tools answer a short summary by default (id, name, status): pass `fields: ["*"]`, or the names you need, to read the configuration below.
+
 | Symptom | Read with the MCP |
 |---|---|
-| Wrong screen, no screen, blank paywall | `get_placement` (default screen, ordered audiences, A/B test), `list_audiences` (the rules the user must match), `get_screen` (published or draft only), `get_screen_screenshot` with `state: published` (what users see) |
+| Wrong screen, no screen, blank paywall | `get_placement` (default screen, ordered audiences, A/B test), `list_audiences` (the rules the user must match), `get_screen` (published or draft only), `get_screen_screenshot` with `state: published` (what users see; listed only for accounts with the screen editing feature). `list_placements` first: a placement id the Console does not know is answered with the default placement of the app |
 | A/B test or campaign shows something unexpected | `list_ab_tests` then `get_ab_test`; `list_campaigns` with `status: running` then `get_campaign` (target placements or trigger event, caps) |
 | Flow stops or a button does nothing | `get_flow` (steps and the action of each step), then `get_screen` of the step |
-| Custom event not visible | `list_custom_events` (the name must match `Purchasely.emit` exactly) |
+| Custom event not visible | `list_custom_events` (its `name`, not its `vendor_id`, must match `Purchasely.emit` exactly) |
 | Integration error, SDK version in the field | `list_client_errors` (active integration errors of the app), `get_dashboard_sdk_versions` |
 | Purchase not seen, subscription status wrong, webhook not received | `search_users` (anonymous id or user id), `get_user` (transactions, events, devices), `get_subscription` (with its webhook delivery history), `get_webhook_delivery` for one event, `get_webhook_settings` (is this event type sent) |
 

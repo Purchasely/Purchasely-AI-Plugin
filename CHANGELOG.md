@@ -25,6 +25,7 @@ All notable changes to this project are documented here. The format is based on 
 
 ### Changed
 
+- `skills/purchasely-paywall`, `purchasely-analytics`, `purchasely-audit` and the **Console data: MCP or CLI** sections: facts checked against the backend and the MCP tool schemas. A created screen is published at once. The daily limit of 50 counts AI generations and edits per app. The workflows ask for `fields: ["*"]` to read targets, variants and audiences.
 - `references/sdk-versions.md`, the platform references and the skills pin native iOS, native Android, Flutter, React Native and Cordova to `6.3.0`. The `purchasely-migrate` description names the new target pins.
 - Android: the references say that 6.3.0 uses Google Play Billing 9.1.0. The advice to force Billing `8.3.0` is removed.
 - React Native: from 6.3.0 the iOS SDK comes from Swift Package Manager inside the `react-native-purchasely` pod (no `pod 'Purchasely'`, CocoaPods 1.13+).
