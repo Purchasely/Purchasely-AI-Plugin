@@ -32,8 +32,9 @@
     "developerName": "Purchasely",
     "category": "Developer Tools",
     "capabilities": [
-      "read",
-      "write"
+      "Read your app monetization setup",
+      "Read revenue analytics",
+      "Create and update campaigns and A/B tests"
     ],
     "websiteURL": "https://www.purchasely.com",
     "supportURL": "https://www.purchasely.com/support",
@@ -45,8 +46,19 @@
     "composerIcon": "./.codex-plugin/composer-icon.png",
     "defaultPrompt": [
       "Summarize how my MRR and conversions moved over the last 30 days.",
-      "Which placements and audiences drove the most sales last month?",
+      "List my running campaigns and the placement each one targets.",
       "Integrate Purchasely in my app."
     ]
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "commerce": false,
+        "commerce_description": "This plugin does not sell anything to ChatGPT users and contains no checkout. It is an administration tool for existing Purchasely customers: they manage the configuration of their own mobile apps (screens, placements, campaigns, A/B tests and the product catalog their apps offer) and read their analytics. No purchase, payment or transfer of money happens through the plugin."
+      },
+      "publication": {
+        "release_notes": "First public version: Purchasely SDK skills and the Purchasely MCP server."
+      }
+    }
   }
 }
