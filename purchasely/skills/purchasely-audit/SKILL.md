@@ -11,7 +11,7 @@ It does not review the quality of the SDK integration (initialization, intercept
 
 ## Source of Console data
 
-1. If the Purchasely MCP tools are available in the session (`list_apps`, `list_placements`…; your client may show them with a prefix), use them. Call `list_apps` first and ask which application matches this codebase when there are several.
+1. If the Purchasely MCP tools are available in the session (`list_apps`, `list_placements`…; your client may show them with a prefix), use them. Call `list_apps` first and ask which application matches this codebase when there are several. The `get_*` and `list_*` tools answer a short summary by default: pass `fields: ["*"]` to read the configuration (audiences of a placement, criteria, targets and caps of a campaign, attribute keys).
 2. Otherwise, if `purchasely` is on PATH, use the CLI (skill purchasely-cli): it lists placements, campaigns and custom events, so run the checks it allows and mark the others "not checked".
 3. Otherwise, stop and say that the audit needs the Console data.
 
@@ -23,11 +23,11 @@ Search the whole project (`rg`), excluding build output and dependencies. Collec
 
 | What | Patterns |
 |---|---|
-| Placement ids (v6) | iOS `PLYPresentationBuilder.forPlacementId(`; Android `placementId(`; Flutter `PresentationBuilder.placement(`; React Native and Cordova `Purchasely.presentation.placement(` |
-| Placement ids (v5, older code) | `fetchPresentation(`, `presentPresentationForPlacement(` (the placement id argument) |
-| User attributes set | `Purchasely.setUserAttribute(`, `setUserAttributeWith…(`, `setUserAttributes(`, `incrementUserAttribute(` (the first argument is the key) |
+| Placement ids (v6) | iOS `forPlacementId(`, `from(placementId:`, `Purchasely.display(for:`; Android `placementId(`, `placementId =`, `Purchasely.display(`; Flutter `PresentationBuilder.placement(`; React Native and Cordova `.placement(` (often on the line after `Purchasely.presentation`), React Native `<PLYPresentationView placementId=`; deeplinks `ply/placements/<id>` |
+| Placement ids (v5, older code) | `fetchPresentation(`, `fetchPresentationForPlacement(`, `presentPresentationForPlacement(`, `presentationController(for:`, `presentationView(`, `getPresentationView(` (the placement id argument) |
+| User attributes set | Android `setUserAttribute(key, value)`; iOS `setUserAttribute(with…Value:forKey:)` (the key is `forKey`); Flutter, React Native and Cordova `setUserAttributeWith…(key, value)`; native `setUserAttributes(` (a dictionary of keys); `incrementUserAttribute(` and `decrementUserAttribute(` |
 | Custom events sent | `Purchasely.emit(` (native 6.2.0+, bridges 6.2.0+; see `../../references/concepts/custom-events.md`) |
-| SDK version | iOS `Package.resolved` or `Podfile.lock` (`Purchasely`); Android `build.gradle(.kts)` or `libs.versions.toml` (`io.purchasely:core`); `package.json` (`react-native-purchasely`, `@purchasely/cordova-plugin-purchasely`); `pubspec.lock` (`purchasely_flutter`) |
+| SDK version | iOS `Package.resolved` or `Podfile.lock` (`Purchasely`); Android `build.gradle(.kts)` or `libs.versions.toml` (`io.purchasely:core`); `package.json` (`react-native-purchasely`, `@purchasely/cordova-plugin-purchasely`; it holds a range, the lock file holds the installed version); `pubspec.lock` (`purchasely_flutter`) |
 
 ## Checks
 
@@ -35,27 +35,27 @@ Search the whole project (`rg`), excluding build output and dependencies. Collec
 
 Read `list_placements` (`vendor_id`).
 
-- **Called in code, unknown in the Console**: a typo or a deleted placement. High impact: the SDK cannot resolve it (see `../../references/concepts/screen-resolution.md` for what it shows then). Suggest the closest existing `vendor_id`.
+- **Called in code, unknown in the Console**: a typo or a deleted placement. High impact: Purchasely answers an unknown id with the default placement of the app (`is_default`), so users see its screen and the views count on the wrong placement; an app with no default placement shows nothing. Suggest the closest existing `vendor_id`.
 - **In the Console, never called in code**: Low impact. Before you report it, check with `list_campaigns` and `get_campaign` whether a campaign targets it, and say that another app, platform or older release can call it.
 
 ### 2. Audiences
 
-For each placement found in the code, read `get_placement` (its ordered audiences) and `list_audiences` (the criteria).
+For each placement found in the code, read `get_placement` (its audiences, ordered by `priority`) and `list_audiences` (the criteria), both with `fields: ["*"]`. A criterion names its attribute by id (`custom_property.id`): `list_user_attributes` with `fields: ["*"]` gives the `key` the code sets, and `builtin`.
 
 - **Unreachable audience**: the placement walks its audiences from the top and the first match wins (`../../references/concepts/screen-resolution.md`). An audience placed below a broader one whose criteria include all of its users never shows its screen. Medium impact. Fix: move the narrower audience up. Say when the overlap is a guess (criteria on different attributes).
-- **Attribute read, never set**: a custom attribute key in an audience's criteria that no `setUserAttribute…` call sets. Compare with `list_user_attributes` (built-in attributes are set by the SDK; skip them) and, when the account has server attributes, `list_received_user_attribute_keys` (the client's server may set it). High impact when the audience is on a placement the code calls: nobody ever matches it.
+- **Attribute read, never set**: a custom attribute key in an audience's criteria that no `setUserAttribute…` call sets. Compare with `list_user_attributes` (built-in attributes are set by the SDK; skip them) and, when the account has server attributes, `list_received_user_attribute_keys` (the client's server may set it). Skip also the attribute of a quiz step: the flow saves the answer with no code. High impact when the audience is on a placement the code calls: nobody ever matches it.
 - **Attribute set, read nowhere**: a key set in code that no audience criterion uses. Low impact (it can feed analytics or future targeting). Report it only when the user asks for a full list.
 
 ### 3. Campaigns
 
-Read `list_campaigns` with `status: running`, then `get_campaign` for each. A version 2 campaign targets placements (`placement_ids`) or trigger events (`config.when`), never both.
+Read `list_campaigns` with `status: running` and `fields: ["*"]`. A version 2 campaign targets placements (`placement_ids`) or trigger events (`config.when`), never both. In `config.when`, `trigger_events` holds Purchasely events the SDK sends by itself (`APP_STARTED`…), and `custom_trigger_events` holds custom event ids (`cevt_…`). A `running` campaign can have a `starts_at` in the future.
 
-- **Trigger event never sent**: a custom event in `config.when` that no `Purchasely.emit(` call sends (compare with `list_custom_events` for the exact declared name). High impact: the campaign never starts.
-- **Uncapped trigger campaigns**: several running campaigns on the same trigger event with no cap. Medium impact: the user can see one at every occurrence of the event. Capping exists only on trigger campaigns; a campaign served through a placement is evaluated at every call and takes no cap (`../../references/concepts/campaigns.md`). Do not report a placement campaign as uncapped; report two running campaigns on the same placement as an ordering question instead (`reorder_campaigns` is the Console fix).
+- **Trigger event never sent**: a custom event of `custom_trigger_events` that no `Purchasely.emit(` call sends. `list_custom_events` turns each id into the event: the code must send its `name` exactly, not its `vendor_id`. High impact: the campaign never starts.
+- **Uncapped trigger campaigns**: several running campaigns on the same trigger event whose caps in `config.when` (`frequency_cap`, `impression_cap`, `exposure_window`) have `enabled: false`. Medium impact: the user can see one at almost every occurrence of the event. Capping exists only on trigger campaigns; a campaign served through a placement is evaluated at every call and takes no cap (`../../references/concepts/campaigns.md`). Do not report a placement campaign as uncapped; report two running campaigns on the same placement as an ordering question instead (`reorder_campaigns` is the Console fix).
 
 ### 4. SDK version against Console features
 
-Read the version from the dependency files, and `get_dashboard_sdk_versions` for the versions in use in the field. Compare with the features the Console uses, using the minimum versions of `../../references/sdk-versions.md` and the concept files:
+Read the version from the dependency files, and `get_dashboard_sdk_versions` for the versions in use in the field (a count of events per version, not of users). Compare with the features the Console uses, using the minimum versions of the concept files (`../../references/sdk-versions.md` gives the latest version of each SDK):
 
 - campaigns need SDK 5.1.0 or later (`concepts/campaigns.md`);
 - custom events, campaigns triggered by a custom event and the `track_event` screen action need 6.2.0 or later, on native and on the bridges (`concepts/custom-events.md`); an older SDK ignores those campaigns;

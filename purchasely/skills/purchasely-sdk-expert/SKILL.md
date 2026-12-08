@@ -23,7 +23,7 @@ For workflow tasks, use the dedicated skills instead:
 
 When the question is about the developer's own setup ("why does this user see this screen", "is my campaign capped"), read that setup. Choose the source once per session:
 
-1. If the Purchasely MCP tools are available in the session (`list_apps`, `get_placement`…; your client may show them with a prefix), use them: `get_placement`, `list_audiences`, `get_campaign`, `get_ab_test`, `get_flow`, `get_screen`, and `search_users` then `get_user` for one end user.
+1. If the Purchasely MCP tools are available in the session (`list_apps`, `get_placement`…; your client may show them with a prefix), use them: `get_placement`, `list_audiences`, `get_campaign`, `get_ab_test`, `get_flow`, `get_screen`, and `search_users` then `get_user` for one end user. They answer a short summary by default: pass `fields: ["*"]` to read the configuration.
 2. Otherwise, if `purchasely` is on PATH, use the CLI (skill purchasely-cli).
 3. Otherwise, ask the developer for the configuration you need.
 

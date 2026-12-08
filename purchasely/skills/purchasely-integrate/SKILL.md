@@ -64,10 +64,10 @@ With the MCP, before you write code:
 1. `list_apps`, and ask which application is the target when there are several.
 2. `list_placements`: use the real `vendor_id` of each placement in the presentation request.
 3. `get_product_catalog`: the products, their plans and the store product ids, for programmatic purchases and subscription checks.
-4. `list_custom_events` for the names passed to `Purchasely.emit`, and `list_user_attributes` for the attribute keys that audiences read.
+4. `list_custom_events` for the names passed to `Purchasely.emit` (the `name` of the event, not its `vendor_id`), and `list_user_attributes` with `fields: ["*"]` for the attribute keys (`key`) that audiences read.
 5. `list_platforms`: set up only the stores the app has in the Console.
 
-If a placement or a custom event is missing, tell the developer. Create it (`create_placement`, `create_custom_event`) only when they ask; their client asks them to confirm the write. The SDK API key does not come from a tool: the developer copies it from the Console (App settings) into the app configuration. Do not ask them to paste it in the conversation.
+If a placement or a custom event is missing, tell the developer. Create it (`create_placement`, `create_custom_event`) only when they ask; their client asks them to confirm the write. The SDK API key: `get_app` with `fields: ["sdk_api_key"]` gives it. It is the public key the app passes to `start`, not a secret. Without the MCP, the developer copies it from the Console (App settings) into the app configuration.
 
 ## Expert checkpoint
 
