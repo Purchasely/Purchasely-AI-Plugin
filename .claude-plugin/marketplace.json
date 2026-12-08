@@ -6,13 +6,13 @@
   },
   "metadata": {
     "description": "Purchasely SDK integration plugin for AI coding assistants",
-    "version": "2.5.1"
+    "version": "2.5.2"
   },
   "plugins": [
     {
       "name": "purchasely",
       "description": "Purchasely SDK integration assistant — answers SDK questions, guides implementation, reviews code, debugs issues, and migrates SDK v5 integrations across iOS, Android, React Native, Flutter, and Cordova. Includes 9 skills, 1 agent, 4 slash commands, and the Purchasely MCP server.",
-      "version": "2.5.1",
+      "version": "2.5.2",
       "author": {
         "name": "Purchasely",
         "email": "support@purchasely.com"
