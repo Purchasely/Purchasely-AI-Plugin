@@ -425,7 +425,7 @@ Purchasely.clearBuiltInAttributes();
 Close every Purchasely screen that is on screen (for example when the user logs out):
 
 ```typescript
-Purchasely.closeAllScreens(); // () => void
+Purchasely.closeAllScreens(); // () => void, calls the native SDK to close every screen
 ```
 
 ## Events
