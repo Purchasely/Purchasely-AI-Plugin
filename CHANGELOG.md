@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format is based on 
 
 ## [Unreleased]
 
+### Added
+
+- `.codex-plugin/plugin.json`: the OpenAI review test cases (`extensions["com.openai"].review.test_cases`, 5 positive and 3 negative), run on the OpenAI reviewer demo app. The OpenAI portal imports them from the ZIP and shows them read-only.
+
 ### Fixed
 
 - `.mcp.json`: no `description` on the `purchasely` server. The OpenAI plugin upload refuses it ("App setup does not support these MCP settings: description").

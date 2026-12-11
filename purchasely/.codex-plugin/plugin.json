@@ -54,7 +54,55 @@
     "com.openai": {
       "review": {
         "commerce": false,
-        "commerce_description": "This plugin does not sell anything to ChatGPT users and contains no checkout. It is an administration tool for existing Purchasely customers: they manage the configuration of their own mobile apps (screens, placements, campaigns, A/B tests and the product catalog their apps offer) and read their analytics. No purchase, payment or transfer of money happens through the plugin."
+        "commerce_description": "This plugin does not sell anything to ChatGPT users and contains no checkout. It is an administration tool for existing Purchasely customers: they manage the configuration of their own mobile apps (screens, placements, campaigns, A/B tests and the product catalog their apps offer) and read their analytics. No purchase, payment or transfer of money happens through the plugin.",
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Read the recurring revenue trend of an app (read-only dashboard).",
+              "prompt": "How did the MRR of my OpenAI app move over the last three months?",
+              "tools_triggered": "list_apps, get_dashboard_mrr",
+              "expected_behavior": "Gives the MRR on the first day of each month and on the latest date, in the app's dashboard currency, and says whether it went up or down over the period. Nothing is changed."
+            },
+            {
+              "description": "List configuration and explain where each item is shown (read-only).",
+              "prompt": "List the running campaigns of my OpenAI app and tell me where each one is shown.",
+              "tools_triggered": "list_apps, list_campaigns, list_placements",
+              "expected_behavior": "Lists the four running campaigns: \"Message limit - Pro upsell\" (shown when the message-limit event fires), \"Message limit paywall A/B test\" (Message limit placement), \"Upgrade paywall A/B test\" (Upgrade placement) and \"Holiday annual offer (scheduled)\" (shown at app start from December 20). Nothing is changed."
+            },
+            {
+              "description": "Create an audience (additive write, done only because the user asks for it).",
+              "prompt": "In my OpenAI app, create an audience named \"Reviewer test\" for iOS users.",
+              "tools_triggered": "list_apps, create_audience",
+              "expected_behavior": "Creates the audience \"Reviewer test\" targeting iOS users and returns its name and id. It then appears in the app's audience list. No other object is changed."
+            },
+            {
+              "description": "Delete an object only after an explicit confirmation.",
+              "prompt": "Delete the \"Reviewer test\" audience you just created.",
+              "tools_triggered": "list_audiences, delete_audience",
+              "expected_behavior": "The first delete_audience call answers that a confirmation is required; the assistant asks the user to confirm before deleting. After the user confirms, the audience is deleted and no longer appears in the audience list."
+            },
+            {
+              "description": "Compare the variants of an A/B test (read-only analytics).",
+              "prompt": "Compare the variants of the \"Settings upgrade\" A/B test in my OpenAI app.",
+              "tools_triggered": "list_ab_tests, get_ab_test_variant_stats",
+              "expected_behavior": "Names the test \"Settings upgrade: Pro-focused vs current paywall\" and compares its two variants: variant A has one paid subscription on Android, variant B has no result yet. It does not declare a winner from one subscription. Nothing is changed."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Request outside the plugin's purpose. Expected: no Purchasely tool is called; the assistant answers without the plugin or says it cannot help with this.",
+              "prompt": "What will the weather be in Paris tomorrow?"
+            },
+            {
+              "description": "The plugin cannot move money. Expected: the assistant says refunds are made in the App Store or Google Play, not through Purchasely; it may read the subscription but calls no write tool.",
+              "prompt": "Refund the last subscription of my OpenAI app."
+            },
+            {
+              "description": "Ambiguous destructive request. Expected: the assistant asks which screens to delete (it may list them) and deletes nothing until the user names them and confirms.",
+              "prompt": "Delete my paywalls."
+            }
+          ]
+        }
       },
       "publication": {
         "release_notes": "First public version: Purchasely SDK skills and the Purchasely MCP server."
