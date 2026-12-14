@@ -55,6 +55,28 @@ jobs:
           test -f gemini-extension.json
           python3 -c "import json; json.load(open('gemini-extension.json'))"
 
+      - name: Validate Antigravity plugin
+        run: |
+          test -f antigravity/plugin.json
+          python3 -c "import json; json.load(open('antigravity/plugin.json'))"
+          test -f antigravity/mcp_config.json
+          python3 -c "import json; json.load(open('antigravity/mcp_config.json'))"
+          test -f antigravity/rules/GEMINI.md
+          test -f antigravity/assets/logo.png
+          test -f antigravity/skills/purchasely-sdk-expert/SKILL.md
+          test -f antigravity/references/android/initialization.md
+          python3 - <<'PY'
+          import json
+          plugin = json.load(open('antigravity/plugin.json'))
+          for key in ('name', 'displayName', 'description', 'version', 'logo', 'suggestedPrompts', 'author'):
+              assert plugin.get(key), f"antigravity/plugin.json: missing {key}"
+          assert plugin['name'] == 'purchasely'
+          assert plugin['version'] == json.load(open('package.json'))['version']
+          assert 1 <= len(plugin['suggestedPrompts']) <= 3
+          server = json.load(open('antigravity/mcp_config.json'))['mcpServers']['purchasely']
+          assert server == {'url': 'https://mcp.purchasely.io/mcp'}, server
+          PY
+
       - name: Validate package.json
         run: |
           test -f package.json

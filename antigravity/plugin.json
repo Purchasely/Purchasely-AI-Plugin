@@ -1,0 +1,21 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "purchasely",
+  "displayName": "Purchasely",
+  "description": "Purchasely SDK integration assistant for implementation, review, and debugging across iOS, Android, React Native, Flutter, and Cordova, with the Purchasely MCP server for your Console configuration and data.",
+  "version": "2.5.2",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Summarize how my MRR and conversions moved over the last 30 days.",
+    "List my running campaigns and the placement each one targets.",
+    "Create an audience named \"iOS users\" for the iOS users of my app."
+  ],
+  "author": {
+    "name": "Purchasely",
+    "url": "https://www.purchasely.com"
+  },
+  "homepage": "https://github.com/Purchasely/Purchasely-AI-Plugin",
+  "repository": "https://github.com/Purchasely/Purchasely-AI-Plugin",
+  "license": "MIT",
+  "keywords": ["purchasely", "sdk", "in-app-purchase", "subscriptions", "paywalls", "monetization", "ios", "android", "react-native", "flutter", "cordova"]
+}
