@@ -28,6 +28,7 @@ Releases are cut **directly on `main`** — there is no release PR.
    - `purchasely/.codex-plugin/plugin.json`
    - `package.json`
    - `gemini-extension.json`
+   - `antigravity/plugin.json`
 3. Commit directly on `main`: `chore(release): X.Y.Z`.
 4. Tag and release: `git tag X.Y.Z && gh release create X.Y.Z`. Tags are **bare SemVer, no `v` prefix** (confirmed via `git tag --sort=-creatordate`, e.g. `2.0.0-rc.6`, `2.0.0-rc.5`, …) — keep using that format.
 5. **Versioning**: never bump a major version without explicit sign-off from the user; default to a minor (or patch) bump.

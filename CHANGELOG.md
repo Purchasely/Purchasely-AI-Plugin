@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on 
 
 ### Added
 
+- `gemini-extension.json`: the Purchasely MCP server (`https://mcp.purchasely.io/mcp`, Streamable HTTP). `gemini extensions install` now gives the skills and the MCP server; Gemini CLI signs you in with OAuth.
+- `antigravity/`: an Antigravity plugin with the nine skills, an always-on rule, the Purchasely MCP server (OAuth with dynamic client registration), a logo and suggested prompts. Install it with `agy plugin install ./antigravity` from a clone.
 - `.codex-plugin/plugin.json`: the OpenAI review test cases (`extensions["com.openai"].review.test_cases`, 5 positive and 3 negative), run on the OpenAI reviewer demo app. The OpenAI portal imports them from the ZIP and shows them read-only.
 
 ### Fixed

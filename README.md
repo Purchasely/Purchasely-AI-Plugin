@@ -11,9 +11,9 @@ A cross-harness plugin with the richest experience on **Claude Code**, plus port
 
 - **Claude Code full plugin**: 4 slash commands (`/purchasely:integrate`, `/purchasely:review`, `/purchasely:debug`, `/purchasely:migrate`), 9 auto-invoked skills, references, and the `purchasely-sdk-expert` agent for free-form Purchasely SDK questions.
 - **9 portable skills**: `purchasely-sdk-expert`, `purchasely-integrate`, `purchasely-review`, `purchasely-debug`, `purchasely-migrate`, `purchasely-cli`, `purchasely-analytics`, `purchasely-paywall`, `purchasely-audit` (installable with `npx skills add ...`; skills-only installs do **not** include slash commands or the Claude Code subagent).
-- **Cross-vendor manifests** — `.claude-plugin/`, `.cursor-plugin/`, `.agents/plugins/`, `purchasely/.claude-plugin/`, `purchasely/.codex-plugin/`, `purchasely/.cursor-plugin/`, `AGENTS.md`, `GEMINI.md`, `gemini-extension.json`.
+- **Cross-vendor manifests** — `.claude-plugin/`, `.cursor-plugin/`, `.agents/plugins/`, `purchasely/.claude-plugin/`, `purchasely/.codex-plugin/`, `purchasely/.cursor-plugin/`, `AGENTS.md`, `GEMINI.md`, `gemini-extension.json`, `antigravity/`.
 
-Works with **Claude Code**, **Codex CLI**, **Codex App**, **Cursor**, **Gemini CLI**, **OpenCode**, **GitHub Copilot CLI**, and **AGENTS.md-compatible harnesses**.
+Works with **Claude Code**, **Codex CLI**, **Codex App**, **Cursor**, **Gemini CLI**, **Antigravity**, **OpenCode**, **GitHub Copilot CLI**, and **AGENTS.md-compatible harnesses**.
 
 ---
 
@@ -120,11 +120,22 @@ Restart Cursor or run **Developer: Reload Window**.
 gemini extensions install https://github.com/Purchasely/Purchasely-AI-Plugin
 ```
 
-Backed by `gemini-extension.json` + `GEMINI.md` at the repository root. To update later:
+Backed by `gemini-extension.json` + `GEMINI.md` at the repository root. The extension also declares the Purchasely MCP server (`https://mcp.purchasely.io/mcp`); sign in with your Purchasely account when Gemini CLI asks, or run `/mcp auth purchasely`. To update later:
 
 ```bash
 gemini extensions update purchasely
 ```
+
+### Antigravity
+
+The `antigravity/` folder is an Antigravity plugin: the nine skills, an always-on rule, and the Purchasely MCP server. Install it from a local clone:
+
+```bash
+git clone https://github.com/Purchasely/Purchasely-AI-Plugin
+agy plugin install ./Purchasely-AI-Plugin/antigravity
+```
+
+Antigravity registers itself with the Purchasely MCP server (OAuth dynamic client registration) and asks you to sign in with your Purchasely account the first time a tool runs.
 
 ### OpenCode
 
@@ -229,7 +240,8 @@ Purchasely-AI-Plugin/
 │   └── marketplace.json         # Codex repo marketplace definition
 ├── AGENTS.md                    # Cross-vendor agents.md (Codex, Cursor, Zed, Mistral, …)
 ├── GEMINI.md                    # Gemini CLI context (imports skills via @./skills/...)
-├── gemini-extension.json        # `gemini extensions install` manifest
+├── gemini-extension.json        # `gemini extensions install` manifest (skills context + MCP server)
+├── antigravity/                 # Antigravity plugin (plugin.json, mcp_config.json, rules/; skills and references are links to purchasely/)
 ├── skills -> purchasely/skills   # Root compatibility link for AGENTS.md/GEMINI.md users
 ├── agents -> purchasely/agents
 ├── commands -> purchasely/commands
@@ -346,6 +358,7 @@ When a new SDK version is released:
    - `purchasely/.codex-plugin/plugin.json`
    - `package.json`
    - `gemini-extension.json`
+   - `antigravity/plugin.json`
 5. Add an entry to [CHANGELOG.md](CHANGELOG.md).
 6. Tag and release.
 
