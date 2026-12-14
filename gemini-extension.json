@@ -5,7 +5,8 @@
   "contextFileName": "GEMINI.md",
   "mcpServers": {
     "purchasely": {
-      "httpUrl": "https://mcp.purchasely.io/mcp"
+      "type": "http",
+      "url": "https://mcp.purchasely.io/mcp"
     }
   }
 }
