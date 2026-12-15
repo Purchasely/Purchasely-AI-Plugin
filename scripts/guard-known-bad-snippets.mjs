@@ -52,7 +52,7 @@ for (const rel of requiredBuildGateSkillFiles) {
 }
 
 for (const file of walk(root)) {
-  const rel = path.relative(root, file);
+  const rel = path.relative(root, file).split(path.sep).join('/');
   if (rel === 'scripts/guard-known-bad-snippets.mjs') continue;
   const content = fs.readFileSync(file, 'utf8');
   const lines = content.split(/\r?\n/);
@@ -103,7 +103,11 @@ for (const file of walk(root)) {
     if ((rel.includes('flutter') || rel.includes('cordova')) && /setUserAttributeWithNumber/.test(line)) {
       failures.push(`${where} uses stale numeric attribute API`);
     }
-    if ((rel.includes('react-native') || rel.includes('flutter') || rel.includes('cordova')) && /closeAllScreens\(\)/.test(line) && !/native|future|custom bridge/i.test(line)) {
+    // This rule covers the platform reference folders. A skill file such as
+    // skills/purchasely-migrate/references/workflow-flutter.md names the bridge
+    // method on purpose, and the rule never ran on the skills before.
+    const skillFile = /(^|\/)skills\//.test(rel);
+    if (!skillFile && (rel.includes('react-native') || rel.includes('flutter') || rel.includes('cordova')) && /closeAllScreens\(\)/.test(line) && !/native|future|custom bridge/i.test(line)) {
       failures.push(`${where} uses native closeAllScreens() in a bridge reference`);
     }
     if (/storePromotionalOffer/.test(line)) {

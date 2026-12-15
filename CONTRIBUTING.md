@@ -6,7 +6,7 @@ Thanks for helping make Purchasely easier to integrate. This guide covers how to
 
 - **Bug reports** — open an issue with a reproducible scenario (which AI tool, which command, what happened)
 - **Documentation fixes** — correct or improve any file under `purchasely/references/`
-- **New troubleshooting recipes** — add diagnostic trees to `purchasely/references/troubleshooting/common-issues.md` or extend `purchasely/skills/purchasely-debug/SKILL.md`
+- **New troubleshooting recipes** — add diagnostic trees to `purchasely/references/troubleshooting/common-issues.md` or extend `purchasely/skills/purchasely-debug/references/step-2-diagnostic-trees.md`
 - **New AI tool support** — add or update a plugin manifest/bootstrap that points to the canonical `purchasely/skills/`
 - **SDK API updates** — keep `purchasely/references/<platform>/api-reference.md` in sync with the latest public SDK
 
@@ -19,6 +19,7 @@ Thanks for helping make Purchasely easier to integrate. This guide covers how to
    - `docs/<scope>` for documentation-only changes
 3. **Edit** the relevant files. Skill front-matter and structure are explained inline.
    Edit skills and references in `purchasely/`, never in `antigravity/`. Then run `npm run sync:antigravity`. CI fails if the `antigravity/` copy drifts.
+   Keep each `SKILL.md` body under 24,000 bytes. Long sections go to the `references/` folder of the skill (see "Long skills" in `CLAUDE.md`).
 4. **Test** locally:
    - Claude Code: `claude --plugin-dir ./Purchasely-AI-Plugin` then invoke `/purchasely:integrate`, `/purchasely:review`, etc.
    - Other tools: install the plugin/extension in a small test project and ask the AI a Purchasely question
