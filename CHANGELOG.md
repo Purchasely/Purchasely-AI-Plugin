@@ -12,6 +12,7 @@ All notable changes to this project are documented here. The format is based on 
 
 ### Fixed
 
+- `antigravity/`: the plugin now ships real files instead of symlinks, so `agy plugin install ./antigravity` works. `npm run sync:antigravity` regenerates the copies from `purchasely/`, and CI fails if they drift.
 - `.mcp.json`: no `description` on the `purchasely` server. The OpenAI plugin upload refuses it ("App setup does not support these MCP settings: description").
 
 ## [2.5.2] — 2026-12-08

@@ -13,6 +13,10 @@ Every PR that adds, changes, removes, or deprecates anything user-visible **must
 
 **Rule of thumb:** if you wouldn't write the change in the release notes a client reads, you probably don't need a CHANGELOG entry. Otherwise, write one.
 
+## Antigravity copy
+
+Edit skills and references in `purchasely/`, never in `antigravity/`. Then run `npm run sync:antigravity`. `antigravity/skills`, `antigravity/references` and `antigravity/assets/logo.png` are real copies, because `agy plugin install` refuses symlinks that point outside the plugin folder. CI fails if they drift.
+
 ## Release process
 
 Releases are cut **directly on `main`** — there is no release PR.

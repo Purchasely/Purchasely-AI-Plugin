@@ -18,6 +18,7 @@ Thanks for helping make Purchasely easier to integrate. This guide covers how to
    - `fix/<scope>` for corrections
    - `docs/<scope>` for documentation-only changes
 3. **Edit** the relevant files. Skill front-matter and structure are explained inline.
+   Edit skills and references in `purchasely/`, never in `antigravity/`. Then run `npm run sync:antigravity`. CI fails if the `antigravity/` copy drifts.
 4. **Test** locally:
    - Claude Code: `claude --plugin-dir ./Purchasely-AI-Plugin` then invoke `/purchasely:integrate`, `/purchasely:review`, etc.
    - Other tools: install the plugin/extension in a small test project and ask the AI a Purchasely question
