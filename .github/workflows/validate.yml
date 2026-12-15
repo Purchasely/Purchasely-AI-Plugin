@@ -64,6 +64,7 @@ jobs:
           test -f antigravity/mcp_config.json
           python3 -c "import json; json.load(open('antigravity/mcp_config.json'))"
           test -f antigravity/rules/GEMINI.md
+          test -f antigravity/README.md
           test -f antigravity/assets/logo.png
           test -f antigravity/skills/purchasely-sdk-expert/SKILL.md
           test -f antigravity/references/android/initialization.md
