@@ -254,11 +254,11 @@ Purchasely-AI-Plugin/
 │   ├── .cursor-plugin/
 │   │   └── plugin.json          # Cursor plugin manifest
 │   ├── skills/                  # AI-invoked skills (automatic)
-│   │   ├── purchasely-sdk-expert/SKILL.md
-│   │   ├── purchasely-integrate/SKILL.md
-│   │   ├── purchasely-review/SKILL.md
-│   │   ├── purchasely-debug/SKILL.md
-│   │   ├── purchasely-migrate/SKILL.md
+│   │   ├── purchasely-sdk-expert/   # SKILL.md + references/ (the long sections of the skill)
+│   │   ├── purchasely-integrate/    # SKILL.md + references/
+│   │   ├── purchasely-review/       # SKILL.md + references/
+│   │   ├── purchasely-debug/        # SKILL.md + references/
+│   │   ├── purchasely-migrate/      # SKILL.md + references/
 │   │   ├── purchasely-cli/SKILL.md
 │   │   ├── purchasely-analytics/SKILL.md
 │   │   ├── purchasely-paywall/SKILL.md
@@ -346,7 +346,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for full guidelines.
 When a new SDK version is released:
 
 1. **Update `purchasely/references/sdk-versions.md`** — single source of truth for pinned versions.
-2. Update version references in `purchasely/skills/purchasely-integrate/SKILL.md` and each platform's `purchasely/references/<platform>/`.
+2. Update version references in `purchasely/skills/purchasely-integrate/` (`SKILL.md` and `references/step-1-install.md`) and each platform's `purchasely/references/<platform>/`.
 3. Update `purchasely/references/` with new/changed APIs.
 4. Bump `version` in **every** manifest:
    - `.claude-plugin/plugin.json`

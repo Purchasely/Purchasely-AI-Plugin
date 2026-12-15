@@ -10,6 +10,11 @@ All notable changes to this project are documented here. The format is based on 
 - `antigravity/`: an Antigravity plugin with the nine skills, an always-on rule, the Purchasely MCP server (OAuth with dynamic client registration), a logo and suggested prompts. Install it with `agy plugin install ./antigravity` from a clone.
 - `.codex-plugin/plugin.json`: the OpenAI review test cases (`extensions["com.openai"].review.test_cases`, 5 positive and 3 negative), run on the OpenAI reviewer demo app. The OpenAI portal imports them from the ZIP and shows them read-only.
 
+### Changed
+
+- `purchasely-integrate`, `purchasely-review`, `purchasely-migrate`, `purchasely-debug` and `purchasely-sdk-expert`: each `SKILL.md` is now a short entry file (10 to 21 KB, down from 26 to 76 KB). The long steps moved, unchanged, to a `references/` folder inside each skill. The agent reads a step's file before it does that step. Antigravity cut these five skills at 24,000 bytes; it now loads them whole. The instructions do not change.
+- `AGENTS.md` and `GEMINI.md`: one line says where a skill's own `references/` files live.
+
 ### Fixed
 
 - `antigravity/`: the plugin now ships real files instead of symlinks, so `agy plugin install ./antigravity` works. `npm run sync:antigravity` regenerates the copies from `purchasely/`, and CI fails if they drift.

@@ -13,3 +13,5 @@ Use the canonical Purchasely skills instead of duplicating SDK guidance in this 
 - Cross-check the Console configuration with the app's code and report the anomalies (placements, audiences, attributes, campaign events, SDK version): @./skills/purchasely-audit/SKILL.md
 
 Platform-specific guides, concept references, and troubleshooting recipes live under `references/`. The skills link to the exact files they need; consult those references on demand rather than preloading or duplicating them here.
+
+A skill writes its paths from its own folder, `skills/<skill>/`. `references/<file>.md` is a file of that skill: `skills/<skill>/references/<file>.md`. `../../references/<file>.md` is the shared `references/` folder above.

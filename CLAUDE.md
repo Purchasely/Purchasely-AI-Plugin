@@ -17,6 +17,18 @@ Every PR that adds, changes, removes, or deprecates anything user-visible **must
 
 Edit skills and references in `purchasely/`, never in `antigravity/`. Then run `npm run sync:antigravity`. `antigravity/skills`, `antigravity/references` and `antigravity/assets/logo.png` are real copies, because `agy plugin install` refuses symlinks that point outside the plugin folder. CI fails if they drift.
 
+## Long skills
+
+Keep the body of each `SKILL.md` (the file minus its front matter) under 24,000 bytes. Antigravity loads only the first 24,000 bytes, and every other tool loads the whole body when the skill starts. CI fails above that size.
+
+When a skill grows past it, move whole sections to `purchasely/skills/<skill>/references/<file>.md`:
+
+1. Keep in `SKILL.md` the rules that apply to the whole run, the `## Completion Build Gate` section and every step heading.
+2. Under each heading whose body moved, write what the step is for. Add a bold line that tells the agent to read `references/<file>.md` first.
+3. Put the content inside the skill folder, not in `purchasely/references/`. `npx skills add` copies the skill folder only.
+
+Paths start at the folder of the file that holds them. `SKILL.md` names a file of its skill as `references/<file>.md` and a plugin file as `../../references/<file>.md`. A file of a skill's `references/` folder names a plugin file as `../../../references/<file>.md`. CI checks both forms, and that `SKILL.md` names every file of its `references/` folder.
+
 ## Release process
 
 Releases are cut **directly on `main`** — there is no release PR.
