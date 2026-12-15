@@ -146,15 +146,15 @@ One diagnostic tree per symptom category. Each tree is a numbered list of checks
 
 **Read `references/step-2-diagnostic-trees.md` before you diagnose.** Read the `###` section of the tree that matches the symptom from Step 1. Read every matching tree when the symptom spans several.
 
-Symptom 8 of Step 1 has no tree of its own: a paywall that stays open after an Observer-mode purchase, or a wrong screen that reappears. Look it up in the table of Step 4.
+Symptom 8 of Step 1 has no tree of its own. For it, use the table of Step 4.
 
 ## Step 3: Take Diagnostic Actions
 
 After identifying the likely issue category:
 
 1. **Search the codebase** for relevant Purchasely integration code using `rg`, `ast-grep`, or `fd`.
-2. **Identify the root cause** by tracing the code flow against the diagnostic tree above.
-3. **Propose a fix** with concrete code changes. Show the before and after.
+2. **Identify the root cause** by tracing the code flow against the diagnostic tree of Step 2, or the table of Step 4 for symptom 8.
+3. **Propose a fix** with concrete code changes. Read the table of Step 4 first. Show the before and after.
 4. **If the cause is unclear**, suggest adding temporary debug logging at key points:
    - Before and after `start()`
    - Where the presentation finishes loading (native v6: the builder `onPresented` / `.preload` result — log type + error; Flutter v6: the builder `.onPresented` / `request.preload()` result — log `presentation.type` + `outcome.error`; React Native v6: the builder `.onPresented()` / `request.preload()` result — log `presentation.type` + `outcome.error`; Cordova v6: the builder `.onLoaded(...)` / `request.preload()` result — log `presentation.type` + error)

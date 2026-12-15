@@ -202,9 +202,10 @@ jobs:
           for skill_md in sorted(glob.glob("skills/*/SKILL.md")):
               skill_dir = pathlib.Path(skill_md).parent
               named = check(skill_md, skill_dir)
-              for path in sorted(glob.glob(f"{skill_dir}/references/**/*.md", recursive=True)):
+              # rglob also walks folders whose name starts with a dot.
+              for path in sorted((skill_dir / "references").rglob("*.md")):
                   check(path, skill_dir)
-                  local = pathlib.Path(path).relative_to(skill_dir).as_posix()
+                  local = path.relative_to(skill_dir).as_posix()
                   if local not in named:
                       errors.append(f"{path}: {skill_md} never names {local}")
 
