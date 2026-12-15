@@ -241,7 +241,7 @@ Purchasely-AI-Plugin/
 ├── AGENTS.md                    # Cross-vendor agents.md (Codex, Cursor, Zed, Mistral, …)
 ├── GEMINI.md                    # Gemini CLI context (imports skills via @./skills/...)
 ├── gemini-extension.json        # `gemini extensions install` manifest (skills context + MCP server)
-├── antigravity/                 # Antigravity plugin (plugin.json, mcp_config.json, rules/; skills and references are links to purchasely/)
+├── antigravity/                 # Antigravity plugin (plugin.json, mcp_config.json, rules/; skills and references are copies of purchasely/, kept in sync by `npm run sync:antigravity`)
 ├── skills -> purchasely/skills   # Root compatibility link for AGENTS.md/GEMINI.md users
 ├── agents -> purchasely/agents
 ├── commands -> purchasely/commands

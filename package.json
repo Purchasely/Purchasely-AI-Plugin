@@ -3,7 +3,9 @@
   "version": "2.5.2",
   "description": "AI coding assistant plugin for Purchasely SDK integration across all platforms",
   "scripts": {
-    "test": "node scripts/guard-known-bad-snippets.mjs"
+    "test": "node scripts/guard-known-bad-snippets.mjs && node --test scripts/sync-antigravity.test.mjs",
+    "sync:antigravity": "node scripts/sync-antigravity.mjs",
+    "check:antigravity": "node scripts/sync-antigravity.mjs --check"
   },
   "author": "Purchasely <support@purchasely.com>",
   "license": "MIT",

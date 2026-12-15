@@ -57,6 +57,8 @@ jobs:
 
       - name: Validate Antigravity plugin
         run: |
+          node --test scripts/sync-antigravity.test.mjs
+          node scripts/sync-antigravity.mjs --check
           test -f antigravity/plugin.json
           python3 -c "import json; json.load(open('antigravity/plugin.json'))"
           test -f antigravity/mcp_config.json
