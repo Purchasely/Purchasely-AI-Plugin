@@ -166,20 +166,27 @@ Collect all file paths and line numbers where these patterns appear. This forms 
 
 ## Step 3 — Run the Checklist
 
-For each item below, search the code, analyze the context, and report one of:
+For each item of the checklist, search the code, analyze the context, and report one of:
 - **PASS** — correctly implemented
 - **FAIL** — incorrect or missing, must fix
 - **WARNING** — suboptimal, should fix
 - **SKIP** — not applicable to this platform or integration mode
 
-The checklist audits the integration area by area. Its items live in five reference files, in the original order. For a full review, read the five files in order; when `$ARGUMENTS` names one area, read only the file that holds it.
+The checklist audits the integration area by area. Its items live in five reference files, in the original order. For a full review, read the five files in order. When `$ARGUMENTS` names one area, read only the file that holds it.
 
-- **Read `references/step-3-checklist-init-paywall-interceptor.md` before you run these checks** (universal): 3.1 Initialization; 3.2 Paywall Display; 3.3 Action Interceptor.
-- **Read `references/step-3-checklist-deeplinks-users.md` before you run these checks** (universal): 3.4 Deeplinks; 3.5 User Management.
-- **Read `references/step-3-checklist-wrapper.md` before you run these checks** (recommended when adopting the wrapper pattern): 3.6 Architecture (If a wrapper class exists).
-  If the project routes its Purchasely SDK calls through a single dedicated class — whatever its name (`PurchaselyWrapper`, `PurchaselyService`, `IAPManager`, …) — verify these recommended patterns. SKIP this entire section if there is no such class — do NOT suggest adding one unless the user asks.
-- **Read `references/step-3-checklist-production.md` before you run these checks** (universal): 3.7 Production Readiness.
-- **Read `references/step-3-checklist-features.md` before you run these checks** (each applies when its condition holds): 3.8 Observer Mode Post-Purchase (if Observer mode is detected); 3.9 Campaigns (if Campaigns are used in the Console); 3.10 Promotional Offers (if promo offers / offer codes are used); 3.11 Bring Your Own Screen — BYOS (if a Custom Screen delegate / provider is registered, or a Flow contains a Custom Screen step); 3.12 Lottie Animations (if the Screen uses Lottie, or the user reports blank / static animations); 3.13 Analytics & Events Forwarding (universal — low blocker, high payoff).
+**Read each file below before you run its checks.**
+
+| File | Scope | Subsections |
+| --- | --- | --- |
+| `references/step-3-checklist-init-paywall-interceptor.md` | Universal | 3.1 Initialization; 3.2 Paywall Display; 3.3 Action Interceptor |
+| `references/step-3-checklist-deeplinks-users.md` | Universal | 3.4 Deeplinks; 3.5 User Management |
+| `references/step-3-checklist-wrapper.md` | Recommended when adopting the wrapper pattern | 3.6 Architecture (If a wrapper class exists) |
+| `references/step-3-checklist-production.md` | Universal | 3.7 Production Readiness |
+| `references/step-3-checklist-features.md` | Each subsection applies when its condition holds | 3.8 Observer Mode Post-Purchase (if Observer mode is detected); 3.9 Campaigns (if Campaigns are used in the Console); 3.10 Promotional Offers (if promo offers / offer codes are used); 3.11 Bring Your Own Screen — BYOS (if a Custom Screen delegate / provider is registered, or a Flow contains a Custom Screen step); 3.12 Lottie Animations (if the Screen uses Lottie, or the user reports blank / static animations); 3.13 Analytics & Events Forwarding (universal — low blocker, high payoff) |
+
+Rule of 3.6, to apply even before you open its file:
+
+If the project routes its Purchasely SDK calls through a single dedicated class — whatever its name (`PurchaselyWrapper`, `PurchaselyService`, `IAPManager`, …) — verify these recommended patterns. SKIP this entire section if there is no such class — do NOT suggest adding one unless the user asks.
 
 ---
 

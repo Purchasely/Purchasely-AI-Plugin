@@ -144,9 +144,10 @@ jobs:
           limit = 24000
           errors = []
           for path in sorted(glob.glob("skills/*/SKILL.md")):
-              content = open(path, encoding="utf8").read()
-              body = re.sub(r"^---\n.*?\n---\n", "", content, count=1, flags=re.DOTALL)
-              size = len(body.encode("utf8"))
+              # Count raw bytes: a text read would turn CRLF into LF and count less.
+              content = open(path, "rb").read()
+              body = re.sub(rb"^---\r?\n.*?\r?\n---\r?\n", b"", content, count=1, flags=re.DOTALL)
+              size = len(body)
               if size > limit:
                   errors.append(f"{path}: the body is {size} bytes, over the limit of {limit}")
           if errors:
@@ -168,33 +169,44 @@ jobs:
           # A path to a reference file: zero or more "../", then "references/<file>".
           pattern = re.compile(r"(?<![\w./-])((?:\.\./)*)references/[A-Za-z0-9_./-]+")
 
-          def check(path, plugin_prefix, local_allowed):
-              """Check the reference paths of one file. Paths start at the folder of that file."""
-              folder = pathlib.Path(path).parent
-              for match in pattern.finditer(pathlib.Path(path).read_text()):
+          def check(path, skill_dir):
+              """Check the reference paths of one file of a skill.
+
+              Paths start at the folder of the file. Returns the files of the
+              skill that a SKILL.md names.
+              """
+              file = pathlib.Path(path)
+              is_entry = file.name == "SKILL.md" and file.parent == skill_dir
+              # One "../" per folder between the plugin root and the file.
+              plugin_prefix = "../" * (len(file.parts) - 1)
+              named = set()
+              for match in pattern.finditer(file.read_text()):
                   ref = match.group(0).rstrip(".,;:)")
                   ups = match.group(1)
                   tail = ref[len(ups):]
-                  if ups == "" and local_allowed:
+                  if ups == "" and is_entry:
                       # A file of the skill itself, next to SKILL.md.
-                      if not (folder / ref).is_file():
+                      named.add(ref)
+                      if not (skill_dir / ref).is_file():
                           errors.append(f"{path}: missing skill file {ref}. For a file shared by the plugin, use {plugin_prefix}{tail}")
                   elif ups != plugin_prefix:
                       errors.append(f"{path}: use {plugin_prefix}{tail} so the path resolves from the folder of this file")
-                  elif not (folder / ref).resolve().exists():
+                  elif not (file.parent / ref).resolve().exists():
                       errors.append(f"{path}: missing reference target {ref}")
+              return named
 
           # SKILL.md: "references/<file>" is a file of the skill,
           # "../../references/<file>" is a file shared by the whole plugin.
-          for path in sorted(glob.glob("skills/*/SKILL.md")):
-              check(path, "../../", local_allowed=True)
-
-          # A file of a skill's references/ folder is one level deeper.
-          for path in sorted(glob.glob("skills/*/references/*.md")):
-              check(path, "../../../", local_allowed=False)
-              skill_md = pathlib.Path(path).parent.parent / "SKILL.md"
-              if f"references/{pathlib.Path(path).name}" not in skill_md.read_text():
-                  errors.append(f"{path}: {skill_md} never names references/{pathlib.Path(path).name}")
+          # A file of a skill's references/ folder is deeper, so its shared
+          # paths take one more "../" per folder.
+          for skill_md in sorted(glob.glob("skills/*/SKILL.md")):
+              skill_dir = pathlib.Path(skill_md).parent
+              named = check(skill_md, skill_dir)
+              for path in sorted(glob.glob(f"{skill_dir}/references/**/*.md", recursive=True)):
+                  check(path, skill_dir)
+                  local = pathlib.Path(path).relative_to(skill_dir).as_posix()
+                  if local not in named:
+                      errors.append(f"{path}: {skill_md} never names {local}")
 
           if errors:
               for error in errors:

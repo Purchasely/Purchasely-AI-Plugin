@@ -134,7 +134,7 @@ Identify the platform (iOS, Android, React Native, Flutter, Cordova) from the co
 
 ## Step 2: Diagnose Using the Appropriate Tree
 
-One diagnostic tree per symptom category, each a numbered list of checks across iOS, Android, React Native, Flutter and Cordova. The trees are:
+One diagnostic tree per symptom category. Each tree is a numbered list of checks across iOS, Android, React Native, Flutter and Cordova. The trees are:
 
 - Paywall Not Showing / Blank Screen
 - UI Frozen After Paywall Action
@@ -144,7 +144,9 @@ One diagnostic tree per symptom category, each a numbered list of checks across 
 - Events Not Firing
 - Paywall Showing Wrong Content
 
-**Read `references/step-2-diagnostic-trees.md` before you diagnose:** read the `###` section of the tree that matches the symptom from Step 1, and every matching tree when the symptom spans several.
+**Read `references/step-2-diagnostic-trees.md` before you diagnose.** Read the `###` section of the tree that matches the symptom from Step 1. Read every matching tree when the symptom spans several.
+
+Symptom 8 of Step 1 has no tree of its own: a paywall that stays open after an Observer-mode purchase, or a wrong screen that reappears. Look it up in the table of Step 4.
 
 ## Step 3: Take Diagnostic Actions
 
@@ -161,9 +163,9 @@ After identifying the likely issue category:
 
 ## Step 4: Common Fixes Database
 
-A table of known symptom → root cause → fix patterns (interceptor results, Observer-mode dismissal, Flow paywalls, presentation cache, plugin alignment, Lottie, version-specific SDK bugs), with platform-specific rows.
+A table of known patterns: symptom, root cause and fix. It covers interceptor results, Observer-mode dismissal, Flow paywalls, the presentation cache, plugin alignment, Lottie and version-specific SDK bugs. Some rows are platform-specific.
 
-**Read `references/step-4-common-fixes.md` before you propose a fix:** when the symptom matches a row, apply its known fix.
+**Read `references/step-4-common-fixes.md` before you propose a fix, including the fix of Step 3.** When the symptom matches a row, apply its known fix.
 
 ## Step 5: Escalate to Purchasely Support (when the root cause is in the Screen / Console)
 

@@ -346,7 +346,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for full guidelines.
 When a new SDK version is released:
 
 1. **Update `purchasely/references/sdk-versions.md`** — single source of truth for pinned versions.
-2. Update version references in `purchasely/skills/purchasely-integrate/` (`SKILL.md` and `references/step-1-install.md`) and each platform's `purchasely/references/<platform>/`.
+2. Update version references in the whole `purchasely/skills/purchasely-integrate/` folder (`SKILL.md` and every file of `references/`) and each platform's `purchasely/references/<platform>/`.
 3. Update `purchasely/references/` with new/changed APIs.
 4. Bump `version` in **every** manifest:
    - `.claude-plugin/plugin.json`

@@ -114,7 +114,7 @@ If multiple platforms are detected (e.g., a monorepo), ask the user which platfo
 
 Install the core SDK and the store dependency for the detected platform, pinned to the versions of `../../references/sdk-versions.md`.
 
-**Read `references/step-1-install.md` before you do this step.** Read its version table, pinning rule and questions to ask, then only the section of the detected platform.
+**Read `references/step-1-install.md` before you do this step.** Read its version table, its pinning rule and the questions to ask. Then read the section of the detected platform and the **Action** paragraph at the end.
 
 **Action:** Actually edit the project files and run the install commands. Do not just show the commands — write the dependency into the appropriate file and execute the install. Ask the user about store choice and video support BEFORE installing.
 
@@ -124,7 +124,7 @@ Install the core SDK and the store dependency for the detected platform, pinned 
 
 Write the SDK start code into the app entry point, with the running mode set explicitly.
 
-**Read `references/step-2-initialize.md` before you do this step.** Read the configuration options at the top (the default running mode changed in v6), then only the section of the detected platform.
+**Read `references/step-2-initialize.md` before you do this step.** Read the configuration options at the top: the default running mode changed in v6. Then read the section of the detected platform and the **Action** paragraph at the end.
 
 ---
 
@@ -132,7 +132,7 @@ Write the SDK start code into the app entry point, with the running mode set exp
 
 Load a placement with the v6 presentation builder, handle each presentation type, and display it.
 
-**Read `references/step-3-display.md` before you do this step.** Read the introduction (presentation types, removed legacy APIs), then only the section of the detected platform. Read "Advanced: Inline / Embedded Paywall" only when the user needs a paywall embedded in an existing view.
+**Read `references/step-3-display.md` before you do this step.** Read the introduction (presentation types, removed legacy APIs). Then read the section of the detected platform and the **Action** paragraph after the Cordova section. Read "Advanced: Inline / Embedded Paywall" only when the user needs a paywall embedded in an existing view.
 
 ---
 
@@ -140,7 +140,7 @@ Load a placement with the v6 presentation builder, handle each presentation type
 
 Register one interceptor per paywall action the app must handle (login, navigate, purchase…), each returning exactly one result.
 
-**Read `references/step-4-action-interceptor.md` before you do this step.** Read the introduction on v6 per-action results, then only the section of the detected platform (Android has a Kotlin and a Java section).
+**Read `references/step-4-action-interceptor.md` before you do this step.** Read the introduction on v6 per-action results. Then read the section of the detected platform and the **Action** paragraph at the end. Android has a Kotlin section and a Java section.
 
 ---
 
@@ -265,7 +265,7 @@ See `../../references/architecture-patterns.md` for detailed architecture diagra
 
 Only in Observer mode: dismiss the paywall yourself after a purchase handled by the interceptor, and optionally chain a follow-up placement. Skip this step in Full mode.
 
-**Read `references/step-8-observer-mode-post-purchase.md` before you do this step.** Read the rules at the top and the dismissal table, then only the section of the detected platform; read "Optional: Chain a Follow-up Placement After Purchase" only when the app shows a screen after the purchase.
+**Read `references/step-8-observer-mode-post-purchase.md` before you do this step.** Read the rules at the top and the dismissal table. Then read the section of the detected platform. Read "Optional: Chain a Follow-up Placement After Purchase" only when the app shows a screen after the purchase.
 
 **The order matters:** the SDK must learn the action was handled BEFORE the paywall tears down; reversing it leaves the paywall in an inconsistent state. On native v6, return the result first, then dismiss with `closeAllScreens()` from your billing-result handler — don't call it inside the interceptor closure.
 

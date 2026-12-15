@@ -2,7 +2,7 @@
 
 ## Reference map
 
-References live at `../../../references/` relative to this skill.
+References live at `../../../references/` relative to this file.
 
 ### Universal concepts
 
