@@ -1,6 +1,6 @@
 # Purchasely for Antigravity
 
-[Purchasely](https://www.purchasely.com) runs in-app subscriptions and paywalls for mobile apps. This plugin lets Antigravity integrate the Purchasely SDK into your app and work on your Purchasely Console: paywalls, placements, campaigns, audiences and metrics.
+[Purchasely](https://www.purchasely.com) runs in-app subscriptions and paywalls for mobile apps. This plugin lets Antigravity integrate the Purchasely SDK into your app. It also works on your Purchasely Console: paywalls, placements, campaigns, audiences and metrics.
 
 ## What the plugin adds
 
