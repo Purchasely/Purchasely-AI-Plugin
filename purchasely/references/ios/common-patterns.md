@@ -153,13 +153,16 @@ Purchasely.interceptAction(.purchase) { info, params in
 
 Purchasely.interceptAction(.restore) { info, params in
     let error = await ExistingPurchaseManager.shared.restorePurchases()
-    return error == nil ? .success : .failed   // returning .success auto-synchronizes
+    guard error == nil else { return .failed }
+    // The SDK does not synchronize after a restore on iOS: do it here
+    Purchasely.synchronize(success: { }, failure: { error in print("Synchronize failed: \(String(describing: error))") })
+    return .success
 }
 ```
 
 > 📘 `.notHandled` for `.purchase` / `.restore` in Observer mode logs a warning and skips — the SDK cannot execute purchases in Observer mode. Always return `.success` / `.failed` from your own flow.
 >
-> 📘 Returning `.success` for `.purchase` / `.restore` **auto-synchronizes** the receipt — do not call `Purchasely.synchronize()` from inside the interceptor. Call it manually only for purchases your app processes **outside** the interceptor flow (e.g. a "Restore Purchases" button on a settings screen, or a BYOS `.client` presentation).
+> 📘 Returning `.success` for `.purchase` **auto-synchronizes** the receipt — do not call `Purchasely.synchronize()` in that interceptor. Returning `.success` for `.restore` does **not**: call `Purchasely.synchronize()` in the `.restore` interceptor before you return. Also call it for purchases your app processes **outside** the interceptor flow (e.g. a "Restore Purchases" button on a settings screen, or a BYOS `.client` presentation).
 
 ## Observer Mode with StoreKit 2
 
@@ -195,7 +198,9 @@ Purchasely.interceptAction(.purchase) { info, params in
 Purchasely.interceptAction(.restore) { info, params in
     do {
         try await AppStore.sync()
-        return .success             // returning .success auto-synchronizes
+        // The SDK does not synchronize after a restore on iOS: do it here
+        Purchasely.synchronize(success: { }, failure: { error in print("Synchronize failed: \(String(describing: error))") })
+        return .success
     } catch {
         return .failed
     }

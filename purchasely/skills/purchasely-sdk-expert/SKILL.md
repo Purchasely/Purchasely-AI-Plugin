@@ -67,12 +67,13 @@ Read the matching file before you answer. Paths are relative to this skill (`../
 | Consent, GDPR, privacy purposes (incl. `supportInvestigation`, 6.3.0+), user deletion request | `concepts/privacy-settings.md` |
 | Programmatic purchase from app code | `concepts/programmatic-purchases.md` |
 | Language, translation, `ply_*` system strings, `setLanguage` | `concepts/localization.md` |
+| Form, text field, switch, `PLYFormDelegate` / `FormListener`, form values, quiz free text (6.4.0+) | `concepts/forms.md` |
 | Lottie animation | `concepts/lottie-animations.md` |
 | Bring Your Own Screen, custom native screen in a Flow | `concepts/byos.md` |
 | Web Checkout action or flow | `concepts/web-checkout.md` |
 | Rendering engine gotchas, layout differences | `concepts/rendering-engine.md` |
 | Forwarding SDK events to a third-party tool | `concepts/analytics-integration.md` |
-| Campaign experiment, holdout, `EXPERIMENT_ASSIGNED` / `EXPERIMENT_EXPOSED`, `ply_experiments`, `ply_holdout`, `exposed()`, `DEACTIVATED` presentation (6.3.0+) | `concepts/campaigns.md`, `concepts/presentation-types.md` |
+| Campaign experiment, holdout, `EXPERIMENT_ASSIGNED` / `EXPERIMENT_EXPOSED`, `ply_campaigns` (6.4.0+, was `ply_experiments`), `ply_holdout`, `exposed()`, `DEACTIVATED` presentation (6.3.0+) | `concepts/campaigns.md`, `concepts/presentation-types.md` |
 | Custom event, `Purchasely.emit`, `track_event` action, campaign triggered by an app event, `ply_custom_events_tracked` (native 6.2.0+) | `concepts/custom-events.md` |
 | One user with subscriptions on several stores, coexistence, double billing | `cross-platform-subscriptions.md` |
 | Current SDK versions, minimum OS and API levels | `sdk-versions.md` |
@@ -86,7 +87,7 @@ Platform files (exact setup and signatures) and troubleshooting files are listed
 
 ### Supported platforms
 
-- **iOS**: Swift / Objective-C, StoreKit 1 & 2, UIKit, SwiftUI, CocoaPods, SPM
+- **iOS**: Swift / Objective-C, StoreKit 1 & 2, UIKit, SwiftUI, SPM, Carthage (CocoaPods stops at 6.3.0)
 - **Android**: Kotlin / Java, Google Play Billing, Huawei IAP, Amazon IAP, Gradle
 - **React Native**: TypeScript bridge to native SDKs
 - **Flutter**: Dart bridge via MethodChannel/EventChannel
@@ -94,7 +95,7 @@ Platform files (exact setup and signatures) and troubleshooting files are listed
 
 ### SDK generation rules
 
-- **Native iOS, native Android, Flutter, React Native, and Cordova use SDK v6** (native iOS is stable GA at `6.3.0`; native Android is stable GA at `6.3.0` — Android never had a `6.0.0` tag; Flutter pins `6.3.0`, pulling native iOS `6.3.0` + Android core `6.3.0`; React Native pins `6.3.0` (stable GA, npm `latest` tag), pulling native iOS `6.3.0` + Android `6.3.0`; Cordova pins `6.3.0` (stable GA, npm `latest` tag — not `@next`) and pulls native iOS `6.3.0` / Android `6.3.0`).
+- **Native iOS, native Android, Flutter, React Native, and Cordova use SDK v6** (native iOS is stable GA at `6.4.0`; native Android is stable GA at `6.4.0` — Android never had a `6.0.0` tag; Flutter pins `6.4.0`, pulling native iOS `6.4.0` + Android core `6.4.0`; React Native pins `6.4.0` (stable GA, npm `latest` tag), pulling native iOS `6.4.0` + Android `6.4.0`; Cordova pins `6.4.0` (stable GA, npm `latest` tag — not `@next`) and pulls native iOS `6.4.0` / Android `6.4.0`).
 - **Cordova is on the v6 builder API** — `Purchasely.builder(apiKey)…start()` / `Purchasely.start({...}, ok, err)`, `Purchasely.presentation` builder/request, per-action `Purchasely.interceptAction(kind, handler)`.
 - Always answer iOS / Android / Flutter / React Native / Cordova with v6 APIs.
 - Never invent signatures. If exact syntax matters, load the matching reference file before answering.
@@ -109,7 +110,7 @@ On native iOS, native Android, Flutter, React Native, and Cordova v6, the defaul
 - React Native: `.runningMode('full')` (string)
 - Cordova: `runningMode: Purchasely.RunningMode.full` in the `start` options object
 
-Observer mode means the app owns billing. Returning `SUCCESS` from the purchase/restore interceptor already triggers Purchasely's synchronization automatically — do **not** call `Purchasely.synchronize()` manually inside the interceptor. Manual `synchronize()` is only needed for purchases made **outside** the interceptor (a custom sell screen, BYOS). Native iOS/Android Observer presentations do not auto-close after purchase/restore; dismiss explicitly with `closeAllScreens()`. Flutter v6 dismisses via `presentation.close()`. React Native v6 dismisses via `request.close()`. Cordova v6 dismisses via `request.close()` (`closeAllScreens()` under the hood).
+Observer mode means the app owns billing. Returning `SUCCESS` from the `purchase` interceptor triggers Purchasely's synchronization automatically: do **not** call `Purchasely.synchronize()` there. The `restore` interceptor does it on Android only: **on iOS (native and bridges), call `synchronize()` before you return success**. Purchases made **outside** the interceptor (a custom sell screen, BYOS) also need it. Native iOS/Android Observer presentations do not auto-close after purchase/restore; dismiss explicitly with `closeAllScreens()`. Flutter v6 dismisses via `presentation.close()`. React Native v6 dismisses via `request.close()`. Cordova v6 dismisses via `request.close()` (`closeAllScreens()` under the hood).
 
 ## Answering workflow
 
@@ -146,7 +147,7 @@ The full list of plugin-level reference files: universal concepts, platform refe
 - Every Cordova v6 handler must return or resolve `Purchasely.InterceptResult` on every path.
 - Missing completion freezes the paywall.
 - Android: `interceptAction` / `removeActionInterceptor` are **member functions of `Purchasely`** since rc.3 (previously top-level extension functions requiring `import io.purchasely.ext.interceptAction`). No import is needed on current SDKs; a leftover import is harmless dead code, not a bug.
-- Returning `SUCCESS` from the `purchase`/`restore` interceptor already triggers synchronization automatically in Observer mode — do not also call `synchronize()` inside the interceptor. Manual `synchronize()` is only for purchases made outside the interceptor (custom sell screen, BYOS).
+- Observer mode: the SDK synchronizes after a successful `purchase` interceptor (iOS and Android) and a successful `restore` interceptor (Android only). In a `restore` interceptor on iOS, call `synchronize()` yourself. See `../../references/concepts/observer-mode-post-purchase.md`.
 
 ### Removed / wrong APIs
 
@@ -185,9 +186,8 @@ For `Purchasely.emit` / custom event / `track_event` questions, load `../../refe
 
 For Bring Your Own Screen / custom native screen inside a Flow, load `../../references/concepts/byos.md` first.
 
-- Available on native iOS and Android only.
-- Requires SDK ≥ 5.6.0.
-- The supported path is Console BYOS Screen + app custom screen delegate/provider + `executeConnection(...)` / `execute(connection)`.
+- Available on native iOS and Android (SDK ≥ 5.6.0), React Native and Flutter (≥ 6.4.0). Not on Cordova.
+- The supported path is Console BYOS Screen + app custom screen delegate/provider (a React component on React Native, a Dart entrypoint on Flutter) + `executeConnection(...)` / `execute(connection)`.
 - Do not recommend presenting custom UI over Purchasely or closing the Purchasely controller before pushing custom UI.
 
 ### Lottie

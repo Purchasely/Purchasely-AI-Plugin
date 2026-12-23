@@ -6,12 +6,12 @@ Native Android SDK v6 initializes with the Kotlin DSL (`Purchasely { … }`, rec
 
 ```kotlin
 dependencies {
-    implementation("io.purchasely:core:6.3.0")
-    implementation("io.purchasely:google-play:6.3.0")        // Google Play
-    implementation("io.purchasely:player:6.3.0")             // optional video support
+    implementation("io.purchasely:core:6.4.0")
+    implementation("io.purchasely:google-play:6.4.0")        // Google Play
+    implementation("io.purchasely:player:6.4.0")             // optional video support
     // alternative stores:
-    implementation("io.purchasely:huawei-services:6.3.0")    // Huawei AppGallery
-    implementation("io.purchasely:amazon:6.3.0")             // Amazon Appstore
+    implementation("io.purchasely:huawei-services:6.4.0")    // Huawei AppGallery
+    implementation("io.purchasely:amazon:6.4.0")             // Amazon Appstore
 }
 ```
 
@@ -32,7 +32,7 @@ dependencies {
 | `targetSdk` | 35 |
 | Google Play Billing | 9.1.0 since `6.3.0` (via `io.purchasely:google-play`; `6.2.x` used 8.3.0) |
 
-> **Google Play Billing 9 (6.3.0).** Gradle resolves the app to Billing `9.1.0`. Do not call the APIs that Billing 9 removed: `SkuDetails`, `SkuDetailsParams`, `BillingClient.SkuType` and `QueryPurchaseHistoryParams`. Do not force Billing `8.3.0` with `6.3.0`. `6.2.1` (network-change fix) needs the `ACCESS_NETWORK_STATE` permission and API 24+.
+> **Google Play Billing 9 (6.3.0).** Gradle resolves the app to Billing `9.1.0`. Do not call the APIs that Billing 9 removed: `SkuDetails`, `SkuDetailsParams`, `BillingClient.SkuType` and `QueryPurchaseHistoryParams`. Do not force Billing `8.3.0` with `6.3.0` or later. `6.2.1` (network-change fix) needs the `ACCESS_NETWORK_STATE` permission and API 24+.
 
 The reified entry points `interceptAction<T> { … }` / `removeActionInterceptor<T>()` are `inline` **member functions of `Purchasely`** (since `6.0.0-rc.3`) targeting JVM 11 — no separate import beyond `io.purchasely.ext.Purchasely` is needed. Compile your Kotlin module with `jvmTarget = 11`, or use the `Class`-based overload. With AGP 9, remove the explicit `org.jetbrains.kotlin.android` plugin and the `android { kotlinOptions { … } }` block (AGP provides Android Kotlin support directly).
 
@@ -112,7 +112,7 @@ The init callback is now `{ error -> }` (single nullable `PLYError`); the v5 `{ 
 
 ## Optional settings added in 6.1.0
 
-Available on both the DSL and the fluent `Purchasely.Builder`. Native Android SDK 6.1.0+ (the dependency block above already uses 6.3.0).
+Available on both the DSL and the fluent `Purchasely.Builder`. Native Android SDK 6.1.0+ (the dependency block above already uses 6.4.0).
 
 | Setting | Notes |
 |---------|-------|

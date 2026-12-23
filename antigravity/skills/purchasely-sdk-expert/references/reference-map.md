@@ -29,7 +29,8 @@ Load as needed:
 - `../../../references/concepts/screen-resolution.md` — Placement → Audience priority → A/B override, custom fonts, prices not resolving
 - `../../../references/concepts/localization.md` — Screen content vs `ply_*` SDK system strings, `setLanguage`
 - `../../../references/concepts/campaigns.md` — trigger / placement campaigns
-- `../../../references/concepts/byos.md` — Bring Your Own Screen, iOS/Android only
+- `../../../references/concepts/byos.md` — Bring Your Own Screen: iOS, Android, and React Native / Flutter from 6.4.0
+- `../../../references/concepts/forms.md` — forms and text fields, form listener (6.4.0+)
 - `../../../references/concepts/lottie-animations.md` — Lottie weak dependency bridge
 - `../../../references/concepts/analytics-integration.md` — forwarding SDK events
 - `../../../references/concepts/custom-events.md` — `Purchasely.emit` custom events, `track_event` action, custom-event campaign trigger (native 6.2.0+)

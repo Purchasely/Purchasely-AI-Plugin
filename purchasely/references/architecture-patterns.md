@@ -70,8 +70,9 @@ Purchasely interceptor (suspends)          Native billing service
     │   ◄────────────────────────────────────   │
     │   TransactionResult                        │
     │                                           │
-    │ Purchasely.synchronize()                   │
     │ return PLYInterceptResult.SUCCESS          │
+    │   (the SDK then synchronizes; for RESTORE   │
+    │   on iOS, call synchronize() first)         │
     │ closeAllScreens() (Observer doesn't         │
     │   auto-close; or wire a Console close action)│
     │ refresh entitlement state                  │
@@ -120,7 +121,7 @@ When the per-action handler receives `PURCHASE` / `RESTORE` (in Observer mode), 
 
 | Result | Actions (native v6) |
 |--------|---------|
-| Success | `Purchasely.synchronize(...)` → resume handler with `PLYInterceptResult.SUCCESS` → after the handler has resolved, `Purchasely.closeAllScreens()` to dismiss (Observer mode does not auto-close; skip if a Console `close` action is wired) → refresh entitlements |
+| Success | restore on iOS only: `Purchasely.synchronize(...)` (the SDK does it itself in the other cases) → resume handler with `PLYInterceptResult.SUCCESS` → after the handler has resolved, `Purchasely.closeAllScreens()` to dismiss (Observer mode does not auto-close; skip if a Console `close` action is wired) → refresh entitlements |
 | Cancelled | resume handler with `PLYInterceptResult.FAILED` |
 | Error | resume handler with `PLYInterceptResult.FAILED` |
 | Idle | ignore |

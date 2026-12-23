@@ -1,11 +1,11 @@
 ---
 name: purchasely-migrate
-description: "Use when migrating an existing Purchasely SDK integration between major SDK versions. Supports native Android (Kotlin & Java), native iOS (Swift & Objective-C), Flutter, React Native, and Cordova v5.x to v6 — handles every v5→v6 breaking change so a project can be upgraded in a single prompt. Target pins: native iOS 6.3.0 (latest stable); native Android 6.3.0 (latest stable — Android never had a 6.0.0 tag); Flutter 6.3.0 (stable); React Native 6.3.0 (stable GA); Cordova 6.3.0 (stable GA)."
+description: "Use when migrating an existing Purchasely SDK integration between major SDK versions. Supports native Android (Kotlin & Java), native iOS (Swift & Objective-C), Flutter, React Native, and Cordova v5.x to v6 — handles every v5→v6 breaking change so a project can be upgraded in a single prompt. Target pins: native iOS 6.4.0 (latest stable); native Android 6.4.0 (latest stable — Android never had a 6.0.0 tag); Flutter 6.4.0 (stable); React Native 6.4.0 (stable GA); Cordova 6.4.0 (stable GA)."
 ---
 
 # Purchasely SDK Migration Guide
 
-You are migrating an existing Purchasely SDK integration. You must edit the user's project and verify each migration phase with the platform build/test commands. **Native Android (Kotlin & Java), native iOS (Swift & Objective-C), Flutter, React Native, and Cordova v5.x → v6 are supported** (native iOS pins `6.3.0`, latest stable; native Android pins `6.3.0`, latest stable — Android never had a `6.0.0` tag, the line went rc.1 → rc.2 → rc.3 → `6.0.1`; Flutter pins `6.3.0`, stable; React Native pins `6.3.0`, stable GA; Cordova pins `6.3.0`, stable GA).
+You are migrating an existing Purchasely SDK integration. You must edit the user's project and verify each migration phase with the platform build/test commands. **Native Android (Kotlin & Java), native iOS (Swift & Objective-C), Flutter, React Native, and Cordova v5.x → v6 are supported** (native iOS pins `6.4.0`, latest stable; native Android pins `6.4.0`, latest stable — Android never had a `6.0.0` tag, the line went rc.1 → rc.2 → rc.3 → `6.0.1`; Flutter pins `6.4.0`, stable; React Native pins `6.4.0`, stable GA; Cordova pins `6.4.0`, stable GA).
 
 The goal is a **one-prompt upgrade**: detect the platform and call-site language, rewrite every v5 API to its v6 form, and leave the project building with no v5-only symbols remaining.
 
@@ -39,11 +39,11 @@ Determine the project's intended mode before rewriting init: if the v5 code did 
 
 ## Reference files
 
-- `../../references/android/migration-v6.md` — authoritative Android v5.x → v6 migration checklist and API mapping (target `6.3.0`, latest stable).
-- `../../references/ios/migration-v6.md` — authoritative iOS v5.x → v6 migration checklist and API mapping (target `6.3.0`, latest stable).
-- `../../references/flutter/migration-v6.md` — authoritative Flutter v5.x → v6 migration checklist and API mapping (target `6.3.0`, stable).
-- `../../references/react-native/migration-v6.md` — authoritative React Native v5.x → v6 migration checklist and API mapping (target `6.3.0`, stable GA).
-- `../../references/cordova/migration-v6.md` — authoritative Cordova v5.x → v6 migration checklist and API mapping (target `6.3.0`, stable GA).
+- `../../references/android/migration-v6.md` — authoritative Android v5.x → v6 migration checklist and API mapping (target `6.4.0`, latest stable).
+- `../../references/ios/migration-v6.md` — authoritative iOS v5.x → v6 migration checklist and API mapping (target `6.4.0`, latest stable).
+- `../../references/flutter/migration-v6.md` — authoritative Flutter v5.x → v6 migration checklist and API mapping (target `6.4.0`, stable).
+- `../../references/react-native/migration-v6.md` — authoritative React Native v5.x → v6 migration checklist and API mapping (target `6.4.0`, stable GA).
+- `../../references/cordova/migration-v6.md` — authoritative Cordova v5.x → v6 migration checklist and API mapping (target `6.4.0`, stable GA).
 - `../../references/android/v5-api-reference.md` / `../../references/ios/v5-api-reference.md` / `../../references/react-native/v5-api-reference.md` / `../../references/cordova/v5-api-reference.md` — the **v5** API surface, used to recognize the legacy code you are replacing.
 - `../../references/android/api-reference.md` / `../../references/ios/api-reference.md` — the **v6** API surface to migrate to.
 - `../../references/concepts/running-modes.md` — running modes and the default-mode change.
@@ -61,12 +61,12 @@ Before rewriting code, run a Purchasely expert checkpoint. If the harness expose
 
 If that subagent is not available, do the checkpoint inline using the `purchasely-sdk-expert` guidance when available, or this fallback checklist:
 
-- Confirm the migration is in scope: native iOS, native Android, Flutter, React Native, or Cordova v5.x → v6 (native iOS `6.3.0`, latest stable; native Android `6.3.0`, latest stable — Android never had a `6.0.0` tag; Flutter `6.3.0`, stable; React Native `6.3.0`, stable GA; Cordova `6.3.0`, stable GA).
+- Confirm the migration is in scope: native iOS, native Android, Flutter, React Native, or Cordova v5.x → v6 (native iOS `6.4.0`, latest stable; native Android `6.4.0`, latest stable — Android never had a `6.0.0` tag; Flutter `6.4.0`, stable; React Native `6.4.0`, stable GA; Cordova `6.4.0`, stable GA).
 - Confirm the current v5 running mode and whether v6 must set Full explicitly.
 - Confirm every package / pod / Gradle artifact is pinned exactly to the target version.
 - Confirm legacy presentation APIs are replaced by the v6 builder / preload / display path for the platform.
 - Confirm global v5 interceptors are replaced by per-action v6 interceptors returning the right result type.
-- Confirm Observer-mode purchase flows rely on the automatic synchronization triggered by returning `SUCCESS` from the interceptor (no manual `synchronize()` call needed inside it) and use the right dismissal API.
+- Confirm Observer-mode purchase flows rely on the automatic synchronization triggered by returning `SUCCESS` from the `purchase` interceptor, and use the right dismissal API. Exception: a `restore` interceptor on iOS (native and bridges) must call `Purchasely.synchronize()` before it returns success: the SDK does it itself on Android only.
 - Confirm removed subscription UI and history APIs are replaced with supported v6 APIs.
 - Confirm any uncertain signature was checked in the platform migration and API references.
 
@@ -77,8 +77,8 @@ Incorporate corrections before editing files.
 `$ARGUMENTS` may contain:
 - `android` / `ios` / `flutter` / `react-native` / `cordova` — target platform. If omitted, detect it from the project files.
 - `from:5.x` / `from:5.7.4` — optional source version.
-- `to:6.3.0` — optional target version. Default per platform (native iOS `6.3.0`; native Android `6.3.0`; Flutter `6.3.0`; React Native `6.3.0`; Cordova `6.3.0`).
-- `mavenLocal` — Android only. Add `mavenLocal()` when the native SDK `6.3.0` artifact is only available locally.
+- `to:6.4.0` — optional target version. Default per platform (native iOS `6.4.0`; native Android `6.4.0`; Flutter `6.4.0`; React Native `6.4.0`; Cordova `6.4.0`).
+- `mavenLocal` — Android only. Add `mavenLocal()` when the native SDK `6.4.0` artifact is only available locally.
 
 ## Mandatory Workflow — Android (Kotlin & Java)
 

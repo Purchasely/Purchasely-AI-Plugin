@@ -132,10 +132,11 @@ A campaign can run an **experiment**. The experiment has a variant that shows no
 | `EXPERIMENT_ASSIGNED` | The SDK assigned the user to a variant of the experiment. |
 | `EXPERIMENT_EXPOSED` | The user was exposed to the variant (with or without a screen displayed). |
 | Event properties | `experiment_id`, `experiment_variant_id` |
-| `ply_experiments` | Built-in attribute: the list of experiments of the user. Each item has `experiment_id`, `experiment_variant_id`, `assigned_at` and `is_active`. |
+| `ply_campaigns` (6.4.0+) | Built-in attribute: the campaigns that served the user, with or without an experiment. See [below](#the-ply_campaigns-attribute-640). |
+| `ply_experiments` (6.3.x only) | Built-in attribute: the list of experiments of the user. Each item has `experiment_id`, `experiment_variant_id`, `assigned_at` and `is_active`. **From 6.4.0 the SDK no longer returns it:** read `ply_campaigns`. |
 | `ply_holdout` | Built-in attribute with `in_holdout` and `version`. A user in the holdout gets no campaign. |
 
-Event names per platform: iOS `PLYEvent.experimentAssigned` / `.experimentExposed` and `PLYEventProperty.experimentId` / `.experimentVariantId`. Android `PLYEvent.ExperimentAssigned` / `PLYEvent.ExperimentExposed`. Flutter `PLYEventName.EXPERIMENT_ASSIGNED` / `EXPERIMENT_EXPOSED` and `PLYEventProperties.experiment_id` / `experiment_variant_id`. React Native uses the same names in `PLYEventName` and `properties.experiment_id` / `experiment_variant_id`. Cordova passes the names and properties as strings. The events also carry the `placement_id` or the triggering event of the campaign. The SDK clears `ply_experiments` and `ply_holdout` at a logout of a logged-in user, at a login from one identified user to another, and on `clearBuiltInAttributes()`. A login from an anonymous user keeps them. On Android and iOS, a `when` or `switch` on `PLYEvent` without a default branch must handle the new cases.
+Event names per platform: iOS `PLYEvent.experimentAssigned` / `.experimentExposed` and `PLYEventProperty.experimentId` / `.experimentVariantId`. Android `PLYEvent.ExperimentAssigned` / `PLYEvent.ExperimentExposed`. Flutter `PLYEventName.EXPERIMENT_ASSIGNED` / `EXPERIMENT_EXPOSED` and `PLYEventProperties.experiment_id` / `experiment_variant_id`. React Native uses the same names in `PLYEventName` and `properties.experiment_id` / `experiment_variant_id`. Cordova passes the names and properties as strings. The events also carry the `placement_id` or the triggering event of the campaign. In a Flow, from native SDK 6.4.0, the SDK sends `EXPERIMENT_EXPOSED` for each step, with the variant that the user saw. The SDK clears `ply_campaigns` (`ply_experiments` in 6.3.x) and `ply_holdout` at a logout of a logged-in user, at a login from one identified user to another, and on `clearBuiltInAttributes()`. A login from an anonymous user keeps them. On Android and iOS, a `when` or `switch` on `PLYEvent` without a default branch must handle the new cases.
 
 **What `display()` does on a `DEACTIVATED` presentation (6.3.0, all platforms).** No screen opens and there is no error. `onPresented` is not called. The dismiss callback or outcome is called once, with an empty outcome (no plan, no error). The SDK records the exposure itself at that `display()` call. See [presentation-types.md](presentation-types.md).
 
@@ -156,6 +157,25 @@ Call it **once**. Do **not** call it after `display()`: the SDK already recorded
 | Cordova | `Purchasely.exposed(presentation, success, error)` with the object from `preload()` |
 
 An iOS type of your app that conforms to `PLYPresentation` must add `exposed()`.
+
+### The `ply_campaigns` attribute (6.4.0+)
+
+One list holds each campaign that served the user, with or without an experiment. Read it with `Purchasely.getBuiltInAttribute(with: "ply_campaigns")` on iOS and `Purchasely.getBuiltInAttribute("ply_campaigns")` on Android, React Native, Flutter and Cordova.
+
+| Field | Meaning |
+|-------|---------|
+| `campaign_id` | The id of the campaign. |
+| `experiment_variant_id` | The variant of the user, when the campaign runs an experiment. |
+| `assigned_at` | When the campaign was assigned to the user. |
+| `first_exposed_at`, `last_exposed_at` | First and last exposure. Absent before the first exposure. |
+| `exposure_count` | How many times the campaign was displayed. Absent before the first exposure. |
+| `last_exposure_session_number` | The app session of the last display. Absent before the first exposure. |
+| `is_active` | `true` when the campaign is active. |
+| `in_attribution_window` | `true` when the user is in the attribution window of the campaign. |
+
+It replaces five attributes that 6.4.0 no longer returns: `ply_experiments`, `ply_number_of_campaigns_displayed`, `ply_campaigns_first_displayed_at`, `ply_campaigns_last_displayed_at` and `ply_campaigns_last_display_session_number`. At the update, the SDK moves the experiments that 6.3.x stored into the new list.
+
+**iOS 6.4.0 (native and bridges): consent.** A campaign that an SDK event triggers no longer depends on the `analytics` purpose. To stop the campaigns, revoke `campaigns`.
 
 ## Placement-based campaigns — no extra SDK code
 
@@ -199,4 +219,4 @@ Property bag includes `campaign_id`, `campaign_name`, `screen_id`, `audience_id`
 - [promotional-offers.md](promotional-offers.md) — pairing campaigns with discounted offers
 - [analytics-integration.md](analytics-integration.md) — mirroring `CAMPAIGN_*` events to third-party tools
 - [presentation-types.md](presentation-types.md) — type guard applies the same way for campaign Screens; `exposed()`
-- [user-attributes-targeting.md](user-attributes-targeting.md): `ply_experiments` and `ply_holdout` attributes
+- [user-attributes-targeting.md](user-attributes-targeting.md): `ply_campaigns` and `ply_holdout` attributes

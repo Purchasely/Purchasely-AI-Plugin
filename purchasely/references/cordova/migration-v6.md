@@ -4,8 +4,8 @@
 > `@purchasely/cordova-plugin-purchasely: 6.0.0` (and the matching
 > `@purchasely/cordova-plugin-purchasely-google: 6.0.0`), live on npm under the
 > `latest` dist-tag alongside the native iOS `Purchasely 6.0.0` and Android
-> `io.purchasely:core 6.0.1`. The install target is now **6.3.0** (native iOS
-> `Purchasely 6.3.0`, Android `io.purchasely:core 6.3.0`); see
+> `io.purchasely:core 6.0.1`. The install target is now **6.4.0** (native iOS
+> `Purchasely 6.4.0`, Android `io.purchasely:core 6.4.0`); see
 > [After 6.0.0](#after-600). Unlike React Native / Flutter / native iOS / Android
 > (still pre-release at the time of writing), **Cordova 6.0.0 is a stable GA
 > release** — no `@next` / release-candidate tag is involved. The builder-based
@@ -79,9 +79,9 @@ A paywall is now called a **Presentation** (or *Screen*).
 ## Migration checklist
 
 1. Detect the Cordova project (`config.xml`, `plugin.xml` dependents, `www/`
-   call sites) and bump both plugins to **`6.3.0`** exactly
-   (`cordova plugin add @purchasely/cordova-plugin-purchasely@6.3.0` and
-   `...-google@6.3.0`); never a floating range. Re-run `cordova prepare`.
+   call sites) and bump both plugins to **`6.4.0`** exactly
+   (`cordova plugin add @purchasely/cordova-plugin-purchasely@6.4.0` and
+   `...-google@6.4.0`); never a floating range. Re-run `cordova prepare`.
 2. Grep for legacy v5 symbols (the ones removed below):
    `presentPresentationForPlacement`, `presentPresentationWithIdentifier`,
    `fetchPresentation`, `fetchPresentationForPlacement`,
@@ -547,7 +547,9 @@ Purchasely.synchronize(
 
 Fire-and-forget calls (`Purchasely.synchronize()`, no args) still work. In
 Observer mode, synchronize before chaining a follow-up subscriber-targeted
-placement so the receipt is uploaded first.
+placement so the receipt is uploaded first. On iOS, also synchronize in a
+`restore` interceptor before you return success: the SDK does it itself after a
+`purchase` interceptor, and after a `restore` interceptor on Android only.
 
 ---
 
@@ -607,9 +609,10 @@ subscriptions without a commitment:
 
 ## After 6.0.0
 
-Plugin 6.1.0, 6.1.1, 6.2.0 and 6.3.0 are additive. Code written for 6.0.0 keeps
-working, except for one value change (see below). Each addition has a code
-sample in [`integration.md`](./integration.md#what-610-611-620-and-630-add).
+Plugin 6.1.0, 6.1.1, 6.2.0, 6.3.0 and 6.4.0 remove no public API. Code written for
+6.0.0 keeps working, except for one value change and the 6.4.0 behavior changes
+(see below). Each addition has a code sample in
+[`integration.md`](./integration.md#what-610-611-620-630-and-640-add).
 
 | Plugin | Native iOS | Native Android | Adds |
 | --- | --- | --- | --- |
@@ -617,6 +620,7 @@ sample in [`integration.md`](./integration.md#what-610-611-620-and-630-add).
 | 6.1.1 | `6.1.2` | `6.1.1` | Native fixes only, no JavaScript change |
 | 6.2.0 | `6.2.0` | `6.2.0` | `emit`, `signPromotionalOfferWithToken`, `refundHandling` purpose |
 | 6.3.0 | `6.3.0` | `6.3.0` | Subscription status listener, `exposed`, `clientPresentationDisplayed` / `clientPresentationClosed`, `supportInvestigation` purpose |
+| 6.4.0 | `6.4.0` | `6.4.0` | `addFormListener` / `removeFormListener`, `Attribute.PIANO_VISITOR_ID`, `ply_campaigns`. iOS needs Swift Package Manager |
 
 ### 6.1.0
 
@@ -677,14 +681,26 @@ sample in [`integration.md`](./integration.md#what-610-611-620-and-630-add).
   (`'SUPPORT_INVESTIGATION'`), included in `allNonEssentials`.
 - Android: `restoreAllProducts` and `silentRestoreAllProducts` call `error`
   when Google Play Billing is unavailable.
-- iOS: Cordova 8 uses SwiftPM. Capacitor uses SwiftPM or CocoaPods.
+- iOS: `cordova-ios` 8 uses SwiftPM. Capacitor uses SwiftPM or CocoaPods.
+
+### 6.4.0
+
+- **iOS needs Swift Package Manager:** `cordova-ios` 8 or later, or Capacitor in SPM
+  mode. The `Purchasely` pod stops at `6.3.0`.
+- `Purchasely.addFormListener(success, error)` and `Purchasely.removeFormListener()`:
+  the answers of a form. See [`../concepts/forms.md`](../concepts/forms.md).
+- `Purchasely.Attribute.PIANO_VISITOR_ID` replaces `AT_INTERNET_ID_CLIENT` (deprecated).
+- **Set the attributes of a new user after `userLogin`.** A login over another
+  logged-in user now logs the first one out and clears their attributes.
+- **Read `ply_campaigns`** instead of `ply_experiments` and the four campaign display
+  attributes. The SDK no longer returns them.
 
 ---
 
 ## Known limitations
 
-Cordova (6.0.0 to 6.3.0) intentionally does **not** have full API parity with
-React Native / Flutter. None of these gaps was closed by 6.1.0, 6.1.1, 6.2.0 or 6.3.0, except the BYOS hooks below (6.3.0).
+Cordova (6.0.0 to 6.4.0) intentionally does **not** have full API parity with
+React Native / Flutter. The later releases closed none of these gaps, except the BYOS hooks below (6.3.0).
 Do not tell a developer these are available:
 
 - **No inline/embedded presentation view.** Cordova is a WebView plugin with
@@ -701,6 +717,9 @@ Do not tell a developer these are available:
   versions, use `presentation.type === Purchasely.PresentationType.client`
   from a `preload()`/`display()` result to detect a Build-Your-Own-Screen
   presentation.
+- **No Custom Screen provider.** `setCustomScreenProvider` exists on React Native
+  and Flutter from 6.4.0. Cordova cannot render a screen of the app as a step of
+  a Flow.
 - **Event transport.** Cordova uses `cordova.exec` keep-alive callbacks (no
   `NativeEventEmitter`) for listeners — the event payload shapes match
   RN/Flutter even though the transport differs.
@@ -740,11 +759,11 @@ working exactly as in v5:
 > above.
 
 > **Native dependency.** This Cordova release targets the Purchasely v6 native
-> SDKs (iOS `Purchasely 6.3.0`, Android `io.purchasely:core 6.3.0` at plugin
-> 6.3.0), published as **stable** releases on CocoaPods / Maven Central — see
+> SDKs (iOS `Purchasely 6.4.0`, Android `io.purchasely:core 6.4.0` at plugin
+> 6.4.0), published as **stable** releases (Swift Package Manager for iOS, Maven Central for Android) — see
 > [`../sdk-versions.md`](../sdk-versions.md) for the canonical pins. Both
 > Cordova packages (`@purchasely/cordova-plugin-purchasely` and
-> `@purchasely/cordova-plugin-purchasely-google`) are `6.3.0`, pinned exactly.
+> `@purchasely/cordova-plugin-purchasely-google`) are `6.4.0`, pinned exactly.
 
 ---
 

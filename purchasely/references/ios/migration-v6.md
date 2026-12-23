@@ -30,23 +30,17 @@ Version 6.0.0 (stable GA) introduces a fluent initialization builder, a granular
 
 ## Dependency
 
-Bump the Purchasely iOS package to `6.3.0` (latest stable; 6.3.0 removes no public API, but a `switch` over `PLYEvent` or a custom `PLYPresentation` conformer can need an edit). After migrating, see [What 6.3.0 adds](api-reference.md#what-630-adds) in `api-reference.md`, including "Changes that can need code".
+Bump the Purchasely iOS package to `6.4.0` (latest stable). After migrating, see [What 6.4.0 adds](api-reference.md#what-640-adds) and [What 6.3.0 adds](api-reference.md#what-630-adds) in `api-reference.md`, including the changes that can need code.
 
 **Swift Package Manager** (primary) — in `Package.swift` or the Xcode package list:
 
 ```swift
-.package(url: "https://github.com/Purchasely/Purchasely-iOS", from: "6.3.0")
+.package(url: "https://github.com/Purchasely/Purchasely-iOS", from: "6.4.0")
 ```
 
-**CocoaPods** — in the `Podfile`:
+**CocoaPods** — move to Swift Package Manager. CocoaPods accepts no new version since December 2, 2026: its last Purchasely version is `6.3.0`. Remove `pod 'Purchasely'` from the `Podfile`, run `pod install`, then add the Swift package. Carthage has `6.4.0` (see [`initialization.md`](initialization.md)).
 
-```ruby
-pod 'Purchasely', '~> 6.3'
-```
-
-CocoaPods and binary distribution are published from the `Purchasely/Purchasely-iOS` repo; the SDK's own dev repo is SPM-only.
-
-After bumping, resolve packages (`File ▸ Packages ▸ Resolve Package Versions`, or `pod install`) and clean the build folder before the first compile.
+After bumping, resolve packages (`File ▸ Packages ▸ Resolve Package Versions`) and clean the build folder before the first compile.
 
 ### Swift 6 strict concurrency
 
@@ -220,7 +214,7 @@ func handlePurchase(params: PLYPresentationActionParameters?) async -> PLYInterc
 }
 ```
 
-> Returning `.success` for `.purchase` / `.restore` in Observer mode **auto-synchronizes** — do not call `Purchasely.synchronize()` from inside the interceptor. Call it manually only for transactions your app processes **outside** the interceptor flow (a "Restore Purchases" button on a settings screen, a BYOS `.client` presentation).
+> Returning `.success` for `.purchase` in Observer mode **auto-synchronizes** — do not call `Purchasely.synchronize()` in that interceptor. Returning `.success` for `.restore` does **not**: call `Purchasely.synchronize()` in the `.restore` interceptor before you return. Also call it for transactions your app processes **outside** the interceptor flow (a "Restore Purchases" button on a settings screen, a BYOS `.client` presentation).
 
 Return `.notHandled` in Full mode so the SDK runs its own purchase/restore flow.
 
@@ -443,6 +437,19 @@ These v5 signatures are identical in v6 — leave them alone:
 
 6.3.0 removes no public API. Two source changes can need code: a Swift `switch` over `PLYEvent` or `PLYEventProperty` with no `default` must handle the new cases, and a type of the app that conforms to `PLYPresentation` must add `exposed()`. The old `.ply_purchasedSubscription` notification is deprecated: move to `addUserSubscriptionStatusDelegate(_:)`. See [What 6.3.0 adds](api-reference.md#what-630-adds).
 
+## Upgrading to 6.4.0
+
+6.4.0 removes no public API. Do these checks:
+
+- [ ] Move from CocoaPods to Swift Package Manager, if the app uses the `Purchasely` pod.
+- [ ] Set the attributes of a new user after `userLogin`, not before.
+- [ ] Add `componentName` and `pianoVisitorId` to each `switch` over `PLYEventProperty` or `Purchasely.PLYAttribute` without a `default`.
+- [ ] Replace `atInternetIdClient` with `pianoVisitorId`, and `ply_experiments` with `ply_campaigns`.
+- [ ] Make a custom Lottie bridge accept `file://` URLs, and remove `animationCache: nil`.
+- [ ] Look at the Screens that use horizontal rows.
+
+See [What 6.4.0 adds](api-reference.md#what-640-adds).
+
 ## Migration checklist
 
 ### Breaking (must fix to compile)
@@ -464,7 +471,7 @@ These v5 signatures are identical in v6 — leave them alone:
 - [ ] Replace any builder `onClose` callback with `.onCloseRequested { … }`
 - [ ] Replace `PLYAttribute.oneSignalPlayerId` with `.oneSignalExternalId` / `.oneSignalUserId`, and audit any audience rule keyed on `onesignal_player_id`
 - [ ] Remove `Purchasely.showController(_:type:from:)` / `PLYUIControllerType` calls; build your own subscription screen from `userSubscriptions()` / `userSubscriptionsHistory()`
-- [ ] Stop calling `Purchasely.synchronize()` from inside `.purchase` / `.restore` interceptors — returning `.success` auto-synchronizes; keep manual `synchronize()` only for out-of-interceptor transactions
+- [ ] Stop calling `Purchasely.synchronize()` from inside the `.purchase` interceptor — returning `.success` auto-synchronizes; keep it (or add it) in the `.restore` interceptor in Observer mode, and for out-of-interceptor transactions
 
 ### Deprecated (fix before v7)
 

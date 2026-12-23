@@ -106,7 +106,7 @@ This distinction is the first thing to check when a number looks wrong: revenue 
 ### Native integrations
 
 - **Attribution / MMP** — Adjust, AppsFlyer, Branch
-- **Analytics** — Amplitude, Mixpanel, Google Analytics for Firebase, Piano (AT Internet), Segment, CleverTap
+- **Analytics** — Amplitude, Mixpanel, Google Analytics for Firebase, Piano (AT Internet; set the visitor id in the app, see [concepts/analytics-integration.md](concepts/analytics-integration.md)), Segment, CleverTap
 - **Engagement / CRM** — Airship, Braze, Batch, Customer.io, Iterable, MoEngage, OneSignal, Brevo
 - **Other** — Firebase, Slack, RevenueCat
 

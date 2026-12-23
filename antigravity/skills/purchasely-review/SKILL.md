@@ -86,7 +86,7 @@ If no Purchasely SDK is detected, stop and tell the user: "No Purchasely SDK int
 - `../../references/flutter/integration.md`
 - `../../references/cordova/integration.md`
 
-These hold the canonical install/init snippets, full API signatures, and platform-only patterns. Use them to verify the user's code matches the expected setup (e.g. correct CocoaPods version, ProGuard rules, MethodChannel registration on Flutter, plugin package alignment on cross-platform SDKs).
+These hold the canonical install/init snippets, full API signatures, and platform-only patterns. Use them to verify the user's code matches the expected setup (e.g. Swift package version, ProGuard rules, MethodChannel registration on Flutter, plugin package alignment on cross-platform SDKs).
 
 ## Expert checkpoint
 
@@ -94,13 +94,13 @@ Before returning review findings, run a Purchasely expert checkpoint. If the har
 
 If that subagent is not available, do the checkpoint inline using the `purchasely-sdk-expert` guidance when available, or this fallback checklist:
 
-- Confirm the SDK generation used for each finding: native iOS uses v6 (`6.3.0`, stable GA); native Android uses v6 (`6.3.0`, stable GA — Android never had a `6.0.0` tag); Flutter uses v6 (`6.3.0`, pulling native iOS `6.3.0` + Android core `6.3.0`); React Native uses v6 (`6.3.0`, stable GA, npm `latest`, pulling native iOS `6.3.0` / Android `6.3.0`); Cordova uses v6 (`6.3.0`, stable GA, npm `latest`, pulling native iOS `6.3.0` / Android `6.3.0`).
+- Confirm the SDK generation used for each finding: native iOS uses v6 (`6.4.0`, stable GA); native Android uses v6 (`6.4.0`, stable GA — Android never had a `6.0.0` tag); Flutter uses v6 (`6.4.0`, pulling native iOS `6.4.0` + Android core `6.4.0`); React Native uses v6 (`6.4.0`, stable GA, npm `latest`, pulling native iOS `6.4.0` / Android `6.4.0`); Cordova uses v6 (`6.4.0`, stable GA, npm `latest`, pulling native iOS `6.4.0` / Android `6.4.0`).
 - Confirm version findings compare against `../../references/sdk-versions.md`.
 - Confirm Full-vs-Observer findings account for the v6 default running mode change (applies to Cordova too — it no longer defaults to Full).
 - Confirm removed/deprecated API findings are platform-specific and do not flag valid v6 APIs as if they were the removed v5 ones (React Native and Cordova are both now on the v6 builder API).
 - Confirm presentation findings distinguish full-screen display from explicit embedded/nested rendering.
 - Confirm interceptor findings prove every branch resolves exactly once.
-- Confirm Observer-mode findings correctly treat the post-`SUCCESS` synchronization as automatic (a manual `synchronize()` call inside the interceptor is redundant, not required) and use the correct platform dismissal API.
+- Confirm Observer-mode findings treat the post-`SUCCESS` synchronization as automatic for `purchase` (a manual `synchronize()` there is redundant), and as **missing for `restore` on iOS**, native and bridges (a manual `synchronize()` there is required). Confirm they use the correct platform dismissal API.
 - Confirm each finding cites file/line evidence and is not based on a guessed signature.
 
 Only keep findings that remain supported after this expert check, unless you explicitly document a reasoned disagreement.

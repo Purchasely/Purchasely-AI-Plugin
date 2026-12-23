@@ -1,11 +1,11 @@
 # Flutter — Migrating to the Purchasely 6.0 API
 
 > **GA / stable.** The Flutter v6 API shipped in `6.0.0`. The install target is
-> now `purchasely_flutter: 6.3.0` (and the matching `purchasely_google` /
-> `purchasely_android_player` packages, also `6.3.0`), which pulls native iOS
-> `Purchasely 6.3.0` and Android `io.purchasely:core 6.3.0`. The v5 to v6 mapping
-> below is unchanged since 6.0.0. See [After 6.0.0](#after-600) for 6.1.0, 6.1.1, 6.2.0
-> and 6.3.0. The builder-based API documented below
+> now `purchasely_flutter: 6.4.0` (and the matching `purchasely_google` /
+> `purchasely_android_player` packages, also `6.4.0`), which pulls native iOS
+> `Purchasely 6.4.0` and Android `io.purchasely:core 6.4.0`. The v5 to v6 mapping
+> below is unchanged since 6.0.0. See [After 6.0.0](#after-600) for 6.1.0, 6.1.1, 6.2.0,
+> 6.3.0 and 6.4.0. The builder-based API documented below
 > (`Purchasely.apiKey(...)`, `PLYPresentationBuilder`, `Purchasely.interceptAction`)
 > is the current published surface — the v5 API (`Purchasely.start(...)`,
 > `fetchPresentation` / `presentPresentation[ForPlacement]`,
@@ -460,12 +460,14 @@ name, signature and behaviour:
 > one. `await` it (and optionally `try/catch`) before chaining a follow-up
 > presentation that targets subscribers.
 >
-> **Do not call `synchronize()` from inside the `purchase`/`restore` action
-> interceptor.** Returning a success result from that interceptor in Observer
-> mode already auto-synchronizes with Purchasely — see
-> [`../concepts/observer-mode-post-purchase.md`](../concepts/observer-mode-post-purchase.md).
-> Manual `synchronize()` is only for purchases handled entirely outside the
-> interceptor (a custom sale screen, or BYOS).
+> **Do not call `synchronize()` from inside the `purchase` action
+> interceptor.** Returning a success result from it in Observer mode already
+> auto-synchronizes with Purchasely. **A `restore` interceptor auto-synchronizes
+> on Android only:** on iOS, call `synchronize()` in the handler before you
+> return success — see
+> [Restore on iOS](../concepts/observer-mode-post-purchase.md#restore-on-ios-synchronize-yourself).
+> Purchases handled entirely outside the interceptor (a custom sale screen, or
+> BYOS) also need a manual `synchronize()`.
 
 > **Removed `presentSubscriptions()` (BREAKING).** The native subscriptions
 > screen was removed from the 6.0 SDKs on both platforms.
@@ -480,15 +482,15 @@ name, signature and behaviour:
 > were **removed** in v6. Use `allowDeeplink` / `handleDeeplink` instead.
 
 > **Native dependency.** The current Flutter release targets the Purchasely native
-> SDKs iOS `Purchasely 6.3.0` and Android `io.purchasely:core 6.3.0`, published as
-> stable GA releases on CocoaPods / Maven Central — see
+> SDKs iOS `Purchasely 6.4.0` and Android `io.purchasely:core 6.4.0`, published as
+> stable GA releases (Swift Package Manager for iOS, Maven Central for Android) — see
 > [`../sdk-versions.md`](../sdk-versions.md) for the canonical pins. The published
-> **Flutter** package is `purchasely_flutter: 6.3.0`, which pulls those native
+> **Flutter** package is `purchasely_flutter: 6.4.0`, which pulls those native
 > versions transitively. The 6.0.0 package pulled iOS `6.0.0` and Android `6.0.1`.
 
 ## After 6.0.0
 
-The code samples are in [`integration.md`](./integration.md). All four releases are additive.
+The code samples are in [`integration.md`](./integration.md). The five releases remove no public API. 6.4.0 needs Swift Package Manager on iOS, and changes `userLogin` and the campaign attributes.
 
 | Version | Native iOS / Android | What it adds |
 |---------|----------------------|--------------|
@@ -496,9 +498,13 @@ The code samples are in [`integration.md`](./integration.md). All four releases 
 | 6.1.1 | `6.1.2` / `6.1.1` | No Dart API change. iOS fix: a closed drawer, popin or modal now removes the SDK window and sends `PRESENTATION_CLOSED` |
 | 6.2.0 | `6.2.0` / `6.2.0` | `emit`, `signPromotionalOfferWithToken`, `PLYDataProcessingPurpose.refundHandling`, `signPromotionalOffer` deprecated |
 | 6.3.0 | `6.3.0` / `6.3.0` | `addUserSubscriptionStatusListener`, experiment events, `presentation.exposed()`, `PLYDataProcessingPurpose.supportInvestigation`, `listenToPurchases` deprecated |
+| 6.4.0 | `6.4.0` / `6.4.0` | `setFormListener` / `clearFormListener`, Custom Screens (`setCustomScreenProvider`), `PLYAttribute.pianoVisitorId`, `androidGestureRecognizers` on `PLYPresentationView`, `ply_campaigns` |
 
 Behavior changes to check:
 
+- **iOS install (6.4.0).** The `Purchasely` pod stops at `6.3.0`. Use Swift Package Manager: default from Flutter 3.44, else `flutter config --enable-swift-package-manager`.
+- **`userLogin` (6.4.0).** A login over another logged-in user logs the first one out and clears their attributes. Set the attributes of the new user after `userLogin`.
+- **Campaign attributes (6.4.0).** `ply_campaigns` replaces `ply_experiments` and the four campaign display attributes. The SDK no longer returns them.
 - **`PLYSubscriptionSource` changed (6.1.0).** `webCheckoutStripe` is a new case at index 4, and `none` moves from index 4 to index 5. An exhaustive `switch` without a `default` stops compiling until you add an arm. A value persisted as `.index` now decodes one case off for `none`. Persist `.name`.
 - **`PLYSubscription` fields (6.1.0).** `purchaseToken` is Android only. iOS omits the key. `nextRenewalDate` and `cancelledDate` are null when the native value is empty.
 - **Redemption data (6.1.0).** `errorMessage` can hold a masked email address on both platforms. Do not send it to analytics. `PLYEventProperties.redemption.token` is the raw token. Exclude it when you forward events.

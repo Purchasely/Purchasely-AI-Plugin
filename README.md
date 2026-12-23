@@ -191,7 +191,7 @@ The skill is read-only by default and runs `--dry-run` before any write. The SDK
 
 ```
 You: /purchasely:integrate ios
-AI: Detects Swift project, adds CocoaPods dependency, writes initialization code
+AI: Detects Swift project, adds the Swift package, writes initialization code
     in AppDelegate, sets up paywall display, configures the action interceptor,
     and verifies the integration.
 ```
@@ -302,11 +302,11 @@ Purchasely-AI-Plugin/
 
 | Platform | SDK line | Init | Paywalls | Interceptor | Deeplinks | User Mgmt |
 |----------|----------|------|----------|-------------|-----------|-----------|
-| iOS (Swift / Obj-C) | v6 (`6.0.0`, GA) | `Purchasely.apiKey(...).runningMode(...).start()` | `PLYPresentationBuilder...build().preload()` → `display(from:)` | per-action `interceptAction` returning `PLYInterceptResult` | `handleDeeplink` / `allowDeeplink` | `userLogin` / `userLogout` |
-| Android (Kotlin / Java) | v6 (`6.0.1`, GA) | `Purchasely { ... }` or `Purchasely.Builder(...)` | `PLYPresentation { ... }.preload()` → `display(context)` | per-action `interceptAction` returning `PLYInterceptResult` | auto-intercept + `handleDeeplink` / `allowDeeplink` | `userLogin` / `userLogout` |
-| Flutter | v6 (`6.3.0`, stable on pub.dev) | `PurchaselyBuilder.apiKey(...).start()` | `PresentationBuilder...build()` → `preload()` / `display(...)` | per-action `interceptAction` returning `InterceptResult` | `handleDeeplink` / `allowDeeplink` | `userLogin` / `userLogout` |
-| React Native | v6 (`6.3.0`, GA) | `Purchasely.builder(...).runningMode(...).start()` | `Purchasely.presentation.placement(...).build()` → `preload()` / `display(transition?)` | per-action `interceptAction` returning `'success' \| 'failed' \| 'notHandled'` | `handleDeeplink` / `allowDeeplink` | `userLogin` / `userLogout` |
-| Cordova | v6 (`6.3.0`, GA) | `Purchasely.builder(apiKey).runningMode(...).start()` | `Purchasely.presentation.placement(...).build()` → `preload()` / `display()` | per-action `interceptAction(kind, handler)` returning `'success' \| 'failed' \| 'notHandled'` | `handleDeeplink` / `allowDeeplink` | `userLogin` / `userLogout` |
+| iOS (Swift / Obj-C) | v6 (`6.4.0`, GA) | `Purchasely.apiKey(...).runningMode(...).start()` | `PLYPresentationBuilder...build().preload()` → `display(from:)` | per-action `interceptAction` returning `PLYInterceptResult` | `handleDeeplink` / `allowDeeplink` | `userLogin` / `userLogout` |
+| Android (Kotlin / Java) | v6 (`6.4.0`, GA) | `Purchasely { ... }` or `Purchasely.Builder(...)` | `PLYPresentation { ... }.preload()` → `display(context)` | per-action `interceptAction` returning `PLYInterceptResult` | auto-intercept + `handleDeeplink` / `allowDeeplink` | `userLogin` / `userLogout` |
+| Flutter | v6 (`6.4.0`, stable on pub.dev) | `PurchaselyBuilder.apiKey(...).start()` | `PresentationBuilder...build()` → `preload()` / `display(...)` | per-action `interceptAction` returning `InterceptResult` | `handleDeeplink` / `allowDeeplink` | `userLogin` / `userLogout` |
+| React Native | v6 (`6.4.0`, GA) | `Purchasely.builder(...).runningMode(...).start()` | `Purchasely.presentation.placement(...).build()` → `preload()` / `display(transition?)` | per-action `interceptAction` returning `'success' \| 'failed' \| 'notHandled'` | `handleDeeplink` / `allowDeeplink` | `userLogin` / `userLogout` |
+| Cordova | v6 (`6.4.0`, GA) | `Purchasely.builder(apiKey).runningMode(...).start()` | `Purchasely.presentation.placement(...).build()` → `preload()` / `display()` | per-action `interceptAction(kind, handler)` returning `'success' \| 'failed' \| 'notHandled'` | `handleDeeplink` / `allowDeeplink` | `userLogin` / `userLogout` |
 
 ## Requirements
 

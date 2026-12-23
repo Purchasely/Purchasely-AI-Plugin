@@ -8,14 +8,21 @@ The ordering and the exact API names matter. Get them wrong and you'll see froze
 
 > **Full vs Observer — who closes the paywall.** The SDK appends an implicit `close_all` after a lone `purchase` / `restore` **only in Full mode** (verified in the SDK source: Android `Components.kt` gates it on `Purchasely.runningMode == PLYRunningMode.Full`; iOS `DefaultActionExecutor.appendCloseIfNeeded` early-returns unless `runningMode.validatesTransactions`). **In Observer mode the SDK does NOT auto-close after a purchase/restore.** The post-purchase interceptor flow is an Observer-mode flow (your app runs its own billing), so after you resolve the interceptor with a successful result you **must dismiss the paywall yourself** — unless you wire a `close` / `close_all` action on the button in the Console. Native iOS/Android call `Purchasely.closeAllScreens()` after the interceptor has resolved (from your async billing-result handler), not inside the interceptor closure before returning the result — that races the SDK. React Native v6 calls `request.close()` on the `PLYPresentationRequest`, Flutter v6 calls `presentation.close()` on the loaded `PLYPresentation`, and Cordova v6 calls `request.close()` on the held presentation request. Cordova's separate top-level `Purchasely.closePresentation()` method is a deprecated alias for `Purchasely.closeAllScreens()`.
 
-> **`synchronize()` in the interceptor is obsolete — do not call it there.** In v6, returning a success result from the `purchase` / `restore` action interceptor in Observer mode already tells the SDK the transaction succeeded, and the SDK **auto-synchronizes** with Purchasely's servers as part of resolving that action. Calling `Purchasely.synchronize()` yourself inside the interceptor is redundant and is **not** the recommended flow below. Manual `synchronize()` calls are for purchases that happen **outside** the interceptor entirely — a fully custom home-grown sale screen, or a [BYOS](byos.md) screen driving its own store calls — where there is no interceptor resolution to trigger the auto-sync.
+> **When the SDK synchronizes for you.** In v6, a success result from the interceptor in Observer mode makes the SDK synchronize with Purchasely's servers, with one exception: **a restore on iOS**.
+>
+> | You return success for | iOS (native, React Native, Flutter, Cordova) | Android (native, React Native, Flutter, Cordova) |
+> |---|---|---|
+> | `purchase` | Automatic | Automatic |
+> | `restore` | **Not automatic: call `Purchasely.synchronize()` in the interceptor, before you return success** | Automatic |
+>
+> Do not call `synchronize()` in the `purchase` interceptor: it is redundant. For the iOS restore, see [Restore on iOS](#restore-on-ios-synchronize-yourself). Other manual `synchronize()` calls are for purchases that happen **outside** the interceptor entirely — a fully custom home-grown sale screen, or a [BYOS](byos.md) screen driving its own store calls — where there is no interceptor resolution to trigger the auto-sync.
 
 ## The recommended sequence
 
 After a successful Observer-mode purchase:
 
 1. **Run your billing flow** — your own StoreKit / Play Billing call, or whatever custom billing stack the app already has.
-2. **Resolve the interceptor** — tell the SDK's action interceptor that **you** handled the purchase. Native iOS/Android v6: return `PLYInterceptResult.success` / `PLYInterceptResult.SUCCESS`. React Native v6: return `'success'`. Flutter v6: return `PLYInterceptResult.success`. Cordova v6: return or resolve `Purchasely.InterceptResult.success`. This means "do not run the SDK's own purchase flow on top of mine," and — new in v6 — it **auto-synchronizes** with Purchasely's servers; do not call `Purchasely.synchronize()` yourself here. In Observer mode the SDK does **not** auto-close on a successful result — you dismiss in step 3.
+2. **Resolve the interceptor** — tell the SDK's action interceptor that **you** handled the purchase. Native iOS/Android v6: return `PLYInterceptResult.success` / `PLYInterceptResult.SUCCESS`. React Native v6: return `'success'`. Flutter v6: return `PLYInterceptResult.success`. Cordova v6: return or resolve `Purchasely.InterceptResult.success`. This means "do not run the SDK's own purchase flow on top of mine," and — new in v6 — it **auto-synchronizes** the purchase with Purchasely's servers; do not call `Purchasely.synchronize()` yourself here (a restore on iOS is different: see [Restore on iOS](#restore-on-ios-synchronize-yourself)). In Observer mode the SDK does **not** auto-close on a successful result — you dismiss in step 3.
 3. **Dismiss the paywall** — Observer mode does not auto-close after a purchase/restore (that implicit `close_all` is Full-only). After resolving the interceptor, dismiss the paywall yourself: native iOS/Android v6 call `Purchasely.closeAllScreens()`; React Native v6 calls `request.close()` on the `PLYPresentationRequest`; Flutter v6 calls `presentation.close()` on the loaded `PLYPresentation`; Cordova v6 calls `request.close()` on the held presentation request. You can skip this step if a `close` / `close_all` action is wired on the button in the Console — then the SDK closes on that action.
 
 > **Resolve first, then dismiss — never inside the closure.** Do not call `closeAllScreens()` / `request.close()` / `presentation.close()` inside the interceptor closure *before* returning the result — that races the SDK. In Cordova, the top-level `Purchasely.closePresentation()` alias maps to `Purchasely.closeAllScreens()`; `request.close()` is a separate presentation-request method that invokes the same native dismissal action. Dismiss **after** the interceptor handler has resolved its result (`PLYInterceptResult` on native iOS/Android and Flutter v6, a string result on React Native v6, or `Purchasely.InterceptResult` on Cordova v6), i.e. from your async billing-result handler (e.g. `onBillingSuccess()`), which runs once the suspended interceptor has resolved.
@@ -151,6 +158,52 @@ Purchasely.interceptAction(Purchasely.PresentationAction.purchase, function (inf
 function onPurchaseSuccess() {
   request.close(); // dismiss the paywall ourselves in Observer mode
 }
+```
+
+## Restore on iOS: synchronize yourself
+
+On iOS, the SDK does not synchronize after a `restore` interceptor returns success (all 6.x versions, native and bridges). Without a manual call, Purchasely does not know the restored subscription. Call `synchronize()` after your restore succeeds, then return success. Do not wait for its result: the paywall stays blocked until the interceptor returns. On Android the SDK does it, so guard the call by platform on the bridges.
+
+```swift
+// iOS (Swift)
+Purchasely.interceptAction(.restore) { info, params in
+    guard await MyBilling.restore() else { return .failed }
+    Purchasely.synchronize(success: { }, failure: { error in print("Synchronize failed: \(String(describing: error))") })
+    return .success
+}
+```
+
+```ts
+// React Native: import { Platform } from 'react-native'
+Purchasely.interceptAction('restore', async () => {
+  if (!(await myBilling.restore())) return 'failed';
+  if (Platform.OS === 'ios') {
+    Purchasely.synchronize().catch((e) => console.warn('Synchronize failed', e));
+  }
+  return 'success';
+});
+```
+
+```dart
+// Flutter: import 'package:flutter/foundation.dart'
+Purchasely.interceptAction(PLYPresentationActionKind.restore, (info, payload) async {
+  if (!await myBilling.restore()) return PLYInterceptResult.failed;
+  if (defaultTargetPlatform == TargetPlatform.iOS) {
+    Purchasely.synchronize().then((_) {}, onError: (e) => print('Synchronize failed: $e'));
+  }
+  return PLYInterceptResult.success;
+});
+```
+
+```js
+// Cordova
+Purchasely.interceptAction(Purchasely.PresentationAction.restore, function () {
+  return myBilling.restore().then(function (ok) {
+    if (!ok) return Purchasely.InterceptResult.failed;
+    if (cordova.platformId === 'ios') Purchasely.synchronize();
+    return Purchasely.InterceptResult.success;
+  });
+});
 ```
 
 ## iOS 6.2.0+: attribution and `appAccountToken`

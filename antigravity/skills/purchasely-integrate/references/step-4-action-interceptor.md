@@ -44,7 +44,7 @@ Purchasely.interceptAction(.login) { info, params, completion in
 }
 ```
 
-`info` is a `PLYInterceptorInfo` (renamed from v5 `PLYPresentationInfo`): `info.presentation?.id`, `?.placementId`, `?.audienceId`, `?.abTestId`, `info.contentId`, `info.controller`.
+`info` is a `PLYInterceptorInfo` (renamed from v5 `PLYPresentationInfo`): `info.presentation?.screenId`, `?.placementId`, `?.audienceId`, `?.abTestId`, `info.contentId`, `info.controller`.
 
 ### Android (Kotlin, SDK v6)
 
