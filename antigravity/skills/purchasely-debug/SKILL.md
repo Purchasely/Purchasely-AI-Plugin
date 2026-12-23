@@ -85,7 +85,7 @@ Before patching code or declaring a root cause, run a Purchasely expert checkpoi
 
 If that subagent is not available, do the checkpoint inline using the `purchasely-sdk-expert` guidance when available, or this fallback checklist:
 
-- Confirm the SDK generation: native iOS uses v6 (`6.3.0`, stable GA); native Android uses v6 (`6.3.0`, stable GA — Android never had a `6.0.0` tag); Flutter uses v6 (`6.3.0`, pulling native iOS `6.3.0` + Android core `6.3.0`); React Native uses v6 (`6.3.0`, stable GA, npm `latest`, pulling native iOS `6.3.0` / Android `6.3.0`); Cordova uses v6 (`6.3.0`, stable GA, npm `latest`, pulling native iOS `6.3.0` / Android `6.3.0`).
+- Confirm the SDK generation: native iOS uses v6 (`6.4.0`, stable GA); native Android uses v6 (`6.4.0`, stable GA — Android never had a `6.0.0` tag); Flutter uses v6 (`6.3.0`, pulling native iOS `6.3.0` + Android core `6.3.0`); React Native uses v6 (`6.3.0`, stable GA, npm `latest`, pulling native iOS `6.3.0` / Android `6.3.0`); Cordova uses v6 (`6.3.0`, stable GA, npm `latest`, pulling native iOS `6.3.0` / Android `6.3.0`).
 - Confirm the suspected root cause matches the SDK logs, not just symptoms.
 - Confirm the fix uses current platform APIs and does not introduce removed v6 symbols or invented signatures.
 - Confirm running mode is explicit when Full purchase handling is expected.

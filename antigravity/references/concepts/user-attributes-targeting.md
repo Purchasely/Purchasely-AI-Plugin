@@ -113,6 +113,10 @@ If the app forwards a OneSignal player/subscription id to Purchasely for audienc
 
 **The gotcha:** any audience or paywall-targeting rule still built on the old `onesignal_player_id` key **stops receiving data silently** after upgrading — there's no error, no warning, the attribute simply stops updating and the audience quietly goes stale. If OneSignal-based targeting used to work and now looks "frozen" post-v6-upgrade, this rename is the first thing to check: update both the SDK call site (`oneSignalExternalId` / `oneSignalUserId`) and the Console audience rule (`onesignal_external_id`).
 
+## Answers that a Screen saves as attributes (6.4.0+)
+
+A text field, a switch, radio buttons or a quiz can save its answer in a custom user attribute. This is a Console setting and needs no code: see [forms.md](forms.md). From 6.4.0, the SDK does not save these answers when the user refuses the `personalization` purpose.
+
 ## Reading and removing attributes
 
 | Action | iOS | Android | RN | Flutter | Cordova |
@@ -133,7 +137,8 @@ Built-in attributes are set by the SDK, not by your code. Use them in Console au
 | `ply_active_subscriptions` | List: one entry per active subscription | native iOS + Android 6.2.0 |
 | `ply_expired_subscriptions` | List: one entry per expired subscription (iOS: subject to data processing consent) | native iOS + Android 6.2.0 |
 
-- **Experiments (6.3.0+, all platforms):** `ply_experiments` is a list, one item per experiment of the user (`experiment_id`, `experiment_variant_id`, `assigned_at`, `is_active`). `ply_holdout` holds `in_holdout` and `version`: a user in the holdout gets no campaign. The SDK clears both at a logout of a logged-in user, at a login from one identified user to another, and on `clearBuiltInAttributes()`. A login from an anonymous user keeps them. See [campaigns.md](campaigns.md#campaign-experiments-630).
+- **Campaigns (6.4.0+):** `ply_campaigns` is a list, one item per campaign that served the user (`campaign_id`, `experiment_variant_id`, `first_exposed_at`, `last_exposed_at`, `exposure_count`, `is_active`, `in_attribution_window`…). It replaces `ply_experiments` and the four `ply_*campaigns*` display attributes. See [campaigns.md](campaigns.md#the-ply_campaigns-attribute-640).
+- **Experiments (6.3.0+, all platforms):** in 6.3.x only, `ply_experiments` is a list, one item per experiment of the user (`experiment_id`, `experiment_variant_id`, `assigned_at`, `is_active`). `ply_holdout` holds `in_holdout` and `version`: a user in the holdout gets no campaign. The SDK clears these attributes at a logout of a logged-in user, at a login from one identified user to another, and on `clearBuiltInAttributes()`. A login from an anonymous user keeps them. See [campaigns.md](campaigns.md#campaign-experiments-630).
 - The two custom event counters count what the SDK sent, not what your code called. See [custom-events.md](custom-events.md).
 - Audiences now see the active and expired subscriptions of the user on every request, including subscriptions bought on the web (Stripe, web-to-app). Use them to target on the details of a subscription.
 - On iOS, `clearBuiltInAttributes()` also clears the cached subscriptions used for audience targeting.

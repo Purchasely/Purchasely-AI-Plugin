@@ -39,7 +39,7 @@ class PLYLottieBridge: NSObject {
         let result = PLYLottieBridge()
         result.animationView = LottieAnimationView(url: animationURL, closure: { [weak result] _ in
             result?.animationView?.play()
-        }, animationCache: nil)
+        })
         result.animationView?.loopMode = .loop
         return result
     }
@@ -73,6 +73,8 @@ class PLYLottieBridge: NSObject {
 Notes:
 
 - Keep the Objective-C name exactly `PLYLottieBridge`; the SDK looks for that stable bridge.
+- **From iOS 6.4.0, the SDK downloads the animation once and shows it from the device.** It then gives your bridge a `file://` URL. `LottieAnimationView(url:)` accepts it. A bridge that downloads the file itself must accept `file://` URLs too.
+- Remove `animationCache: nil` from an older copy of this bridge: it turned off the Lottie cache.
 - If the app already has Lottie, reuse its pinned version unless there is a known incompatibility.
 
 ## Android setup

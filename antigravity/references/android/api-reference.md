@@ -549,9 +549,34 @@ Since native Android SDK `6.2.0`. `plan.dump(): String` returns a multi-line rep
 - `PLYPurchaseResponse.expiredSubscriptions` is now `List<PLYSubscription>?` (`null` = the answer says nothing about expired subscriptions).
 - A paywall fetch without an API key fails with `PLYError.Configuration` (was `PLYError.Network`).
 
+## What `6.4.0` adds
+
+Native Android SDK `6.4.0` (latest). Google Play Billing (`9.1.0`), Kotlin (`2.3.21`), `minSdk` and `compileSdk` did not change.
+
+### Form listener
+
+Screens can hold forms and text fields. The listener receives the answers. Full guide: [`../concepts/forms.md`](../concepts/forms.md).
+
+```kotlin
+var formListener: FormListener?   // on Purchasely; null removes it
+
+interface FormListener {          // io.purchasely.ext
+    fun onFormSubmitted(formId: String, values: Map<String, Any>, presentation: PLYPresentation?)
+}
+```
+
+### Other changes in `6.4.0`
+
+- **`userLogin` over another logged-in user** logs the first user out and clears their attributes. Set the attributes of the new user after `userLogin`. See [`../concepts/user-identity.md`](../concepts/user-identity.md).
+- `ply_campaigns` built-in attribute. It replaces `ply_experiments`. See [`../concepts/campaigns.md`](../concepts/campaigns.md#the-ply_campaigns-attribute-640).
+- The SDK does not save the answers of a Screen as user attributes when `Personalization` is revoked.
+- The SDK no longer writes the event properties to its logs, only the event name. To read the properties, use `Purchasely.eventListener`.
+- Keyboard navigation: the user can reach and press the buttons of a Screen with a hardware keyboard.
+- During a Google Play outage, a purchase fails with an error, so a subscriber cannot start a second subscription by mistake. A restore reports an error, not "nothing to restore". Handle the error path.
+
 ## What `6.3.0` adds
 
-Native Android SDK `6.3.0` (latest). `6.2.1` fixed a network-change bug: it needs the `ACCESS_NETWORK_STATE` permission and API 24+.
+`6.2.1` fixed a network-change bug: it needs the `ACCESS_NETWORK_STATE` permission and API 24+.
 
 ### Subscription status listener
 

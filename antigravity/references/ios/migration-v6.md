@@ -30,23 +30,17 @@ Version 6.0.0 (stable GA) introduces a fluent initialization builder, a granular
 
 ## Dependency
 
-Bump the Purchasely iOS package to `6.3.0` (latest stable; 6.3.0 removes no public API, but a `switch` over `PLYEvent` or a custom `PLYPresentation` conformer can need an edit). After migrating, see [What 6.3.0 adds](api-reference.md#what-630-adds) in `api-reference.md`, including "Changes that can need code".
+Bump the Purchasely iOS package to `6.4.0` (latest stable). After migrating, see [What 6.4.0 adds](api-reference.md#what-640-adds) and [What 6.3.0 adds](api-reference.md#what-630-adds) in `api-reference.md`, including the changes that can need code.
 
 **Swift Package Manager** (primary) — in `Package.swift` or the Xcode package list:
 
 ```swift
-.package(url: "https://github.com/Purchasely/Purchasely-iOS", from: "6.3.0")
+.package(url: "https://github.com/Purchasely/Purchasely-iOS", from: "6.4.0")
 ```
 
-**CocoaPods** — in the `Podfile`:
+**CocoaPods** — move to Swift Package Manager. CocoaPods accepts no new version since December 2, 2026: its last Purchasely version is `6.3.0`. Remove `pod 'Purchasely'` from the `Podfile`, run `pod install`, then add the Swift package. Carthage has `6.4.0` (see [`initialization.md`](initialization.md)).
 
-```ruby
-pod 'Purchasely', '~> 6.3'
-```
-
-CocoaPods and binary distribution are published from the `Purchasely/Purchasely-iOS` repo; the SDK's own dev repo is SPM-only.
-
-After bumping, resolve packages (`File ▸ Packages ▸ Resolve Package Versions`, or `pod install`) and clean the build folder before the first compile.
+After bumping, resolve packages (`File ▸ Packages ▸ Resolve Package Versions`) and clean the build folder before the first compile.
 
 ### Swift 6 strict concurrency
 
@@ -442,6 +436,19 @@ These v5 signatures are identical in v6 — leave them alone:
 ## Upgrading to 6.3.0
 
 6.3.0 removes no public API. Two source changes can need code: a Swift `switch` over `PLYEvent` or `PLYEventProperty` with no `default` must handle the new cases, and a type of the app that conforms to `PLYPresentation` must add `exposed()`. The old `.ply_purchasedSubscription` notification is deprecated: move to `addUserSubscriptionStatusDelegate(_:)`. See [What 6.3.0 adds](api-reference.md#what-630-adds).
+
+## Upgrading to 6.4.0
+
+6.4.0 removes no public API. Do these checks:
+
+- [ ] Move from CocoaPods to Swift Package Manager, if the app uses the `Purchasely` pod.
+- [ ] Set the attributes of a new user after `userLogin`, not before.
+- [ ] Add `componentName` and `pianoVisitorId` to each `switch` over `PLYEventProperty` or `Purchasely.PLYAttribute` without a `default`.
+- [ ] Replace `atInternetIdClient` with `pianoVisitorId`, and `ply_experiments` with `ply_campaigns`.
+- [ ] Make a custom Lottie bridge accept `file://` URLs, and remove `animationCache: nil`.
+- [ ] Look at the Screens that use horizontal rows.
+
+See [What 6.4.0 adds](api-reference.md#what-640-adds).
 
 ## Migration checklist
 

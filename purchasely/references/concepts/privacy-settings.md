@@ -41,7 +41,7 @@ Exposed in the SDK since **v5.4**, with the legal basis and revocability of each
 |---------|-------------------------------|
 | `analytics` | UI / SDK event collection. Use only as a last resort because conversion dashboards and A/B tests lose display/conversion data. |
 | `identifiedAnalytics` | Identified analytics. UI / SDK events continue with anonymous identifiers only; optional analytics trackers are cleared. |
-| `personalization` | Optional user attributes used for audience matching, paywall personalization, and offer customization. Essential attributes still work. |
+| `personalization` | Optional user attributes used for audience matching, paywall personalization, and offer customization. Essential attributes still work. From 6.4.0, the answers given in a Screen (forms, text fields, choices, surveys, quizzes) are not saved as user attributes either. |
 | `campaigns` | Automatically triggered Campaigns / in-app experiences. |
 | `thirdPartyIntegrations` | Forwarding subscription lifecycle events and subscription attributes to external integrations. |
 | `supportInvestigation` | SDK 6.3.0+ on all five platforms. Records that the user objects to user-level support investigations: the SDK sends `support-investigation` in the list of refused purposes, and Purchasely leaves this user out of those investigations. The SDK behavior on the device does not change. Names: iOS `PLYDataProcessingPurpose.supportInvestigation`, Android `PLYDataProcessingPurpose.SupportInvestigation`, Flutter `PLYDataProcessingPurpose.supportInvestigation`, React Native `PLYDataProcessingPurpose.SUPPORT_INVESTIGATION` (`'support-investigation'`), Cordova `Purchasely.DataProcessingPurpose.supportInvestigation` (`'SUPPORT_INVESTIGATION'`). |
@@ -64,6 +64,8 @@ The SDK persists the choice until changed or until the app is reinstalled.
 On Android, an array that holds only `refundHandling` (unsupported there, so ignored) becomes an empty set and grants every purpose back.
 
 **iOS 6.3.0 aligns consent with Android.** Revoking `analytics` also revokes `identifiedAnalytics`. The SDK clears the integration ids (Adjust, AppsFlyer and similar) only when `thirdPartyIntegrations` is revoked. On iOS 6.3.0, `allNonEssentials` covers analytics, identifiedAnalytics, campaigns, personalization, thirdPartyIntegrations and supportInvestigation.
+
+**iOS 6.4.0.** The integration ids that you set with `Purchasely.setAttribute` go with every event, unless `thirdPartyIntegrations` is revoked. A campaign that an SDK event triggers no longer stops when `analytics` is revoked: revoke `campaigns` to stop it.
 
 **Android: send a stored refusal again (6.3.0).** A refusal that an older SDK stored does not change at the update. To send it with the new purposes, call `revokeDataProcessingConsent(setOf(PLYDataProcessingPurpose.AllNonEssentials))` again. The same tip applies on the other platforms when you rely on `allNonEssentials`.
 

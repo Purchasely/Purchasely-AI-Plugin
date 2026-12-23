@@ -6,7 +6,7 @@
 
 ### Swift Package Manager (primary)
 
-Add the package URL in Xcode (File ▸ Add Packages ▸ enter the URL), selecting **Up to Next Major Version** `from: "6.3.0"`:
+Add the package URL in Xcode (File ▸ Add Packages ▸ enter the URL), selecting **Up to Next Major Version** `from: "6.4.0"`:
 
 ```
 https://github.com/Purchasely/Purchasely-iOS
@@ -16,32 +16,25 @@ Or add to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Purchasely/Purchasely-iOS", from: "6.3.0")
+    .package(url: "https://github.com/Purchasely/Purchasely-iOS", from: "6.4.0")
 ]
 ```
 
-### CocoaPods
+### CocoaPods: stops at 6.3.0
 
-Add to your `Podfile`:
+CocoaPods accepts no new version since December 2, 2026: its last Purchasely version is `6.3.0`. A `Podfile` cannot get `6.4.0`. Move to Swift Package Manager:
 
-```ruby
-pod 'Purchasely', '~> 6.3'
-```
+1. Remove `pod 'Purchasely'` from the `Podfile`, then run `pod install`.
+2. Add the Swift package, as above.
 
-Then run:
-
-```bash
-pod install
-```
-
-CocoaPods and binary distribution are published from the `Purchasely/Purchasely-iOS` repo — the SDK's own dev repo is now SPM-only.
+The other pods of the app can stay in the `Podfile`.
 
 ### Carthage
 
 Add to your `Cartfile`:
 
 ```
-binary "https://raw.githubusercontent.com/Purchasely/Purchasely-iOS/master/Purchasely.json" ~> 6.3
+binary "https://raw.githubusercontent.com/Purchasely/Purchasely-iOS/master/Purchasely.json" ~> 6.4
 ```
 
 Then run:

@@ -1,6 +1,6 @@
 # iOS API Reference
 
-> Documents the **v6** (stable GA, latest native iOS SDK **6.3.0**) public surface (Swift + Objective-C). Migrating from v5? See [`migration-v6.md`](migration-v6.md) and the legacy [`v5-api-reference.md`](v5-api-reference.md). Universal concepts (running modes, log levels, presentation types) also live in [`../concepts/`](../concepts/README.md).
+> Documents the **v6** (stable GA, latest native iOS SDK **6.4.0**) public surface (Swift + Objective-C). Migrating from v5? See [`migration-v6.md`](migration-v6.md) and the legacy [`v5-api-reference.md`](v5-api-reference.md). Universal concepts (running modes, log levels, presentation types) also live in [`../concepts/`](../concepts/README.md).
 
 ## Initialization — fluent builder
 
@@ -619,6 +619,46 @@ These members of `PLYPlan` are public on iOS. The `language` argument is optiona
 | `introductoryDuration(language:)` | `Int` (`0` when there is no intro offer) |
 | `hasFreeTrial` | `Bool` (the intro offer price is `0`) |
 | `hasPromoOffers` | `Bool` |
+
+## What 6.4.0 adds
+
+### Form delegate
+
+Screens can hold forms and text fields. The delegate receives the answers. Full guide: [`../concepts/forms.md`](../concepts/forms.md).
+
+```swift
+@objc public protocol PLYFormDelegate {
+    func onFormSubmitted(formId: String, values: [String: Any], presentation: PLYPresentation?)
+}
+
+@objc public class func setFormDelegate(_ formDelegate: PLYFormDelegate?)
+```
+
+The SDK keeps a strong reference to the delegate, and calls it on the main thread. Pass `nil` to remove it.
+
+### Other additions
+
+- `ply_campaigns` built-in attribute. It replaces `ply_experiments`. See [`../concepts/campaigns.md`](../concepts/campaigns.md#the-ply_campaigns-attribute-640).
+- `Purchasely.PLYAttribute.pianoVisitorId`. It replaces `atInternetIdClient`, which is deprecated and still works.
+- Animated WebP (iOS 14 and later) and APNG images play in Screens.
+- The SDK keeps a Lottie animation on the device after the first download. See [`../concepts/lottie-animations.md`](../concepts/lottie-animations.md).
+
+### Changes that can need code in 6.4.0
+
+- **CocoaPods has no `6.4.0`.** Move to Swift Package Manager. See [`initialization.md`](initialization.md).
+- Set the attributes of a new user **after** `userLogin`: a login over another logged-in user now clears the attributes. See [`../concepts/user-identity.md`](../concepts/user-identity.md).
+- A Swift `switch` over `PLYEventProperty` or `Purchasely.PLYAttribute` with no `default` must handle `componentName` and `pianoVisitorId`.
+- A custom Lottie bridge must accept `file://` URLs.
+
+### Behavior changes in 6.4.0
+
+- `onDismissed` gives `purchased` or `restored` also when the Screen closes later, after another Screen was opened. Before, it could give `cancelled`.
+- Closing a Flow sends one `PRESENTATION_CLOSED`, not one for each step.
+- "Close all" on a drawer or a popin opened over another Screen closes every Purchasely Screen.
+- Horizontal rows look as in the Console preview: an element can move or be narrower than in 6.3.0. Check the Screens that use rows.
+- The SDK does not save the answers of a Screen as user attributes when `personalization` is revoked.
+- A campaign that an SDK event triggers no longer depends on the `analytics` purpose. Revoke `campaigns` to stop it.
+- The integration ids go with every event, unless `thirdPartyIntegrations` is revoked.
 
 ## What 6.3.0 adds
 

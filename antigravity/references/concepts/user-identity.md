@@ -89,6 +89,8 @@ Does your app have a login / signup flow?
 
 Do **not** call `userLogout` on logout-then-immediate-login (e.g. switching between accounts via SSO) — call `userLogin` with the new ID directly. The SDK handles the swap.
 
+> **From 6.4.0, `userLogin` with another user logs the first user out.** When a user is logged in and the app calls `userLogin` with another ID, the SDK sends `USER_LOGGED_OUT`, then `USER_LOGGED_IN`, and clears the user attributes of the first user. **Set the attributes of the new user after `userLogin`, not before.** A login from an anonymous user keeps the attributes, as before.
+
 ## Resyncing on foreground
 
 A user may renew, cancel, or be charged while the app is backgrounded. To keep client-side gating fresh, call the SDK's sync entry point on foreground:

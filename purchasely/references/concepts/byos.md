@@ -2,7 +2,7 @@
 
 Applies to: **iOS (Swift/SwiftUI) and Android (Kotlin)** — SDK **v5.6.0+** mandatory, **`display()` method required**. React Native / Flutter / Cordova support is planned but not shipped yet.
 
-**BYOS** lets you embed your own native screens directly inside Purchasely Flows (or as standalone steps), so you keep Purchasely's orchestration, navigation, A/B tests and analytics while rendering UI that the Screen Composer cannot build (sign-in, sign-up, text-field forms, legacy paywalls, anything with platform-specific UI).
+**BYOS** lets you embed your own native screens directly inside Purchasely Flows (or as standalone steps), so you keep Purchasely's orchestration, navigation, A/B tests and analytics while rendering UI that the Screen Composer cannot build (sign-in, sign-up, legacy paywalls, anything with platform-specific UI). For a form with text fields, from SDK 6.4.0 the Composer can build it: see [forms.md](forms.md).
 
 ## When to use BYOS
 

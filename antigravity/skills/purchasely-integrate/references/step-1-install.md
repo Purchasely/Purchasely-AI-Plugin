@@ -8,13 +8,13 @@ Run the appropriate installation commands and modify project files as needed.
 
 | Platform | Latest stable version |
 |----------|-----------------------|
-| iOS (native) | **6.3.0** (stable GA) |
-| Android (native) | **6.3.0** (stable GA — Android never had a `6.0.0` tag) |
+| iOS (native) | **6.4.0** (stable GA) |
+| Android (native) | **6.4.0** (stable GA — Android never had a `6.0.0` tag) |
 | Flutter | **6.3.0** (stable, pulls native iOS `6.3.0` + Android core `6.3.0`) |
 | React Native | **6.3.0** (stable GA, npm `latest` tag) |
 | Cordova | **6.3.0** (stable GA, npm `latest` tag) |
 
-**Pin exactly on Android, Flutter, React Native, and Cordova** — never floating (`5.+`, `6.+`, `^5.0.0`, `^6.3.0`). Floating versions break reproducibility and silently pull regressions. **iOS is the exception**: it's stable GA, so a minor-range pin is the recommended form — SPM `from: "6.3.0"` (primary) or CocoaPods `pod 'Purchasely', '~> 6.3'` — see the iOS install section below. React Native and Cordova are also stable GA now, but keep the exact pin across all packages for cross-package alignment.
+**Pin exactly on Android, Flutter, React Native, and Cordova** — never floating (`5.+`, `6.+`, `^5.0.0`, `^6.3.0`). Floating versions break reproducibility and silently pull regressions. **iOS is the exception**: it's stable GA, so a minor-range pin is the recommended form — SPM `from: "6.4.0"` — see the iOS install section below. React Native and Cordova are also stable GA now, but keep the exact pin across all packages for cross-package alignment.
 
 **Before installing, ask the user these questions (adapt per platform):**
 
@@ -34,24 +34,15 @@ In Xcode: File > Add Packages, then enter the repository URL:
 ```
 https://github.com/Purchasely/Purchasely-iOS
 ```
-Select **Up to Next Major Version, starting at `6.3.0`** (Package.swift: `.package(url: "https://github.com/Purchasely/Purchasely-iOS", from: "6.3.0")`).
+Select **Up to Next Major Version, starting at `6.4.0`** (Package.swift: `.package(url: "https://github.com/Purchasely/Purchasely-iOS", from: "6.4.0")`).
 
-**Option B — CocoaPods** (if a `Podfile` exists):
+> **Do not use CocoaPods for a new integration.** CocoaPods accepts no new version since December 2, 2026: its last Purchasely version is `6.3.0`. An app with a `Podfile` for its other pods adds Purchasely as a Swift package next to them: SPM and CocoaPods work together in one Xcode project.
 
-Add to the app's `Podfile`:
-```ruby
-pod 'Purchasely', '~> 6.0'
-```
-Then run:
-```bash
-pod install --repo-update
-```
-
-**Option C — Carthage**:
+**Option B — Carthage**:
 
 Add to `Cartfile`:
 ```
-binary "https://raw.githubusercontent.com/Purchasely/Purchasely-iOS/master/Purchasely.json" ~> 6.0
+binary "https://raw.githubusercontent.com/Purchasely/Purchasely-iOS/master/Purchasely.json" ~> 6.4
 ```
 Then run:
 ```bash
@@ -66,27 +57,27 @@ Requirements: minSdk 23, compileSdk 36, Kotlin 2.3.x, Gradle 9.x, JDK 17 (to bui
 
 The Purchasely SDK is published on **Maven Central** — no custom repository needed. Just make sure `mavenCentral()` is present in your `settings.gradle.kts` (it is by default in modern projects).
 
-**Add dependencies** in `app/build.gradle.kts` (pin to exact `6.3.0` — see `../../../references/sdk-versions.md`):
+**Add dependencies** in `app/build.gradle.kts` (pin to exact `6.4.0` — see `../../../references/sdk-versions.md`):
 ```kotlin
 dependencies {
     // Core SDK — Required
-    implementation("io.purchasely:core:6.3.0")
+    implementation("io.purchasely:core:6.4.0")
 
     // Google Play Store — Required if publishing on Google Play
-    implementation("io.purchasely:google-play:6.3.0")
+    implementation("io.purchasely:google-play:6.4.0")
 
     // Video Player — Optional, for video support in Screens
-    implementation("io.purchasely:player:6.3.0")
+    implementation("io.purchasely:player:6.4.0")
 }
 ```
 
 **Alternative stores** (instead of or in addition to Google Play):
 ```kotlin
 // Huawei AppGallery (also requires Huawei AGConnect plugin and repo)
-implementation("io.purchasely:huawei-services:6.3.0")
+implementation("io.purchasely:huawei-services:6.4.0")
 
 // Amazon Appstore
-implementation("io.purchasely:amazon:6.3.0")
+implementation("io.purchasely:amazon:6.4.0")
 ```
 
 For **Huawei**, also add to the project-level build.gradle:
