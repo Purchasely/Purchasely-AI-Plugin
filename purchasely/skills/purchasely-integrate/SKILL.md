@@ -80,7 +80,7 @@ If that subagent is not available, do the checkpoint inline using the `purchasel
 - Confirm Full mode is explicit when Purchasely must process and validate purchases.
 - Confirm the presentation path matches the platform generation and handles `DEACTIVATED` / `FALLBACK` where relevant.
 - Confirm every interceptor branch resolves exactly once (`PLYInterceptResult`, `InterceptResult`, or `onProcessAction`).
-- Confirm Observer-mode purchases rely on the automatic synchronization triggered by returning `SUCCESS` from the interceptor (no manual `synchronize()` call inside it) and use the right dismissal API for the platform.
+- Confirm Observer-mode purchases rely on the automatic synchronization triggered by returning `SUCCESS` from the `purchase` interceptor, and use the right dismissal API for the platform. Exception: a `restore` interceptor on iOS (native and bridges) must call `Purchasely.synchronize()` before it returns success: the SDK does it itself on Android only.
 - Confirm user identity and audience attributes are set before audience-dependent presentation loading.
 - Confirm any exact API signature was checked in the matching platform reference.
 
@@ -196,7 +196,7 @@ A user can lose access to their subscription on a new device, after a reinstall,
 
 > ⚠️ **Check the Purchasely paywall first.** Most Purchasely Screens built with the Screen Composer already include a "Restore" button — the Console operator can toggle it on. If it's already there on every relevant paywall, **do not add a duplicate** in app code; clarify the situation with the customer / Console operator and surface the existing button. Only add an app-side restore button when (a) the Purchasely Screen does **not** have one, **and** (b) you need a Restore action outside the paywall (e.g. in app Settings — recommended for Apple review).
 
-If you do add it, wire it to `Purchasely.restoreAllProducts(...)`. See `../../references/concepts/subscription-checks.md` for the full per-platform code samples and the Observer-mode variant (intercept the `RESTORE` paywall action, run your own restore, then return `success` — this triggers synchronization automatically, no manual `Purchasely.synchronize()` call needed).
+If you do add it, wire it to `Purchasely.restoreAllProducts(...)`. See `../../references/concepts/subscription-checks.md` for the full per-platform code samples and the Observer-mode variant (intercept the `RESTORE` paywall action, run your own restore, then return `success`; on iOS, native and bridges, call `Purchasely.synchronize()` before you return: the SDK does it itself on Android only).
 
 **Action:** Search the project for a Settings screen / Account screen. If one exists and the Purchasely paywalls don't already provide restore, add a "Restore Purchases" button there with the SDK call. If the Purchasely paywalls do provide restore, leave the in-paywall button as the canonical entry point and tell the user.
 
@@ -254,7 +254,7 @@ See `../../references/architecture-patterns.md` for detailed architecture diagra
 ## Important Notes
 
 - In **Full mode**, the SDK handles the entire purchase flow. You do not need to call StoreKit/Play Billing APIs yourself.
-- In **Observer mode**, you handle purchases yourself; returning `SUCCESS` from the `purchase`/`restore` interceptor already triggers synchronization automatically, so Purchasely can track it — call `Purchasely.synchronize()` manually only for purchases made outside the interceptor (a custom sell screen, BYOS).
+- In **Observer mode**, you handle purchases yourself; returning `SUCCESS` from the `purchase` interceptor already triggers synchronization automatically, so Purchasely can track it. Call `Purchasely.synchronize()` manually in the `restore` interceptor on iOS (native and bridges; Android does it itself), and for purchases made outside the interceptor (a custom sell screen, BYOS).
 - Always test with a sandbox/test account before going to production.
 - Switch `logLevel` to `ERROR` (or remove the parameter) before releasing to production.
 - The SDK supports multiple stores on Android (Google, Huawei, Amazon). Only include the stores your app actually publishes on.

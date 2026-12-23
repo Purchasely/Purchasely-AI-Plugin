@@ -458,10 +458,13 @@ try {
 }
 ```
 
-> **Interceptor guidance.** Resolving a `.purchase` / `.restore` interceptor with
-> `'success'` already **auto-synchronizes** the receipt — do not call
-> `Purchasely.synchronize()` from inside that handler. Reserve manual
-> `synchronize()` calls for purchases processed **outside** the interceptor flow
+> **Interceptor guidance.** Resolving a `purchase` interceptor with `'success'`
+> already **auto-synchronizes** the receipt — do not call
+> `Purchasely.synchronize()` in that handler. A `restore` interceptor
+> auto-synchronizes on Android only: on iOS, call `Purchasely.synchronize()` in
+> the handler before you return `'success'` (see
+> [Restore on iOS](../concepts/observer-mode-post-purchase.md#restore-on-ios-synchronize-yourself)).
+> Also call `synchronize()` for purchases processed **outside** the interceptor flow
 > (a "Restore Purchases" button, a client-side/BYOS presentation). If you need to
 > chain a follow-up placement that targets users by subscription state,
 > `await Purchasely.synchronize()` yourself first so the receipt has definitely

@@ -104,7 +104,7 @@ A user may renew, cancel, or be charged while the app is backgrounded. To keep c
 `synchronize()` is idempotent and cheap. It re-pulls receipts (Observer mode pushes the local receipt, Full mode pulls the server state) and re-evaluates entitlements.
 
 > In **Full mode**, `synchronize()` runs implicitly inside `start()` and after each purchase — manual resync on foreground is best-practice, not required.
-> In **Observer mode**, `synchronize()` is the only signal the SDK has that the receipt changed. Always call it.
+> In **Observer mode**, the SDK synchronizes itself after a successful `purchase` interceptor (iOS and Android) and a successful `restore` interceptor (Android only). For every other change of the receipt, `synchronize()` is the only signal it has: always call it.
 
 ## Code samples
 
@@ -254,4 +254,4 @@ Family sharing is the store-provided exception — the member gets access, every
 - [running-modes.md](running-modes.md) — Full vs Observer responsibilities around receipts
 - [user-attributes-targeting.md](user-attributes-targeting.md) — setting attributes after `userLogin`
 - [subscription-checks.md](subscription-checks.md) — gating premium content after login
-- [observer-mode-post-purchase.md](observer-mode-post-purchase.md) — `synchronize → proceed → dismiss` ordering
+- [observer-mode-post-purchase.md](observer-mode-post-purchase.md) — when the SDK synchronizes itself, and when to dismiss

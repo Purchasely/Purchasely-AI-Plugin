@@ -494,7 +494,9 @@ Task { @MainActor in
 
 ### `Purchasely.synchronize(success:failure:)`
 
-Force a synchronization of the user's purchases with Purchasely servers. Use this for silent transfers (e.g. in Observer mode after a purchase). Unlike `restoreAllProducts`, it does not prompt the user. Unchanged from v5.
+Force a synchronization of the user's purchases with Purchasely servers. Unlike `restoreAllProducts`, it does not prompt the user. Unchanged from v5.
+
+In Observer mode, the SDK calls it itself after a `.purchase` interceptor returns `.success`. It does **not** after a `.restore` interceptor: call it there before you return `.success` (see [Restore on iOS](../concepts/observer-mode-post-purchase.md#restore-on-ios-synchronize-yourself)). Also call it for purchases made outside the interceptor.
 
 ```swift
 Purchasely.synchronize(

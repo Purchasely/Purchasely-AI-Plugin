@@ -515,6 +515,8 @@ try {
 }
 ```
 
+> **In Observer mode**, a `purchase` interceptor that returns `PLYInterceptResult.success` auto-synchronizes. A `restore` interceptor does it on Android only: on iOS, call `synchronize()` in the handler before you return success (see [Restore on iOS](../concepts/observer-mode-post-purchase.md#restore-on-ios-synchronize-yourself)).
+
 ## What 6.1.0, 6.1.1 and 6.2.0 add
 
 These three releases are additive. The one change that can break a build is the `PLYSubscriptionSource` enum case added in 6.1.0 (see below). 6.1.0 pulls native iOS `6.1.0` and Android `6.1.0`. 6.1.1 pulls iOS `6.1.2` and Android `6.1.1`, with no Dart API change. 6.2.0 pulls iOS `6.2.0` and Android `6.2.0`.

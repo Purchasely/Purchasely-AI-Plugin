@@ -109,7 +109,7 @@ On native iOS, native Android, Flutter, React Native, and Cordova v6, the defaul
 - React Native: `.runningMode('full')` (string)
 - Cordova: `runningMode: Purchasely.RunningMode.full` in the `start` options object
 
-Observer mode means the app owns billing. Returning `SUCCESS` from the purchase/restore interceptor already triggers Purchasely's synchronization automatically — do **not** call `Purchasely.synchronize()` manually inside the interceptor. Manual `synchronize()` is only needed for purchases made **outside** the interceptor (a custom sell screen, BYOS). Native iOS/Android Observer presentations do not auto-close after purchase/restore; dismiss explicitly with `closeAllScreens()`. Flutter v6 dismisses via `presentation.close()`. React Native v6 dismisses via `request.close()`. Cordova v6 dismisses via `request.close()` (`closeAllScreens()` under the hood).
+Observer mode means the app owns billing. Returning `SUCCESS` from the `purchase` interceptor triggers Purchasely's synchronization automatically: do **not** call `Purchasely.synchronize()` there. The `restore` interceptor does it on Android only: **on iOS (native and bridges), call `synchronize()` before you return success**. Purchases made **outside** the interceptor (a custom sell screen, BYOS) also need it. Native iOS/Android Observer presentations do not auto-close after purchase/restore; dismiss explicitly with `closeAllScreens()`. Flutter v6 dismisses via `presentation.close()`. React Native v6 dismisses via `request.close()`. Cordova v6 dismisses via `request.close()` (`closeAllScreens()` under the hood).
 
 ## Answering workflow
 
@@ -146,7 +146,7 @@ The full list of plugin-level reference files: universal concepts, platform refe
 - Every Cordova v6 handler must return or resolve `Purchasely.InterceptResult` on every path.
 - Missing completion freezes the paywall.
 - Android: `interceptAction` / `removeActionInterceptor` are **member functions of `Purchasely`** since rc.3 (previously top-level extension functions requiring `import io.purchasely.ext.interceptAction`). No import is needed on current SDKs; a leftover import is harmless dead code, not a bug.
-- Returning `SUCCESS` from the `purchase`/`restore` interceptor already triggers synchronization automatically in Observer mode — do not also call `synchronize()` inside the interceptor. Manual `synchronize()` is only for purchases made outside the interceptor (custom sell screen, BYOS).
+- Observer mode: the SDK synchronizes after a successful `purchase` interceptor (iOS and Android) and a successful `restore` interceptor (Android only). In a `restore` interceptor on iOS, call `synchronize()` yourself. See `../../references/concepts/observer-mode-post-purchase.md`.
 
 ### Removed / wrong APIs
 

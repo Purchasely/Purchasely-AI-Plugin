@@ -220,7 +220,7 @@ func handlePurchase(params: PLYPresentationActionParameters?) async -> PLYInterc
 }
 ```
 
-> Returning `.success` for `.purchase` / `.restore` in Observer mode **auto-synchronizes** — do not call `Purchasely.synchronize()` from inside the interceptor. Call it manually only for transactions your app processes **outside** the interceptor flow (a "Restore Purchases" button on a settings screen, a BYOS `.client` presentation).
+> Returning `.success` for `.purchase` in Observer mode **auto-synchronizes** — do not call `Purchasely.synchronize()` in that interceptor. Returning `.success` for `.restore` does **not**: call `Purchasely.synchronize()` in the `.restore` interceptor before you return. Also call it for transactions your app processes **outside** the interceptor flow (a "Restore Purchases" button on a settings screen, a BYOS `.client` presentation).
 
 Return `.notHandled` in Full mode so the SDK runs its own purchase/restore flow.
 
@@ -464,7 +464,7 @@ These v5 signatures are identical in v6 — leave them alone:
 - [ ] Replace any builder `onClose` callback with `.onCloseRequested { … }`
 - [ ] Replace `PLYAttribute.oneSignalPlayerId` with `.oneSignalExternalId` / `.oneSignalUserId`, and audit any audience rule keyed on `onesignal_player_id`
 - [ ] Remove `Purchasely.showController(_:type:from:)` / `PLYUIControllerType` calls; build your own subscription screen from `userSubscriptions()` / `userSubscriptionsHistory()`
-- [ ] Stop calling `Purchasely.synchronize()` from inside `.purchase` / `.restore` interceptors — returning `.success` auto-synchronizes; keep manual `synchronize()` only for out-of-interceptor transactions
+- [ ] Stop calling `Purchasely.synchronize()` from inside the `.purchase` interceptor — returning `.success` auto-synchronizes; keep it (or add it) in the `.restore` interceptor in Observer mode, and for out-of-interceptor transactions
 
 ### Deprecated (fix before v7)
 

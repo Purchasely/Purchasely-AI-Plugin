@@ -460,12 +460,14 @@ name, signature and behaviour:
 > one. `await` it (and optionally `try/catch`) before chaining a follow-up
 > presentation that targets subscribers.
 >
-> **Do not call `synchronize()` from inside the `purchase`/`restore` action
-> interceptor.** Returning a success result from that interceptor in Observer
-> mode already auto-synchronizes with Purchasely — see
-> [`../concepts/observer-mode-post-purchase.md`](../concepts/observer-mode-post-purchase.md).
-> Manual `synchronize()` is only for purchases handled entirely outside the
-> interceptor (a custom sale screen, or BYOS).
+> **Do not call `synchronize()` from inside the `purchase` action
+> interceptor.** Returning a success result from it in Observer mode already
+> auto-synchronizes with Purchasely. **A `restore` interceptor auto-synchronizes
+> on Android only:** on iOS, call `synchronize()` in the handler before you
+> return success — see
+> [Restore on iOS](../concepts/observer-mode-post-purchase.md#restore-on-ios-synchronize-yourself).
+> Purchases handled entirely outside the interceptor (a custom sale screen, or
+> BYOS) also need a manual `synchronize()`.
 
 > **Removed `presentSubscriptions()` (BREAKING).** The native subscriptions
 > screen was removed from the 6.0 SDKs on both platforms.

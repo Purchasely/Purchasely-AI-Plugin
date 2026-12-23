@@ -66,7 +66,7 @@ If that subagent is not available, do the checkpoint inline using the `purchasel
 - Confirm every package / pod / Gradle artifact is pinned exactly to the target version.
 - Confirm legacy presentation APIs are replaced by the v6 builder / preload / display path for the platform.
 - Confirm global v5 interceptors are replaced by per-action v6 interceptors returning the right result type.
-- Confirm Observer-mode purchase flows rely on the automatic synchronization triggered by returning `SUCCESS` from the interceptor (no manual `synchronize()` call needed inside it) and use the right dismissal API.
+- Confirm Observer-mode purchase flows rely on the automatic synchronization triggered by returning `SUCCESS` from the `purchase` interceptor, and use the right dismissal API. Exception: a `restore` interceptor on iOS (native and bridges) must call `Purchasely.synchronize()` before it returns success: the SDK does it itself on Android only.
 - Confirm removed subscription UI and history APIs are replaced with supported v6 APIs.
 - Confirm any uncertain signature was checked in the platform migration and API references.
 

@@ -18,6 +18,7 @@ All notable changes to this project are documented here. The format is based on 
 
 ### Fixed
 
+- Observer mode: the references, the five SDK skills and the code samples now say who synchronizes a restore. After a `restore` interceptor returns success, the SDK synchronizes on Android only. On iOS (native, React Native, Flutter and Cordova, all 6.x versions), call `Purchasely.synchronize()` before you return success. The plugin said that the SDK did it on both platforms, and `purchasely-review` marked the call as redundant. It is now a FAIL when it is missing on iOS. `references/concepts/observer-mode-post-purchase.md` has the code for each platform.
 - `antigravity/`: the plugin now ships real files instead of symlinks, so `agy plugin install ./antigravity` works. `npm run sync:antigravity` regenerates the copies from `purchasely/`, and CI fails if they drift.
 - `.mcp.json`: no `description` on the `purchasely` server. The OpenAI plugin upload refuses it ("App setup does not support these MCP settings: description").
 

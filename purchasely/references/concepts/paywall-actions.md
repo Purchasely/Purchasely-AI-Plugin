@@ -187,8 +187,8 @@ Native iOS/Android v6, React Native v6, Flutter v6, and Cordova v6 return or res
 
 | Action | Full mode | Observer mode |
 |--------|-----------|---------------|
-| `purchase` | `.notHandled` / `'notHandled'` — SDK runs the purchase. | Run your own billing flow, then return `.success` / `'success'` so the SDK doesn't re-run a purchase. Returning a success result from the `purchase`/`restore` interceptor in Observer mode auto-synchronizes with Purchasely's servers — do **not** call `Purchasely.synchronize()` yourself here (see [observer-mode-post-purchase.md](observer-mode-post-purchase.md)). |
-| `restore` | `.notHandled` / `'notHandled'` — SDK restores. | Run your own restore, then `.success` / `.failed` / `'success'` / `'failed'`. |
+| `purchase` | `.notHandled` / `'notHandled'` — SDK runs the purchase. | Run your own billing flow, then return `.success` / `'success'` so the SDK doesn't re-run a purchase. Returning a success result from the `purchase` interceptor in Observer mode auto-synchronizes with Purchasely's servers — do **not** call `Purchasely.synchronize()` yourself here (see [observer-mode-post-purchase.md](observer-mode-post-purchase.md)). |
+| `restore` | `.notHandled` / `'notHandled'` — SDK restores. | Run your own restore, then `.success` / `.failed` / `'success'` / `'failed'`. On **iOS** (native and bridges), call `Purchasely.synchronize()` before you return success: the SDK does it itself on Android only (see [Restore on iOS](observer-mode-post-purchase.md#restore-on-ios-synchronize-yourself)). |
 | `login` | App handles. SDK then re-fetches with the new user. | Same. |
 
 ## Chaining multiple actions on a single button

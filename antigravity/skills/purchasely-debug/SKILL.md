@@ -91,7 +91,7 @@ If that subagent is not available, do the checkpoint inline using the `purchasel
 - Confirm running mode is explicit when Full purchase handling is expected.
 - Confirm presentation loading/display and dismissal use the correct API for the platform and rendering mode.
 - Confirm every interceptor branch resolves exactly once.
-- Confirm Observer-mode purchases rely on the automatic synchronization triggered by returning `SUCCESS` from the interceptor (no manual `synchronize()` call required inside it) and use the right dismissal API.
+- Confirm Observer-mode purchases rely on the automatic synchronization triggered by returning `SUCCESS` from the `purchase` interceptor, and use the right dismissal API. Exception: a `restore` interceptor on iOS (native and bridges) must call `Purchasely.synchronize()` before it returns success: the SDK does it itself on Android only.
 - Confirm any Console-driven, campaign, BYOS, Lottie, or privacy claim was checked against the relevant reference.
 
 Incorporate corrections before editing files or reporting the diagnosis.

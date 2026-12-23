@@ -590,7 +590,7 @@ try {
 }
 ```
 
-> **Resolving a `.purchase` / `.restore` interceptor with `'success'` already auto-synchronizes the receipt** — do not also call `Purchasely.synchronize()` from inside that handler. Reserve manual `synchronize()` calls for purchases processed **outside** the interceptor flow (e.g. a "Restore Purchases" button, or a client-side/BYOS presentation). If you need to chain a follow-up placement that targets users by subscription state, `await Purchasely.synchronize()` yourself first so the receipt is guaranteed to have landed before the fetch.
+> **Resolving a `purchase` interceptor with `'success'` already auto-synchronizes the receipt** — do not also call `Purchasely.synchronize()` in that handler. **A `restore` interceptor auto-synchronizes on Android only:** on iOS, call `Purchasely.synchronize()` in the handler before you return `'success'` (see [Restore on iOS](../concepts/observer-mode-post-purchase.md#restore-on-ios-synchronize-yourself)). Also call `synchronize()` for purchases processed **outside** the interceptor flow (e.g. a "Restore Purchases" button, or a client-side/BYOS presentation). If you need to chain a follow-up placement that targets users by subscription state, `await Purchasely.synchronize()` yourself first so the receipt is guaranteed to have landed before the fetch.
 
 ## After 6.0.0: what 6.1.0, 6.1.1, 6.2.0 and 6.3.0 add
 

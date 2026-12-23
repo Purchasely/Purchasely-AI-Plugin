@@ -547,7 +547,9 @@ Purchasely.synchronize(
 
 Fire-and-forget calls (`Purchasely.synchronize()`, no args) still work. In
 Observer mode, synchronize before chaining a follow-up subscriber-targeted
-placement so the receipt is uploaded first.
+placement so the receipt is uploaded first. On iOS, also synchronize in a
+`restore` interceptor before you return success: the SDK does it itself after a
+`purchase` interceptor, and after a `restore` interceptor on Android only.
 
 ---
 

@@ -100,7 +100,7 @@ If that subagent is not available, do the checkpoint inline using the `purchasel
 - Confirm removed/deprecated API findings are platform-specific and do not flag valid v6 APIs as if they were the removed v5 ones (React Native and Cordova are both now on the v6 builder API).
 - Confirm presentation findings distinguish full-screen display from explicit embedded/nested rendering.
 - Confirm interceptor findings prove every branch resolves exactly once.
-- Confirm Observer-mode findings correctly treat the post-`SUCCESS` synchronization as automatic (a manual `synchronize()` call inside the interceptor is redundant, not required) and use the correct platform dismissal API.
+- Confirm Observer-mode findings treat the post-`SUCCESS` synchronization as automatic for `purchase` (a manual `synchronize()` there is redundant), and as **missing for `restore` on iOS**, native and bridges (a manual `synchronize()` there is required). Confirm they use the correct platform dismissal API.
 - Confirm each finding cites file/line evidence and is not based on a guessed signature.
 
 Only keep findings that remain supported after this expert check, unless you explicitly document a reasoned disagreement.

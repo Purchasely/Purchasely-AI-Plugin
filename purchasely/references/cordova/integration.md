@@ -328,6 +328,8 @@ Purchasely.synchronize(
 
 Fire-and-forget calls (`Purchasely.synchronize()`, no args) still work.
 
+In Observer mode, a `purchase` interceptor that returns `Purchasely.InterceptResult.success` auto-synchronizes. A `restore` interceptor does it on Android only: on iOS, call `Purchasely.synchronize()` in the handler before you return success (see [Restore on iOS](../concepts/observer-mode-post-purchase.md#restore-on-ios-synchronize-yourself)).
+
 ## What 6.1.0, 6.1.1, 6.2.0 and 6.3.0 add
 
 Plugin 6.1.0, 6.1.1, 6.2.0 and 6.3.0 are additive. An existing 6.0.0 integration needs no code change, except for one value change (see [SubscriptionSource value change](#subscriptionsource-value-change-610)). Native pins: 6.1.0 = iOS `6.1.0` / Android `6.1.0`, 6.1.1 = iOS `6.1.2` / Android `6.1.1`, 6.2.0 = iOS `6.2.0` / Android `6.2.0`, 6.3.0 = iOS `6.3.0` / Android `6.3.0`. The plugin has no inline or embedded presentation view in 6.3.0. Do not promise one.
