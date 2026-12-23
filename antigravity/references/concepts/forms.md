@@ -1,6 +1,6 @@
 # Forms and Text Fields (6.4.0+)
 
-Applies to: **native iOS and Android 6.4.0+**.
+Applies to: **iOS, Android, React Native, Flutter and Cordova 6.4.0+**.
 
 A **form** collects answers in a Purchasely Screen. You build it in the Screen Composer: text fields, switches, radio buttons, and a button with the action **Submit form**. When the user submits a valid form, the SDK gives all the answers to your app in one call. The app needs no code to show the form, only a listener to receive the values.
 
@@ -49,6 +49,58 @@ Purchasely.formListener = null
 ```
 
 Java: `Purchasely.setFormListener(new FormListener() { … })`, with `values` typed `Map<String, ?>`. An exception in the listener stops the next actions of the button.
+
+### React Native
+
+```typescript
+const subscription = Purchasely.addFormListener(({ formId, values, presentation }) => {
+  if (formId !== 'onboarding_profile') return;
+  const firstName = values.first_name as string | undefined;
+  const newsletter = (values.newsletter as boolean | undefined) ?? false;
+  // Save the profile in your backend
+});
+
+// Later, to stop receiving the values:
+subscription.remove();            // this listener
+Purchasely.removeFormListener();  // all the listeners
+```
+
+### Flutter
+
+```dart
+class MyFormListener implements FormListener {
+  @override
+  void onFormSubmitted(String formId, Map<String, dynamic> values, PLYPresentation? presentation) {
+    if (formId != 'onboarding_profile') return;
+    final firstName = values['first_name'] as String?;
+    final newsletter = values['newsletter'] as bool? ?? false;
+    // Save the profile in your backend
+  }
+}
+
+Purchasely.setFormListener(MyFormListener());
+// Later, to stop receiving the values:
+Purchasely.clearFormListener();
+```
+
+### Cordova
+
+```javascript
+Purchasely.addFormListener(
+  function(form) {
+    if (form.formId !== 'onboarding_profile') return;
+    var firstName = form.values.first_name;             // undefined when the field is empty
+    var newsletter = form.values.newsletter === true;
+    // Save the profile in your backend
+  },
+  function(error) { console.error('Form listener error:', error); }
+);
+
+// Later, to stop receiving the values:
+Purchasely.removeFormListener();
+```
+
+On iOS, Android, Flutter and Cordova there is **one** listener: a second call replaces the first. React Native accepts several.
 
 ## The values
 

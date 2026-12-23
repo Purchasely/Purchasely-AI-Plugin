@@ -621,7 +621,7 @@ Deprecated, removed in 7.0: `Purchasely.purchaseListener`, `PurchaseListener` an
 A campaign can run an experiment. One variant shows no screen: the SDK serves it as a presentation of type `PLYPresentationType.DEACTIVATED`.
 
 - New events `PLYEvent.ExperimentAssigned` (name `EXPERIMENT_ASSIGNED`) and `PLYEvent.ExperimentExposed` (name `EXPERIMENT_EXPOSED`). Their properties carry `experiment_id` and `experiment_variant_id`. The SDK builds them: the app only reads them.
-- New built-in attributes `ply_experiments` and `ply_holdout`.
+- New built-in attributes `ply_experiments` (replaced by `ply_campaigns` in `6.4.0`) and `ply_holdout`.
 - `display()` on a `DEACTIVATED` presentation opens no screen and sends no error. `onPresented` is not called. The dismiss callback receives one empty outcome (no purchase result, no plan, no error). The SDK records the exposure at that `display()`.
 - `display()` on a `CLIENT` presentation without a custom screen provider also opens nothing and returns once.
 - `presentation.exposed()` (`fun exposed()` on the loaded `PLYPresentation`): call it once when the app preloads a `DEACTIVATED` presentation for an inline placement and does not call `display()`, at the moment the user would have seen the screen. Do not call it after `display()`: the exposure counts twice. It never throws and does nothing when the presentation serves no experiment.

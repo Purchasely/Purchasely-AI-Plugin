@@ -1,6 +1,6 @@
 # Flows — Multi-Step Journeys, Transitions & Outcome
 
-Applies to: **iOS, Android, React Native, Flutter, Cordova** (BYOS steps: native iOS / Android only).
+Applies to: **iOS, Android, React Native, Flutter, Cordova** (BYOS steps: native iOS / Android, React Native and Flutter 6.4.0+).
 
 Official docs: <https://docs.purchasely.com/docs/flows>
 
@@ -88,7 +88,7 @@ Work through this in order:
 1. **`display()` was not used** — see the golden rule above.
 2. **A step's action is not overridable**, so the Transition never fires and the Flow has nowhere to go.
 3. **The Flow was opened by a deeplink and displayed twice.** Handling the deeplink yourself *and* letting the SDK display it stacks two presentations. Pick one.
-4. **A BYOS step never handed control back** — the Custom Screen must call `executeConnection(...)` (iOS) / `execute(connection)` (Android). See [byos.md](byos.md).
+4. **A BYOS step never handed control back** — the Custom Screen must call `executeConnection(...)` (iOS, React Native, Flutter) / `execute(connection)` (Android). See [byos.md](byos.md).
 5. **A BYOS step returned no view.** On iOS, if the UIKit delegate returns `nil` and there is no SwiftUI delegate (or it returns an empty view), the presentation closes — which reads as a black screen.
 6. **`close` vs `closeAll` inside a Flow** — see [common-issues.md § 11](../troubleshooting/common-issues.md).
 

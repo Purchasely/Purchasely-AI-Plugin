@@ -160,7 +160,7 @@ An iOS type of your app that conforms to `PLYPresentation` must add `exposed()`.
 
 ### The `ply_campaigns` attribute (6.4.0+)
 
-One list holds each campaign that served the user, with or without an experiment. Read it with `Purchasely.getBuiltInAttribute(with: "ply_campaigns")` on iOS and `Purchasely.getBuiltInAttribute("ply_campaigns")` on Android.
+One list holds each campaign that served the user, with or without an experiment. Read it with `Purchasely.getBuiltInAttribute(with: "ply_campaigns")` on iOS and `Purchasely.getBuiltInAttribute("ply_campaigns")` on Android, React Native, Flutter and Cordova.
 
 | Field | Meaning |
 |-------|---------|
@@ -175,7 +175,7 @@ One list holds each campaign that served the user, with or without an experiment
 
 It replaces five attributes that 6.4.0 no longer returns: `ply_experiments`, `ply_number_of_campaigns_displayed`, `ply_campaigns_first_displayed_at`, `ply_campaigns_last_displayed_at` and `ply_campaigns_last_display_session_number`. At the update, the SDK moves the experiments that 6.3.x stored into the new list.
 
-**iOS 6.4.0: consent.** A campaign that an SDK event triggers no longer depends on the `analytics` purpose. To stop the campaigns, revoke `campaigns`.
+**iOS 6.4.0 (native and bridges): consent.** A campaign that an SDK event triggers no longer depends on the `analytics` purpose. To stop the campaigns, revoke `campaigns`.
 
 ## Placement-based campaigns — no extra SDK code
 

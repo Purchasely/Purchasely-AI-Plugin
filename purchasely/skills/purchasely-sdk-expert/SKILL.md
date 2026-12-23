@@ -95,7 +95,7 @@ Platform files (exact setup and signatures) and troubleshooting files are listed
 
 ### SDK generation rules
 
-- **Native iOS, native Android, Flutter, React Native, and Cordova use SDK v6** (native iOS is stable GA at `6.4.0`; native Android is stable GA at `6.4.0` — Android never had a `6.0.0` tag; Flutter pins `6.3.0`, pulling native iOS `6.3.0` + Android core `6.3.0`; React Native pins `6.3.0` (stable GA, npm `latest` tag), pulling native iOS `6.3.0` + Android `6.3.0`; Cordova pins `6.3.0` (stable GA, npm `latest` tag — not `@next`) and pulls native iOS `6.3.0` / Android `6.3.0`).
+- **Native iOS, native Android, Flutter, React Native, and Cordova use SDK v6** (native iOS is stable GA at `6.4.0`; native Android is stable GA at `6.4.0` — Android never had a `6.0.0` tag; Flutter pins `6.4.0`, pulling native iOS `6.4.0` + Android core `6.4.0`; React Native pins `6.4.0` (stable GA, npm `latest` tag), pulling native iOS `6.4.0` + Android `6.4.0`; Cordova pins `6.4.0` (stable GA, npm `latest` tag — not `@next`) and pulls native iOS `6.4.0` / Android `6.4.0`).
 - **Cordova is on the v6 builder API** — `Purchasely.builder(apiKey)…start()` / `Purchasely.start({...}, ok, err)`, `Purchasely.presentation` builder/request, per-action `Purchasely.interceptAction(kind, handler)`.
 - Always answer iOS / Android / Flutter / React Native / Cordova with v6 APIs.
 - Never invent signatures. If exact syntax matters, load the matching reference file before answering.
@@ -186,9 +186,8 @@ For `Purchasely.emit` / custom event / `track_event` questions, load `../../refe
 
 For Bring Your Own Screen / custom native screen inside a Flow, load `../../references/concepts/byos.md` first.
 
-- Available on native iOS and Android only.
-- Requires SDK ≥ 5.6.0.
-- The supported path is Console BYOS Screen + app custom screen delegate/provider + `executeConnection(...)` / `execute(connection)`.
+- Available on native iOS and Android (SDK ≥ 5.6.0), React Native and Flutter (≥ 6.4.0). Not on Cordova.
+- The supported path is Console BYOS Screen + app custom screen delegate/provider (a React component on React Native, a Dart entrypoint on Flutter) + `executeConnection(...)` / `execute(connection)`.
 - Do not recommend presenting custom UI over Purchasely or closing the Purchasely controller before pushing custom UI.
 
 ### Lottie

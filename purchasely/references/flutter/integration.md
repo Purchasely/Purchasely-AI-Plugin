@@ -1,6 +1,6 @@
 # Flutter Integration
 
-Purchasely Flutter is on the **v6 API**, the same generation as the native iOS and Android SDKs, and is **GA / stable** (no longer a pre-release). The plugin pins the **6.3.0** Dart packages (`purchasely_flutter`, `purchasely_google`, `purchasely_android_player` are all `6.3.0`, published on pub.dev), which pull the published **native SDKs** — iOS `Purchasely 6.3.0` on the CocoaPods trunk, Android `io.purchasely:core 6.3.0` on Maven Central. All public Dart types carry the **`PLY` prefix** (`PLYPresentationBuilder`, `PLYPresentationRequest`, `PLYPresentationOutcome`, `PLYTransition`, …), aligning with the iOS/Android naming convention. The one exception is **SDK initialization**: the builder is started via `Purchasely.apiKey(...)` (a static method on `Purchasely` that returns a `PurchaselyBuilder`).
+Purchasely Flutter is on the **v6 API**, the same generation as the native iOS and Android SDKs, and is **GA / stable** (no longer a pre-release). The plugin pins the **6.4.0** Dart packages (`purchasely_flutter`, `purchasely_google`, `purchasely_android_player` are all `6.4.0`, published on pub.dev), which pull the published **native SDKs** — iOS `Purchasely 6.4.0` through Swift Package Manager, Android `io.purchasely:core 6.4.0` on Maven Central. All public Dart types carry the **`PLY` prefix** (`PLYPresentationBuilder`, `PLYPresentationRequest`, `PLYPresentationOutcome`, `PLYTransition`, …), aligning with the iOS/Android naming convention. The one exception is **SDK initialization**: the builder is started via `Purchasely.apiKey(...)` (a static method on `Purchasely` that returns a `PurchaselyBuilder`).
 
 Three areas changed shape from v5: **starting the SDK** (`Purchasely.apiKey(...)`), **displaying / preloading / closing a presentation** (`PLYPresentationBuilder` + `PLYPresentationRequest`), and the **action interceptor** (`Purchasely.interceptAction`). Everything else on the `Purchasely` class — purchases, restore, identity, catalog, subscriptions data, user attributes, events, dynamic offerings, consent and config — remains source-compatible. See [`migration-v6.md`](./migration-v6.md) for the full v5 → v6 old→new mapping.
 
@@ -15,41 +15,44 @@ Three areas changed shape from v5: **starting the SDK** (`Purchasely.apiKey(...)
 > - [`../concepts/user-attributes-targeting.md`](../concepts/user-attributes-targeting.md) — audience targeting + GDPR consent
 > - [`../concepts/privacy-settings.md`](../concepts/privacy-settings.md) — `revokeDataProcessingConsent` and privacy purposes
 > - [`../concepts/subscription-checks.md`](../concepts/subscription-checks.md) — gating premium content, restore purchases
-> - [`../sdk-versions.md`](../sdk-versions.md) — latest versions (Flutter is **6.3.0**, stable)
+> - [`../sdk-versions.md`](../sdk-versions.md) — latest versions (Flutter is **6.4.0**, stable)
 
 ## Installation
 
-**Requires Dart ≥ 3.0.0.** Pin all three packages to the exact same version, `6.3.0` (a caret range like `^6.3.0` is fine for reproducible builds, but pin exactly if you prefer to control upgrades manually):
+**Requires Dart ≥ 3.0.0.** Pin all three packages to the exact same version, `6.4.0` (a caret range like `^6.4.0` is fine for reproducible builds, but pin exactly if you prefer to control upgrades manually):
 
 ```bash
 # Core SDK
-flutter pub add purchasely_flutter:6.3.0
+flutter pub add purchasely_flutter:6.4.0
 
 # Google Play — required if targeting Google Play Store
-flutter pub add purchasely_google:6.3.0
+flutter pub add purchasely_google:6.4.0
 
 # Video Player — optional, for video support in paywalls on Android
-flutter pub add purchasely_android_player:6.3.0
+flutter pub add purchasely_android_player:6.4.0
 ```
 
 **CRITICAL: All Purchasely packages must be at the exact same version.** Check `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  purchasely_flutter: ^6.3.0
-  purchasely_google: ^6.3.0
-  purchasely_android_player: ^6.3.0
+  purchasely_flutter: ^6.4.0
+  purchasely_google: ^6.4.0
+  purchasely_android_player: ^6.4.0
 ```
 
-> **Native dependency.** `purchasely_flutter 6.3.0` pulls the native SDKs transitively — iOS `Purchasely 6.3.0` (CocoaPods trunk and Swift Package) and Android `io.purchasely:core 6.3.0` (Maven Central). `purchasely_google` pulls `io.purchasely:google-play 6.3.0` and `purchasely_android_player` pulls `io.purchasely:player 6.3.0`. The toolchain floors did not change since 6.0.0 (Dart ≥ 3.0.0, iOS 13.4, `minSdk 23`, `compileSdk 36`). Both are stable, published GA releases, so the project builds from the public repositories with no `mavenLocal()` and no development pod. You do not bump the native pods/gradle dependencies yourself; the plugin's pinning is correct.
+> **Native dependency.** `purchasely_flutter 6.4.0` pulls the native SDKs transitively — iOS `Purchasely 6.4.0` (Swift Package only, see [iOS Setup](#ios-setup)) and Android `io.purchasely:core 6.4.0` (Maven Central). `purchasely_google` pulls `io.purchasely:google-play 6.4.0` and `purchasely_android_player` pulls `io.purchasely:player 6.4.0`. The toolchain floors did not change since 6.0.0 (Dart ≥ 3.0.0, iOS 13.4, `minSdk 23`, `compileSdk 36`). Both are stable, published GA releases, so the project builds from the public repositories with no `mavenLocal()` and no development pod. You do not bump the native packages/gradle dependencies yourself; the plugin's pinning is correct.
 
 ### iOS Setup
 
-Minimum deployment target **iOS 13.4**. Install the pods:
+Minimum deployment target **iOS 13.4**. **Use Swift Package Manager.** CocoaPods accepts no new version since December 2, 2026, and its last `Purchasely` pod is `6.3.0`: with CocoaPods, the iOS build of `purchasely_flutter 6.4.0` cannot find its native SDK. Flutter 3.44 and later use Swift Package Manager by default. On an older Flutter version, turn it on:
 
 ```bash
-cd ios && pod install --repo-update
+flutter config --enable-swift-package-manager
+flutter clean && flutter pub get
 ```
+
+Then build the app one time: Flutter adds the packages to the Xcode project. The plugins that have no Swift package stay in the `Podfile`. Both work together.
 
 ### Android Setup
 
@@ -627,7 +630,7 @@ Purchasely.removeUserSubscriptionStatusListener();
 A campaign can run an experiment. One variant can show no screen. The SDK serves that variant as a presentation of type `PLYPresentationType.deactivated`.
 
 - `display()` on a `deactivated` presentation opens no screen and returns no error. `onPresented` is not called. The future resolves once with an empty outcome (no plan, no error). The SDK records the exposure itself at that call.
-- `display()` on a `client` presentation without a custom screen provider also opens nothing and resolves once.
+- `display()` on a `client` presentation without a custom screen provider also opens nothing and resolves once. From 6.4.0 you can set one: see [Custom Screens](#custom-screens).
 - For an inline placement that you render yourself, `preload()` the request. When the user reaches the point where the screen would appear, call `exposed()` once. Do not call `exposed()` after `display()`, because that counts the exposure twice. `exposed()` has an effect only on a `deactivated` presentation from `preload()`. On another object, the call fails with a `PlatformException` (`ARG_INVALID`).
 
 ```dart
@@ -638,7 +641,7 @@ if (presentation.type == PLYPresentationType.deactivated) {
 }
 ```
 
-The new events are `EXPERIMENT_ASSIGNED` and `EXPERIMENT_EXPOSED`, with the properties `experiment_id` and `experiment_variant_id`. 6.3.0 also adds the built-in attributes `ply_experiments` and `ply_holdout`.
+The new events are `EXPERIMENT_ASSIGNED` and `EXPERIMENT_EXPOSED`, with the properties `experiment_id` and `experiment_variant_id`. 6.3.0 also adds the built-in attributes `ply_experiments` (replaced by `ply_campaigns` in 6.4.0) and `ply_holdout`.
 
 ### Consent purpose `supportInvestigation`
 
@@ -656,6 +659,71 @@ try {
   print('Restore failed: ${e.code} ${e.message}');
 }
 ```
+
+## What 6.4.0 adds
+
+6.4.0 pulls native iOS `6.4.0` and Android `6.4.0`. It removes no public Dart API. On iOS it needs Swift Package Manager (see [iOS Setup](#ios-setup)).
+
+### Form listener
+
+`setFormListener` gives the answers of a form when the user submits it. The guide, with the type of each value, is [`../concepts/forms.md`](../concepts/forms.md).
+
+```dart
+class MyFormListener implements FormListener {
+  @override
+  void onFormSubmitted(String formId, Map<String, dynamic> values, PLYPresentation? presentation) {
+    if (formId != 'onboarding_profile') return;
+    final email = values['email'] as String?;
+    final newsletter = values['newsletter'] as bool?;
+  }
+}
+
+Purchasely.setFormListener(MyFormListener());
+// Later
+Purchasely.clearFormListener();
+```
+
+There is one listener: a second call replaces the first.
+
+### Custom Screens
+
+`Purchasely.setCustomScreenProvider()` renders a Flutter widget of your app as a step of a Purchasely Flow. See [`../concepts/byos.md`](../concepts/byos.md#flutter-implementation-640).
+
+### Inline paywall in a scroll view (Android)
+
+On Android, an inline paywall claims every gesture that starts on it: a swipe on the paywall does not scroll the parent. Pass `androidGestureRecognizers` to give the vertical drags to the parent. iOS ignores the parameter.
+
+```dart
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+
+SizedBox(
+  height: 360,
+  child: PLYPresentationView(
+    request: request,
+    androidGestureRecognizers: {
+      Factory<TapGestureRecognizer>(() => TapGestureRecognizer()),
+      Factory<HorizontalDragGestureRecognizer>(
+          () => HorizontalDragGestureRecognizer()),
+    },
+  ),
+)
+```
+
+- Give each `Factory` its own recognizer type. Two factories of the same type fail an assertion.
+- The paywall can then no longer scroll its own content. Give the view the height of the paywall.
+- The set is read when the native view is created. To change it, give the widget a new `key`.
+
+### Other changes
+
+- `PLYAttribute.pianoVisitorId` replaces `atInternetIdClient`, which is deprecated and still works.
+- `userLogin` with another user while one is logged in logs the first user out and clears their attributes. Set the attributes of the new user after `userLogin`.
+- `getBuiltInAttributes()` returns `ply_campaigns`. It no longer returns `ply_experiments` and the four `ply_*campaigns*` display attributes. See [`../concepts/campaigns.md`](../concepts/campaigns.md#the-ply_campaigns-attribute-640).
+- The SDK does not save the answers of a screen as user attributes when the user refuses `personalization`.
+- iOS: closing a flow sends one `PRESENTATION_CLOSED`, not one for each step. A campaign that an SDK event triggers no longer depends on `analytics`: revoke `campaigns` to stop it.
+- `PLYEventProperties.component_name` is set on `OPTIONS_VALIDATED`.
+- Fixed on iOS: an inline paywall closes only on its own dismissal, and `close()` on a dismissed presentation no longer closes the others.
+- Fixed on Android: `getBuiltInAttributes()` no longer fails when an attribute has JSON values.
 
 ## Other public methods
 
@@ -695,8 +763,8 @@ PLYPresentationBuilder.placement('ONBOARDING')
 ## Bridge & version alignment notes
 
 - The Dart ↔ native bridge is still **MethodChannel** (`purchasely`) + **EventChannels** (`purchasely-events`, `purchasely-purchases`, `purchasely-user-attributes`). v6 changes the public Dart surface, not the bridge transport.
-- **All three `purchasely_*` packages MUST be the exact same version** (`6.3.0`). Mixing versions causes runtime crashes. Now that the release is stable, a caret range (`^6.3.0`) applied consistently to all three is fine; pin exactly if you prefer to control upgrades manually.
-- Run a fresh install after pinning: `flutter clean && flutter pub get`, then `pod install --repo-update` (iOS) and `./gradlew --refresh-dependencies` (Android) as needed.
+- **All three `purchasely_*` packages MUST be the exact same version** (`6.4.0`). Mixing versions causes runtime crashes. Now that the release is stable, a caret range (`^6.4.0`) applied consistently to all three is fine; pin exactly if you prefer to control upgrades manually.
+- Run a fresh install after pinning: `flutter clean && flutter pub get`, then build the iOS app one time so that Flutter resolves the Swift packages, and run `./gradlew --refresh-dependencies` (Android) as needed.
 - See [`../sdk-versions.md`](../sdk-versions.md) for the canonical version table and [`./migration-v6.md`](./migration-v6.md) for the full v5 → v6 old→new mapping.
 
 ## Complete Integration Example

@@ -43,7 +43,7 @@ The cause differs by platform:
 3. **Check network** -- the SDK must reach Purchasely servers during init. Firewalls, VPNs, or lack of connectivity will cause failure.
 4. **Android-specific** -- check that stores are correctly listed in the `Builder` (e.g., `GoogleStore`, `HuaweiStore`, `AmazonStore`). A misconfigured store array causes init failure.
 5. **iOS-specific** -- check the StoreKit configuration. If using StoreKit Configuration files for testing, ensure they are set in the scheme. Check that the app has the In-App Purchase capability.
-6. **React Native / Flutter / Cordova** -- check that the native module is correctly linked. Run `pod install` (iOS) or verify the Gradle dependency (Android).
+6. **React Native / Flutter / Cordova** -- check that the native module is correctly linked. iOS: run `pod install` (React Native), or check that the Purchasely Swift package is resolved in Xcode (Flutter, Cordova). Android: verify the Gradle dependency.
 
 ### Deeplinks Not Working
 

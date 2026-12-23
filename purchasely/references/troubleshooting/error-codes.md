@@ -85,9 +85,9 @@ What each error case means, when it fires, and what to do about it. Errors surfa
 | 5.3.x and earlier | Not compatible with Billing 8 (`NoSuchMethodError` at run time) | not applicable |
 | 5.4.0 to 5.7.x | Billing 8 works with the fixes below | 2.1 |
 | 6.2.x | 8.3.0, included in the SDK | 2.2 |
-| 6.3.0 | 9.1.0, included in the SDK. Gradle resolves your app to this version | 2.2 |
+| 6.3.0 and 6.4.0 | 9.1.0, included in the SDK. Gradle resolves your app to this version | 2.2 |
 
-- **Do not force an older Billing version.** On 6.3.0, a `force("...:8.3.0")` or a dependency on `billing-ktx:8.3.0` pulls an older Billing than the SDK expects. Remove it. Gradle resolves your app to 9.1.0.
+- **Do not force an older Billing version.** On 6.3.0 and later, a `force("...:8.3.0")` or a dependency on `billing-ktx:8.3.0` pulls an older Billing than the SDK expects. Remove it. Gradle resolves your app to 9.1.0.
 - If your app calls the Billing Library directly, do not use the APIs that Billing 9 removes: `SkuDetails`, `SkuDetailsParams`, `BillingClient.SkuType` and `QueryPurchaseHistoryParams`. Read the [Billing 9 migration guide](https://developer.android.com/google/play/billing/migrate-gpblv9).
 - On React Native, Flutter and Cordova, the Billing version is the one of the native Android artifact. Check which native version your bridge package pins.
 

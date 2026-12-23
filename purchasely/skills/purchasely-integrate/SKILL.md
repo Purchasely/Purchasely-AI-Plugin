@@ -75,7 +75,7 @@ Before writing integration code, run a Purchasely expert checkpoint. If the harn
 
 If that subagent is not available, do the checkpoint inline using the `purchasely-sdk-expert` guidance when available, or this fallback checklist:
 
-- Confirm the SDK generation: native iOS uses v6 (`6.4.0`, stable GA); native Android uses v6 (`6.4.0`, stable GA — Android never had a `6.0.0` tag); Flutter uses v6 (`6.3.0`, pulling native iOS `6.3.0` + Android core `6.3.0`); React Native uses v6 (`6.3.0`, stable GA, npm `latest`); Cordova uses v6 (`6.3.0`, stable GA, npm `latest`).
+- Confirm the SDK generation: native iOS uses v6 (`6.4.0`, stable GA); native Android uses v6 (`6.4.0`, stable GA — Android never had a `6.0.0` tag); Flutter uses v6 (`6.4.0`, pulling native iOS `6.4.0` + Android core `6.4.0`); React Native uses v6 (`6.4.0`, stable GA, npm `latest`); Cordova uses v6 (`6.4.0`, stable GA, npm `latest`).
 - Confirm versions are pinned from `../../references/sdk-versions.md` and no floating ranges are introduced.
 - Confirm Full mode is explicit when Purchasely must process and validate purchases.
 - Confirm the presentation path matches the platform generation and handles `DEACTIVATED` / `FALLBACK` where relevant.

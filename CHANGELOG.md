@@ -6,8 +6,9 @@ All notable changes to this project are documented here. The format is based on 
 
 ### Added
 
+- React Native, Flutter and Cordova 6.4.0: the form listener (`addFormListener`, `setFormListener`), the Piano visitor id and `component_name` in the platform references and in `references/concepts/forms.md`. React Native and Flutter: Custom Screens (`setCustomScreenProvider`) in `references/concepts/byos.md`, with their limits. Flutter: `androidGestureRecognizers` for an inline paywall in a scroll view.
 - Native SDK 6.4.0 (iOS and Android): `references/concepts/forms.md` documents forms and text fields, with the listener (`PLYFormDelegate` on iOS, `FormListener` on Android), the type of each value, the consent rule and a troubleshooting table. The platform references, the campaigns, attributes, privacy, identity, Lottie and analytics pages have the other changes: `ply_campaigns` replaces `ply_experiments`, `userLogin` over another logged-in user clears the attributes, `pianoVisitorId` on iOS.
-- `purchasely-review`: checks for the `Purchasely` pod, the attributes set before `userLogin`, the form listener and the replaced attributes. `purchasely-debug`: five 6.4.0 symptoms.
+- `purchasely-review`: checks for the `Purchasely` pod, the attributes set before `userLogin`, the form listener, the replaced attributes, and the Custom Screens of React Native and Flutter. `purchasely-debug`: seven 6.4.0 symptoms.
 - `antigravity/README.md`: the page that the Antigravity Marketplace shows before an install. It lists the skills, the sign-in steps and example requests.
 - `gemini-extension.json`: the Purchasely MCP server (`https://mcp.purchasely.io/mcp`, Streamable HTTP). `gemini extensions install` now gives the skills and the MCP server; Gemini CLI signs you in with OAuth.
 - `antigravity/`: an Antigravity plugin with the nine skills, an always-on rule, the Purchasely MCP server (OAuth with dynamic client registration), a logo and suggested prompts. Install it with `agy plugin install ./antigravity` from a clone.
@@ -16,7 +17,7 @@ All notable changes to this project are documented here. The format is based on 
 ### Changed
 
 - iOS install: Swift Package Manager (or Carthage) only. CocoaPods accepts no new version since December 2, 2026, and its last Purchasely version is 6.3.0. The skills no longer add `pod 'Purchasely'`, and explain the move to the Swift package.
-- Version pins of native iOS and Android: 6.4.0.
+- Version pins of native iOS, native Android, React Native, Flutter and Cordova: 6.4.0. On iOS, Flutter needs Swift Package Manager and Cordova needs `cordova-ios` 8 or later.
 - `purchasely-integrate`, `purchasely-review`, `purchasely-migrate`, `purchasely-debug` and `purchasely-sdk-expert`: each `SKILL.md` is now a short entry file (10 to 21 KB, down from 26 to 76 KB). The long steps moved, unchanged, to a `references/` folder inside each skill. The agent reads a step's file before it does that step. Antigravity cut these five skills at 24,000 bytes; it now loads them whole. The instructions do not change.
 - `AGENTS.md` and `GEMINI.md`: one line says where a skill's own `references/` files live.
 

@@ -10,11 +10,11 @@ Run the appropriate installation commands and modify project files as needed.
 |----------|-----------------------|
 | iOS (native) | **6.4.0** (stable GA) |
 | Android (native) | **6.4.0** (stable GA — Android never had a `6.0.0` tag) |
-| Flutter | **6.3.0** (stable, pulls native iOS `6.3.0` + Android core `6.3.0`) |
-| React Native | **6.3.0** (stable GA, npm `latest` tag) |
-| Cordova | **6.3.0** (stable GA, npm `latest` tag) |
+| Flutter | **6.4.0** (stable, pulls native iOS `6.4.0` + Android core `6.4.0`) |
+| React Native | **6.4.0** (stable GA, npm `latest` tag) |
+| Cordova | **6.4.0** (stable GA, npm `latest` tag) |
 
-**Pin exactly on Android, Flutter, React Native, and Cordova** — never floating (`5.+`, `6.+`, `^5.0.0`, `^6.3.0`). Floating versions break reproducibility and silently pull regressions. **iOS is the exception**: it's stable GA, so a minor-range pin is the recommended form — SPM `from: "6.4.0"` — see the iOS install section below. React Native and Cordova are also stable GA now, but keep the exact pin across all packages for cross-package alignment.
+**Pin exactly on Android, Flutter, React Native, and Cordova** — never floating (`5.+`, `6.+`, `^5.0.0`, `^6.4.0`). Floating versions break reproducibility and silently pull regressions. **iOS is the exception**: it's stable GA, so a minor-range pin is the recommended form — SPM `from: "6.4.0"` — see the iOS install section below. React Native and Cordova are also stable GA now, but keep the exact pin across all packages for cross-package alignment.
 
 **Before installing, ask the user these questions (adapt per platform):**
 
@@ -104,7 +104,7 @@ Then sync Gradle.
 
 Requirements: iOS 15.1+ (set by the `react-native-purchasely` podspec, aligned with RN 0.86), Android minSdkVersion 23, compileSdk 35 (align compileSdk/targetSdk on the existing app, 35+). Built and tested against React Native 0.86 / Node 22.
 
-> **React Native is on the v6 API** (same generation as native iOS / Android / Flutter — no longer grouped with Cordova) and is now **stable GA**. `react-native-purchasely 6.3.0` pulls the native iOS 6.3.0 / Android 6.3.0 SDKs (iOS through Swift Package Manager inside the `react-native-purchasely` pod, Android `io.purchasely:core`) and exposes the v6 TypeScript surface: `Purchasely.builder('key')…start()`, `Purchasely.presentation.placement(id).build()` → a `PLYPresentationRequest` (`preload()` / `display(transition?)`), and the per-action `Purchasely.interceptAction(kind, handler)` returning `'success' | 'failed' | 'notHandled'` strings. `../../../references/react-native/integration.md` documents the v6 API.
+> **React Native is on the v6 API** (same generation as native iOS / Android / Flutter — no longer grouped with Cordova) and is now **stable GA**. `react-native-purchasely 6.4.0` pulls the native iOS 6.4.0 / Android 6.4.0 SDKs (iOS through Swift Package Manager inside the `react-native-purchasely` pod, Android `io.purchasely:core`) and exposes the v6 TypeScript surface: `Purchasely.builder('key')…start()`, `Purchasely.presentation.placement(id).build()` → a `PLYPresentationRequest` (`preload()` / `display(transition?)`), and the per-action `Purchasely.interceptAction(kind, handler)` returning `'success' | 'failed' | 'notHandled'` strings. `../../../references/react-native/integration.md` documents the v6 API.
 
 **1. Install the core SDK:**
 ```bash
@@ -148,42 +148,43 @@ allprojects {
 }
 ```
 
-**CRITICAL: All Purchasely packages must be at the exact same version.** Pin to the **exact** `6.3.0` — stable GA now, but keep the exact pin (never a caret / range) for cross-package alignment (see `../../../references/sdk-versions.md`):
+**CRITICAL: All Purchasely packages must be at the exact same version.** Pin to the **exact** `6.4.0` — stable GA now, but keep the exact pin (never a caret / range) for cross-package alignment (see `../../../references/sdk-versions.md`):
 ```json
 "dependencies": {
-  "react-native-purchasely": "6.3.0",
-  "@purchasely/react-native-purchasely-google": "6.3.0",
-  "@purchasely/react-native-purchasely-android-player": "6.3.0"
+  "react-native-purchasely": "6.4.0",
+  "@purchasely/react-native-purchasely-google": "6.4.0",
+  "@purchasely/react-native-purchasely-android-player": "6.4.0"
 }
 ```
 
-> **Native dependency.** `react-native-purchasely 6.3.0` pins the native iOS 6.3.0 / Android 6.3.0 SDKs: Android `io.purchasely:core` / `google-play` / `player` on **Maven Central**. From 6.3.0 the iOS SDK comes from Swift Package Manager inside the `react-native-purchasely` pod, not from the `Purchasely` pod: remove any `pod 'Purchasely'` line or `Purchasely-iOS` package from the app, and use CocoaPods 1.13 or later. See [`../../../references/react-native/integration.md`](../../../references/react-native/integration.md).
+> **Native dependency.** `react-native-purchasely 6.4.0` pins the native iOS 6.4.0 / Android 6.4.0 SDKs: Android `io.purchasely:core` / `google-play` / `player` on **Maven Central**. From 6.3.0 the iOS SDK comes from Swift Package Manager inside the `react-native-purchasely` pod, not from the `Purchasely` pod: remove any `pod 'Purchasely'` line or `Purchasely-iOS` package from the app, and use CocoaPods 1.13 or later. See [`../../../references/react-native/integration.md`](../../../references/react-native/integration.md).
 
 ### Flutter
 
 Requirements: iOS 13.4+, Android minSdk 23, compileSdk 36, targetSdk 35
 
-> **Flutter is on the v6 API** (same generation as native iOS / Android — no longer grouped with React Native / Cordova). `purchasely_flutter 6.3.0` is stable GA and pulls native iOS `Purchasely 6.3.0` + Android `io.purchasely:core 6.3.0` (Android never had a `6.0.0` native tag) and exposes the v6 Dart surface: `PurchaselyBuilder.apiKey(...).start()`, `PresentationBuilder` → `PresentationRequest` (`preload()` / `display([Transition])`), and the per-action `Purchasely.interceptAction(kind, handler)` returning an `InterceptResult`. `../../../references/flutter/integration.md` and `../../../references/flutter/migration-v6.md` document the v6 API.
+> **Flutter is on the v6 API** (same generation as native iOS / Android — no longer grouped with React Native / Cordova). `purchasely_flutter 6.4.0` is stable GA and pulls native iOS `Purchasely 6.4.0` + Android `io.purchasely:core 6.4.0` (Android never had a `6.0.0` native tag) and exposes the v6 Dart surface: `PurchaselyBuilder.apiKey(...).start()`, `PresentationBuilder` → `PresentationRequest` (`preload()` / `display([Transition])`), and the per-action `Purchasely.interceptAction(kind, handler)` returning an `InterceptResult`. `../../../references/flutter/integration.md` and `../../../references/flutter/migration-v6.md` document the v6 API.
 
 **1. Install the core SDK:**
 ```bash
-flutter pub add purchasely_flutter:6.3.0
+flutter pub add purchasely_flutter:6.4.0
 ```
 
 **2. Install the store dependency (required for Android):**
 ```bash
 # Google Play — required if targeting Google Play Store
-flutter pub add purchasely_google:6.3.0
+flutter pub add purchasely_google:6.4.0
 ```
 
 **3. Optional — video player for Android:**
 ```bash
-flutter pub add purchasely_android_player:6.3.0
+flutter pub add purchasely_android_player:6.4.0
 ```
 
-**4. iOS pods:**
+**4. iOS: use Swift Package Manager.** The `Purchasely` pod stops at `6.3.0`, so CocoaPods cannot install `purchasely_flutter 6.4.0`. Flutter 3.44 and later use Swift Package Manager by default. On an older version:
 ```bash
-cd ios && pod install
+flutter config --enable-swift-package-manager
+flutter clean && flutter pub get
 ```
 
 **5. Android setup** — edit `android/build.gradle`:
@@ -202,34 +203,36 @@ allprojects {
 }
 ```
 
-**CRITICAL: All Purchasely packages must be at the exact same version.** Pin to `6.3.0` (see `../../../references/sdk-versions.md`):
+**CRITICAL: All Purchasely packages must be at the exact same version.** Pin to `6.4.0` (see `../../../references/sdk-versions.md`):
 ```yaml
 dependencies:
-  purchasely_flutter: 6.3.0
-  purchasely_google: 6.3.0
-  purchasely_android_player: 6.3.0
+  purchasely_flutter: 6.4.0
+  purchasely_google: 6.4.0
+  purchasely_android_player: 6.4.0
 ```
 
-> **Native dependency.** `purchasely_flutter 6.3.0` pins native iOS `Purchasely 6.3.0` (CocoaPods trunk) and Android `io.purchasely:core 6.3.0` / `google-play` / `player` (Maven Central) — so the project builds from the public repositories with no `mavenLocal()` and no development pod.
+> **Native dependency.** `purchasely_flutter 6.4.0` pins native iOS `Purchasely 6.4.0` (Swift Package Manager) and Android `io.purchasely:core 6.4.0` / `google-play` / `player` (Maven Central) — so the project builds from the public repositories with no `mavenLocal()` and no development pod.
 
 ### Cordova
 
 Requirements: iOS 13.4+, Android minSdk 23, compileSdk 36, targetSdk 35
 
-> **Cordova is on the v6 builder API** (same generation as native iOS / Android / Flutter / React Native), and unlike them it ships as a **stable** release (npm `latest`, not `@next`). `@purchasely/cordova-plugin-purchasely 6.3.0` pulls the native iOS `Purchasely 6.3.0` / Android `io.purchasely:core 6.3.0` SDKs and exposes the v6 JS surface: `Purchasely.builder(apiKey)…start()` (the v5-shaped `Purchasely.start({...}, ok, err)` options object is also still accepted, now as a single object instead of positional args), `Purchasely.presentation` builder/request (`preload()` / `display()`), and per-action `Purchasely.interceptAction(kind, handler)`. `../../../references/cordova/integration.md` and `../../../references/cordova/migration-v6.md` document the v6 API.
+> **Cordova is on the v6 builder API** (same generation as native iOS / Android / Flutter / React Native), and unlike them it ships as a **stable** release (npm `latest`, not `@next`). `@purchasely/cordova-plugin-purchasely 6.4.0` pulls the native iOS `Purchasely 6.4.0` / Android `io.purchasely:core 6.4.0` SDKs and exposes the v6 JS surface: `Purchasely.builder(apiKey)…start()` (the v5-shaped `Purchasely.start({...}, ok, err)` options object is also still accepted, now as a single object instead of positional args), `Purchasely.presentation` builder/request (`preload()` / `display()`), and per-action `Purchasely.interceptAction(kind, handler)`. `../../../references/cordova/integration.md` and `../../../references/cordova/migration-v6.md` document the v6 API.
 
 **1. Install the core plugin:**
 ```bash
-cordova plugin add @purchasely/cordova-plugin-purchasely@6.3.0
+cordova plugin add @purchasely/cordova-plugin-purchasely@6.4.0
 ```
 
 **2. Install the store dependency (required for Android):**
 ```bash
 # Google Play — required if targeting Google Play Store
-cordova plugin add @purchasely/cordova-plugin-purchasely-google@6.3.0
+cordova plugin add @purchasely/cordova-plugin-purchasely-google@6.4.0
 ```
 
-**3. Android setup** — edit `android/build.gradle`:
+**3. iOS: use Swift Package Manager.** Plugin 6.4.0 needs `cordova-ios` 8 or later, or a Capacitor project in SPM mode. The `Purchasely` pod stops at `6.3.0`.
+
+**4. Android setup** — edit `android/build.gradle`:
 ```groovy
 buildscript {
     ext {
@@ -245,11 +248,11 @@ allprojects {
 }
 ```
 
-**CRITICAL: All Purchasely packages must be at the exact same version.** Pin to `6.3.0` (see `../../../references/sdk-versions.md`):
+**CRITICAL: All Purchasely packages must be at the exact same version.** Pin to `6.4.0` (see `../../../references/sdk-versions.md`):
 ```json
 "dependencies": {
-  "@purchasely/cordova-plugin-purchasely": "6.3.0",
-  "@purchasely/cordova-plugin-purchasely-google": "6.3.0"
+  "@purchasely/cordova-plugin-purchasely": "6.4.0",
+  "@purchasely/cordova-plugin-purchasely-google": "6.4.0"
 }
 ```
 

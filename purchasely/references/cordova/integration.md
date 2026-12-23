@@ -11,24 +11,32 @@
 > - [`../concepts/user-attributes-targeting.md`](../concepts/user-attributes-targeting.md) — audience targeting + GDPR consent
 > - [`../concepts/privacy-settings.md`](../concepts/privacy-settings.md) — `revokeDataProcessingConsent` and privacy purposes
 > - [`../concepts/subscription-checks.md`](../concepts/subscription-checks.md) — gating premium content, restore purchases
-> - [`../sdk-versions.md`](../sdk-versions.md) — latest stable versions (pin to **6.3.0** for Cordova)
+> - [`../sdk-versions.md`](../sdk-versions.md) — latest stable versions (pin to **6.4.0** for Cordova)
 > - [`./migration-v6.md`](./migration-v6.md) — full v5 → v6 API mapping if migrating an existing integration
 
-**Cordova is on the v6 builder API** (`Purchasely.builder`, `Purchasely.presentation`, `Purchasely.interceptAction`) as a **stable** release (npm `latest`, not `@next`) — pulling native iOS `Purchasely 6.3.0` / Android `io.purchasely:core 6.3.0` at plugin 6.3.0 (6.2.0 pulled 6.2.0 / 6.2.0, 6.1.0 pulled 6.1.0 / 6.1.0, 6.1.1 pulled iOS 6.1.2 / Android 6.1.1).
+**Cordova is on the v6 builder API** (`Purchasely.builder`, `Purchasely.presentation`, `Purchasely.interceptAction`) as a **stable** release (npm `latest`, not `@next`) — pulling native iOS `Purchasely 6.4.0` / Android `io.purchasely:core 6.4.0` at plugin 6.4.0 (6.3.0 pulled 6.3.0 / 6.3.0, 6.2.0 pulled 6.2.0 / 6.2.0, 6.1.0 pulled 6.1.0 / 6.1.0, 6.1.1 pulled iOS 6.1.2 / Android 6.1.1).
 
 ## Installation
 
-Requirements: iOS 13.4+ (the native xcframework floor), Android minSdk 23, compileSdk 36, targetSdk 35, `cordova >=11.0.0`, `cordova-android >=12.0.0`. The bridge did not change these floors between 6.0.0 and 6.3.0. Pin all packages to **6.3.0** (see [`../sdk-versions.md`](../sdk-versions.md)).
+Requirements: iOS 13.4+ (the native xcframework floor), Android minSdk 23, compileSdk 36, targetSdk 35, `cordova >=11.0.0`, `cordova-android >=12.0.0`. The bridge did not change these floors between 6.0.0 and 6.4.0. Pin all packages to **6.4.0** (see [`../sdk-versions.md`](../sdk-versions.md)).
 
 ```bash
 # Core plugin
-cordova plugin add @purchasely/cordova-plugin-purchasely@6.3.0
+cordova plugin add @purchasely/cordova-plugin-purchasely@6.4.0
 
 # Google Play — required if targeting Google Play Store
-cordova plugin add @purchasely/cordova-plugin-purchasely-google@6.3.0
+cordova plugin add @purchasely/cordova-plugin-purchasely-google@6.4.0
 ```
 
 **CRITICAL: All Purchasely packages must be at the exact same version.**
+
+### iOS Setup
+
+**Plugin 6.4.0 needs Swift Package Manager on iOS.** CocoaPods accepts no new version since December 2, 2026, and its last `Purchasely` pod is `6.3.0`.
+
+- Cordova: use `cordova-ios` 8 or later. `cordova-ios` 7 and earlier use CocoaPods: `pod install` cannot find `Purchasely` 6.4.0.
+- Capacitor: use an iOS project in Swift Package Manager mode.
+- An app that must stay on CocoaPods stays on plugin `6.3.0`.
 
 ### Android Setup
 
@@ -330,9 +338,9 @@ Fire-and-forget calls (`Purchasely.synchronize()`, no args) still work.
 
 In Observer mode, a `purchase` interceptor that returns `Purchasely.InterceptResult.success` auto-synchronizes. A `restore` interceptor does it on Android only: on iOS, call `Purchasely.synchronize()` in the handler before you return success (see [Restore on iOS](../concepts/observer-mode-post-purchase.md#restore-on-ios-synchronize-yourself)).
 
-## What 6.1.0, 6.1.1, 6.2.0 and 6.3.0 add
+## What 6.1.0, 6.1.1, 6.2.0, 6.3.0 and 6.4.0 add
 
-Plugin 6.1.0, 6.1.1, 6.2.0 and 6.3.0 are additive. An existing 6.0.0 integration needs no code change, except for one value change (see [SubscriptionSource value change](#subscriptionsource-value-change-610)). Native pins: 6.1.0 = iOS `6.1.0` / Android `6.1.0`, 6.1.1 = iOS `6.1.2` / Android `6.1.1`, 6.2.0 = iOS `6.2.0` / Android `6.2.0`, 6.3.0 = iOS `6.3.0` / Android `6.3.0`. The plugin has no inline or embedded presentation view in 6.3.0. Do not promise one.
+Plugin 6.1.0, 6.1.1, 6.2.0, 6.3.0 and 6.4.0 remove no public API. An existing 6.0.0 integration needs no code change, except for one value change (see [SubscriptionSource value change](#subscriptionsource-value-change-610)) and the behavior changes of 6.4.0 (see [Other changes (6.4.0)](#other-changes-640)). Native pins: 6.1.0 = iOS `6.1.0` / Android `6.1.0`, 6.1.1 = iOS `6.1.2` / Android `6.1.1`, 6.2.0 = iOS `6.2.0` / Android `6.2.0`, 6.3.0 = iOS `6.3.0` / Android `6.3.0`, 6.4.0 = iOS `6.4.0` / Android `6.4.0`. The plugin has no inline or embedded presentation view in 6.4.0. Do not promise one.
 
 ### Web redemption listener (6.1.0)
 
@@ -453,7 +461,7 @@ Purchasely.removeUserSubscriptionStatusListener();
 
 ### Experiments and exposure (6.3.0)
 
-A campaign can run an experiment. One variant of the experiment shows no screen. The SDK serves that variant as a presentation of type `Purchasely.PresentationType.deactivated`. Two new events carry the experiment: `EXPERIMENT_ASSIGNED` and `EXPERIMENT_EXPOSED`. They have the properties `experiment_id` and `experiment_variant_id`. Two new built-in attributes exist: `ply_experiments` (a list) and `ply_holdout`.
+A campaign can run an experiment. One variant of the experiment shows no screen. The SDK serves that variant as a presentation of type `Purchasely.PresentationType.deactivated`. Two new events carry the experiment: `EXPERIMENT_ASSIGNED` and `EXPERIMENT_EXPOSED`. They have the properties `experiment_id` and `experiment_variant_id`. Two new built-in attributes exist: `ply_experiments` (a list, replaced by `ply_campaigns` in 6.4.0) and `ply_holdout`.
 
 - `display()` on a `deactivated` presentation opens no screen and returns no error. It does not call `onPresented`. It resolves once with an empty outcome (the presentation, no plan, no error). The SDK records the exposure at that `display()`.
 - If the app preloads a `deactivated` presentation and does not call `display()`, call `Purchasely.exposed(presentation, success, error)` once, at the point where the user would have seen the screen. Pass the object that `preload()` returned. Do not call `exposed()` after `display()`: the exposure would count twice. The SDK ignores `exposed()` for other presentation types. Another value than a `preload()` object fails with `ARG_INVALID`.
@@ -489,8 +497,39 @@ Both calls fail with `ARG_INVALID` for a value that `preload()` did not return.
 - Android: `restoreAllProducts` and `silentRestoreAllProducts` call the `error` callback when Google Play Billing is unavailable. 6.2.0 called `success`. Handle the `error` callback.
 - Android: 6.3.0 uses Google Play Billing Library 9.1.0. Do not force Billing 8.3.0.
 - Android: the SDK starts only when a screen of the app is open. A start in the background (push, job) waits for the next screen. User attributes and dynamic offerings that you set while the start waits are dropped: set them again after `start()` succeeds.
-- iOS: Cordova 8 uses SwiftPM. A Capacitor app can use SwiftPM or CocoaPods.
+- iOS: `cordova-ios` 8 uses SwiftPM. A Capacitor app can use SwiftPM or CocoaPods with 6.3.0. From 6.4.0, SwiftPM is required (see [iOS Setup](#ios-setup)).
 - The `ply/restore` deeplink (`{your_scheme}://ply/restore`) restores purchases like the paywall Restore button. It works in Full mode only, and needs deeplinks allowed.
+
+### Form listener (6.4.0)
+
+`addFormListener` gives the answers of a form when the user submits it. The guide, with the type of each value, is [`../concepts/forms.md`](../concepts/forms.md).
+
+```javascript
+Purchasely.addFormListener(
+  function(form) {
+    if (form.formId !== 'onboarding_profile') return;
+    // form.values: { email: 'a@b.co', newsletter: true, goals: ['run', 'swim'] }
+    // form.presentation: the screen that sent the form, or null
+    saveProfile(form.values);
+  },
+  function(error) { console.error('Form listener error:', error); }
+);
+
+// Later
+Purchasely.removeFormListener();
+```
+
+A second call replaces the callback.
+
+### Other changes (6.4.0)
+
+- `Purchasely.Attribute.PIANO_VISITOR_ID` replaces `AT_INTERNET_ID_CLIENT`, which is deprecated and still works.
+- `userLogin` with another user while one is logged in logs the first user out and clears their attributes. Set the attributes of the new user after `userLogin`.
+- `getBuiltInAttributes()` returns `ply_campaigns`. It no longer returns `ply_experiments` and the four `ply_*campaigns*` display attributes. See [`../concepts/campaigns.md`](../concepts/campaigns.md#the-ply_campaigns-attribute-640).
+- The SDK does not save the answers of a screen as user attributes when the user refuses `personalization`.
+- iOS: closing a flow sends one `PRESENTATION_CLOSED`, not one for each step. A campaign that an SDK event triggers no longer depends on `analytics`: revoke `campaigns` to stop it.
+- `OPTIONS_VALIDATED` has `component_name` in its properties.
+- Custom Screens (BYOS) rendered by the app exist on React Native and Flutter only. On Cordova, keep the [CLIENT presentations](#client-presentations-630) calls.
 
 ### Other behavior changes
 
@@ -501,7 +540,7 @@ Both calls fail with `ARG_INVALID` for a value that `preload()` did not return.
 
 ## Other API
 
-Exported functions that the sections above do not cover. Signatures come from `www/Purchasely.js` at 6.3.0. A callback that is not shown does not exist.
+Exported functions that the sections above do not cover. Signatures come from `www/Purchasely.js` at 6.4.0. A callback that is not shown does not exist.
 
 | Function | Notes |
 | --- | --- |

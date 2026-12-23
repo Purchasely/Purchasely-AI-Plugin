@@ -94,7 +94,7 @@ Before returning review findings, run a Purchasely expert checkpoint. If the har
 
 If that subagent is not available, do the checkpoint inline using the `purchasely-sdk-expert` guidance when available, or this fallback checklist:
 
-- Confirm the SDK generation used for each finding: native iOS uses v6 (`6.4.0`, stable GA); native Android uses v6 (`6.4.0`, stable GA — Android never had a `6.0.0` tag); Flutter uses v6 (`6.3.0`, pulling native iOS `6.3.0` + Android core `6.3.0`); React Native uses v6 (`6.3.0`, stable GA, npm `latest`, pulling native iOS `6.3.0` / Android `6.3.0`); Cordova uses v6 (`6.3.0`, stable GA, npm `latest`, pulling native iOS `6.3.0` / Android `6.3.0`).
+- Confirm the SDK generation used for each finding: native iOS uses v6 (`6.4.0`, stable GA); native Android uses v6 (`6.4.0`, stable GA — Android never had a `6.0.0` tag); Flutter uses v6 (`6.4.0`, pulling native iOS `6.4.0` + Android core `6.4.0`); React Native uses v6 (`6.4.0`, stable GA, npm `latest`, pulling native iOS `6.4.0` / Android `6.4.0`); Cordova uses v6 (`6.4.0`, stable GA, npm `latest`, pulling native iOS `6.4.0` / Android `6.4.0`).
 - Confirm version findings compare against `../../references/sdk-versions.md`.
 - Confirm Full-vs-Observer findings account for the v6 default running mode change (applies to Cordova too — it no longer defaults to Full).
 - Confirm removed/deprecated API findings are platform-specific and do not flag valid v6 APIs as if they were the removed v5 ones (React Native and Cordova are both now on the v6 builder API).

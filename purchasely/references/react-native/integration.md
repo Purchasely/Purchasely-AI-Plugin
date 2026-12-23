@@ -1,6 +1,6 @@
 # React Native Integration
 
-Purchasely React Native is on the **v6 API**, the same generation as the native iOS and Android SDKs. The plugin pins **`6.3.0`** (stable GA) on every layer: all five npm packages (`react-native-purchasely`, `@purchasely/react-native-purchasely-google`, `@purchasely/react-native-purchasely-android-player`, `@purchasely/react-native-purchasely-amazon`, `@purchasely/react-native-purchasely-huawei`) are `6.3.0`, and they pull the native SDKs (iOS `Purchasely 6.3.0` through SwiftPM inside the `react-native-purchasely` pod, Android `io.purchasely:core 6.3.0` on Maven Central, both pinned in the `6.3.0` tag). The public JS/TS symbols are **`PLY`-prefixed** (`Purchasely.builder`, `PLYPresentationBuilder`, `PLYPresentationRequest`, `PLYLoadedPresentation`, `PLYPresentationOutcome`, `PLYTransition`, …) — there are no `v6` / `V6` symbols.
+Purchasely React Native is on the **v6 API**, the same generation as the native iOS and Android SDKs. The plugin pins **`6.4.0`** (stable GA) on every layer: all five npm packages (`react-native-purchasely`, `@purchasely/react-native-purchasely-google`, `@purchasely/react-native-purchasely-android-player`, `@purchasely/react-native-purchasely-amazon`, `@purchasely/react-native-purchasely-huawei`) are `6.4.0`, and they pull the native SDKs (iOS `Purchasely 6.4.0` through SwiftPM inside the `react-native-purchasely` pod, Android `io.purchasely:core 6.4.0` on Maven Central, both pinned in the `6.4.0` tag). The public JS/TS symbols are **`PLY`-prefixed** (`Purchasely.builder`, `PLYPresentationBuilder`, `PLYPresentationRequest`, `PLYLoadedPresentation`, `PLYPresentationOutcome`, `PLYTransition`, …) — there are no `v6` / `V6` symbols.
 
 Three areas changed shape from v5: **starting the SDK** (`Purchasely.builder(apiKey)`), **displaying / preloading / closing a presentation** (`Purchasely.presentation` + `PLYPresentationRequest`), and the **action interceptor** (`Purchasely.interceptAction`). Everything else on the `Purchasely` default export — purchases, restore, identity, catalog, subscriptions data, user attributes, events, dynamic offerings, consent and config — remains source-compatible. Note the **deeplink API changed**: `isDeeplinkHandled` / `readyToOpenDeeplink` are **removed** (no alias) — use `Purchasely.handleDeeplink(uri)` and `Purchasely.allowDeeplink(bool)`. See [`migration-v6.md`](./migration-v6.md) for the full v5 → v6 old→new mapping.
 
@@ -15,27 +15,27 @@ Three areas changed shape from v5: **starting the SDK** (`Purchasely.builder(api
 > - [`../concepts/user-attributes-targeting.md`](../concepts/user-attributes-targeting.md) — audience targeting + GDPR consent
 > - [`../concepts/privacy-settings.md`](../concepts/privacy-settings.md) — `revokeDataProcessingConsent` and privacy purposes
 > - [`../concepts/subscription-checks.md`](../concepts/subscription-checks.md) — gating premium content, restore purchases
-> - [`../sdk-versions.md`](../sdk-versions.md) — latest versions (pin React Native to **6.3.0**)
+> - [`../sdk-versions.md`](../sdk-versions.md) — latest versions (pin React Native to **6.4.0**)
 
 ## Installation
 
-Pin all packages to the exact same version, `6.3.0`. Use `--save-exact`. `6.3.0` is stable GA, so a floating range (`^6.3.0`, `6.x`) would resolve too, but an exact pin keeps every Purchasely package in lockstep.
+Pin all packages to the exact same version, `6.4.0`. Use `--save-exact`. `6.4.0` is stable GA, so a floating range (`^6.4.0`, `6.x`) would resolve too, but an exact pin keeps every Purchasely package in lockstep.
 
 ```bash
 # Core SDK
-npm install react-native-purchasely@6.3.0 --save-exact
+npm install react-native-purchasely@6.4.0 --save-exact
 
 # Google Play — required if targeting Google Play Store
-npm install @purchasely/react-native-purchasely-google@6.3.0 --save-exact
+npm install @purchasely/react-native-purchasely-google@6.4.0 --save-exact
 
 # Video Player — optional, for video support in paywalls on Android
-npm install @purchasely/react-native-purchasely-android-player@6.3.0 --save-exact
+npm install @purchasely/react-native-purchasely-android-player@6.4.0 --save-exact
 
 # Amazon Appstore — optional, Android alt store
-npm install @purchasely/react-native-purchasely-amazon@6.3.0 --save-exact
+npm install @purchasely/react-native-purchasely-amazon@6.4.0 --save-exact
 
 # Huawei AppGallery — optional, Android alt store
-npm install @purchasely/react-native-purchasely-huawei@6.3.0 --save-exact
+npm install @purchasely/react-native-purchasely-huawei@6.4.0 --save-exact
 ```
 
 **CRITICAL: All Purchasely packages must be at the exact same version, pinned exactly (never floating).** Check `package.json`:
@@ -43,16 +43,16 @@ npm install @purchasely/react-native-purchasely-huawei@6.3.0 --save-exact
 ```json
 {
   "dependencies": {
-    "react-native-purchasely": "6.3.0",
-    "@purchasely/react-native-purchasely-google": "6.3.0",
-    "@purchasely/react-native-purchasely-android-player": "6.3.0"
+    "react-native-purchasely": "6.4.0",
+    "@purchasely/react-native-purchasely-google": "6.4.0",
+    "@purchasely/react-native-purchasely-android-player": "6.4.0"
   }
 }
 ```
 
 > **Toolchain.** The v6 React Native SDK is built and tested against **React Native 0.86** and **Node 22** (`.nvmrc` → `v22`).
 
-> **Native dependency.** `react-native-purchasely 6.3.0` pulls the native SDKs transitively: iOS `Purchasely 6.3.0` and Android `io.purchasely:core 6.3.0` (Maven Central). The toolchain floors are iOS 15.1 and `minSdkVersion 23`. You do not bump the native dependencies yourself; the plugin's pinning is correct.
+> **Native dependency.** `react-native-purchasely 6.4.0` pulls the native SDKs transitively: iOS `Purchasely 6.4.0` and Android `io.purchasely:core 6.4.0` (Maven Central). The toolchain floors are iOS 15.1 and `minSdkVersion 23`. You do not bump the native dependencies yourself; the plugin's pinning is correct.
 
 ### iOS Setup
 
@@ -445,7 +445,7 @@ const subscription = Purchasely.addEventListener((event) => {
 subscription.remove();
 ```
 
-6.3.0 adds two events for campaign experiments: `EXPERIMENT_ASSIGNED` and `EXPERIMENT_EXPOSED`. Both carry `properties.experiment_id` and `properties.experiment_variant_id`. Both names are in the `PLYEventName` union. See [What 6.3.0 adds](#after-600-what-610-611-620-and-630-add).
+6.3.0 adds two events for campaign experiments: `EXPERIMENT_ASSIGNED` and `EXPERIMENT_EXPOSED`. Both carry `properties.experiment_id` and `properties.experiment_variant_id`. Both names are in the `PLYEventName` union. See [What 6.3.0 adds](#after-600-what-610-611-620-630-and-640-add).
 
 ## Subscriptions
 
@@ -592,9 +592,9 @@ try {
 
 > **Resolving a `purchase` interceptor with `'success'` already auto-synchronizes the receipt** — do not also call `Purchasely.synchronize()` in that handler. **A `restore` interceptor auto-synchronizes on Android only:** on iOS, call `Purchasely.synchronize()` in the handler before you return `'success'` (see [Restore on iOS](../concepts/observer-mode-post-purchase.md#restore-on-ios-synchronize-yourself)). Also call `synchronize()` for purchases processed **outside** the interceptor flow (e.g. a "Restore Purchases" button, or a client-side/BYOS presentation). If you need to chain a follow-up placement that targets users by subscription state, `await Purchasely.synchronize()` yourself first so the receipt is guaranteed to have landed before the fetch.
 
-## After 6.0.0: what 6.1.0, 6.1.1, 6.2.0 and 6.3.0 add
+## After 6.0.0: what 6.1.0, 6.1.1, 6.2.0, 6.3.0 and 6.4.0 add
 
-All four releases are additive. No code change is required in an existing integration, with one TypeScript exception (see [`PLYSubscription` nullable fields](#plysubscription-nullable-fields)). 6.3.0 changes the iOS install (see [iOS Setup](#ios-setup)).
+The five releases remove no public API. An existing integration builds without a code change, with one TypeScript exception (see [`PLYSubscription` nullable fields](#plysubscription-nullable-fields)). 6.3.0 changes the iOS install (see [iOS Setup](#ios-setup)). 6.4.0 changes `userLogin` and the campaign attributes (see [Other changes (6.4.0)](#other-changes-640)).
 
 | Bridge | Native iOS | Native Android | Content |
 |--------|------------|----------------|---------|
@@ -602,6 +602,7 @@ All four releases are additive. No code change is required in an existing integr
 | `6.1.1` | `6.1.2` | `6.1.1` | Native fixes only, no API change |
 | `6.2.0` | `6.2.0` | `6.2.0` | `emit`, `signPromotionalOfferWithToken`, `REFUND_HANDLING`, empty-list consent change |
 | `6.3.0` | `6.3.0` | `6.3.0` | Subscription status listener, experiment events and `exposed()`, `SUPPORT_INVESTIGATION`, SwiftPM iOS install |
+| `6.4.0` | `6.4.0` | `6.4.0` | Form listener, Custom Screens (BYOS), `ply_campaigns`, `PIANO_VISITOR_ID` |
 
 ### Web redemption listener (6.1.0)
 
@@ -717,12 +718,12 @@ sub.remove(); // or Purchasely.removeUserSubscriptionStatusListener(sub)
 
 ### Campaign experiments: events and `exposed()` (6.3.0)
 
-A campaign can run an experiment. One variant can show no screen, and a holdout group exists. The SDK sends two events: `EXPERIMENT_ASSIGNED` and `EXPERIMENT_EXPOSED`. Read `properties.experiment_id` and `properties.experiment_variant_id`. The built-in attributes `ply_experiments` and `ply_holdout` exist.
+A campaign can run an experiment. One variant can show no screen, and a holdout group exists. The SDK sends two events: `EXPERIMENT_ASSIGNED` and `EXPERIMENT_EXPOSED`. Read `properties.experiment_id` and `properties.experiment_variant_id`. The built-in attributes `ply_experiments` (replaced by `ply_campaigns` in 6.4.0) and `ply_holdout` exist.
 
 The variant without a screen is a presentation of type `DEACTIVATED`. Its behavior:
 
 - `display()` on a `DEACTIVATED` presentation opens no screen and gives no error. `onPresented` is not called. The dismiss callback (or the promise) resolves once with an empty outcome: no plan, no error. The SDK records the exposure itself at that `display()`.
-- `display()` on a `CLIENT` presentation, when your app has no custom screen provider, also opens nothing and resolves once.
+- `display()` on a `CLIENT` presentation, when your app has no custom screen provider, also opens nothing and resolves once. From 6.4.0 you can set one: see [Custom Screens](#custom-screens-640).
 - For an **inline** placement you often do not call `display()`. Then call `exposed()` once on the object that `preload()` returned, at the point where the user would have seen the screen. Only do this for `DEACTIVATED`. Do not call `exposed()` after `display()`: the exposure would count twice.
 
 ```typescript
@@ -758,6 +759,38 @@ try {
 - Android 6.3.0 uses Google Play Billing Library 9.1.0. Do not use APIs that Billing 9 removed (`SkuDetails`, `SkuDetailsParams`, `BillingClient.SkuType`, `QueryPurchaseHistoryParams`). Do not force Billing 8.3.0.
 - Android starts the SDK only when a screen of the app is open. A start in the background (push, job) waits for the next screen. User attributes and dynamic offerings that you set while the start waits are dropped: set them again after `start()` succeeds.
 - iOS: `synchronize()` and `restore()` called before `start()` return an error and do not crash.
+
+### Forms (6.4.0)
+
+`addFormListener` gives the answers of a form when the user submits it. The guide, with the type of each value, is [`../concepts/forms.md`](../concepts/forms.md).
+
+```typescript
+const subscription = Purchasely.addFormListener(({ formId, values, presentation }) => {
+  if (formId !== 'onboarding_profile') return;
+  const email = values.email as string | undefined;
+  const newsletter = values.newsletter as boolean | undefined;
+});
+
+// Later: remove this listener, or all of them with Purchasely.removeFormListener()
+subscription.remove();
+```
+
+Several listeners can exist at the same time. The types `PLYFormSubmission` and `PLYFormValue` are exported.
+
+### Custom Screens (6.4.0)
+
+`Purchasely.setCustomScreenProvider({ componentName })` renders a React component of your app as a step of a Purchasely Flow. See [`../concepts/byos.md`](../concepts/byos.md#react-native-implementation-640).
+
+### Other changes (6.4.0)
+
+- `Attributes.PIANO_VISITOR_ID` replaces `Attributes.AT_INTERNET_ID_CLIENT`, which is deprecated and still works.
+- `userLogin` with another user while one is logged in logs the first user out and clears their attributes. Set the attributes of the new user after `userLogin`.
+- `getBuiltInAttributes()` returns `ply_campaigns`. It no longer returns `ply_experiments` and the four `ply_*campaigns*` display attributes. See [`../concepts/campaigns.md`](../concepts/campaigns.md#the-ply_campaigns-attribute-640).
+- The SDK does not save the answers of a screen as user attributes when the user refuses `PERSONALIZATION`.
+- iOS: closing a flow sends one `PRESENTATION_CLOSED`, not one for each step. A campaign that an SDK event triggers no longer depends on `ANALYTICS`: revoke `CAMPAIGNS` to stop it.
+- `OPTIONS_VALIDATED` has `component_name` in its properties.
+- Fixed on Android: `getBuiltInAttribute('ply_holdout')` returns the object, and `getBuiltInAttributes()` no longer rejects when an attribute has JSON values.
+- Fixed on iOS: `remove()` on a subscription, after a call that removes all the listeners of the same event, no longer stops the other listeners.
 
 ### Other public methods
 
@@ -804,7 +837,7 @@ No API change. Native iOS 6.1.2 and Android 6.1.1 fix these points:
 ## Bridge & version alignment notes
 
 - The JS ↔ native bridge is still **NativeModules** (`Purchasely`) + event emitters. v6 changes the public JS surface, not the bridge transport.
-- **All Purchasely npm packages MUST be the exact same version** (`6.3.0`). Mixing versions causes runtime crashes. Pin exactly, never floating (`^6.3.0`, `6.x`).
+- **All Purchasely npm packages MUST be the exact same version** (`6.4.0`). Mixing versions causes runtime crashes. Pin exactly, never floating (`^6.4.0`, `6.x`).
 - Run a fresh install after pinning: `rm -rf node_modules && npm install`, then `pod install --repo-update` (iOS) and `./gradlew --refresh-dependencies` (Android) as needed.
 - See [`../sdk-versions.md`](../sdk-versions.md) for the canonical version table and [`./migration-v6.md`](./migration-v6.md) for the full v5 → v6 old→new mapping.
 
