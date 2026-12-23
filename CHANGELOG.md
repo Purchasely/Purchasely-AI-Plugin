@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format is based on 
 
 ## [Unreleased]
 
+## [2.6.0] — 2026-12-23
+
 ### Added
 
 - React Native, Flutter and Cordova 6.4.0: the form listener (`addFormListener`, `setFormListener`), the Piano visitor id and `component_name` in the platform references and in `references/concepts/forms.md`. React Native and Flutter: Custom Screens (`setCustomScreenProvider`) in `references/concepts/byos.md`, with their limits. Flutter: `androidGestureRecognizers` for an inline paywall in a scroll view.
@@ -24,6 +26,7 @@ All notable changes to this project are documented here. The format is based on 
 ### Fixed
 
 - Observer mode: the references, the five SDK skills and the code samples now say who synchronizes a restore. After a `restore` interceptor returns success, the SDK synchronizes on Android only. On iOS (native, React Native, Flutter and Cordova, all 6.x versions), call `Purchasely.synchronize()` before you return success. The plugin said that the SDK did it on both platforms, and `purchasely-review` marked the call as redundant. It is now a FAIL when it is missing on iOS. `references/concepts/observer-mode-post-purchase.md` has the code for each platform.
+- Observer mode: the table of `purchasely-integrate` gives the real minimum versions of the dismissal methods: 6.0.0 on iOS, Flutter, React Native and Cordova, 6.0.1 on Android. It asked for the latest version.
 - Custom Screens and interceptor samples: the id of the screen is `presentation.screenId`. The iOS and Android samples used `presentation.id`, which v6 does not have.
 - `antigravity/`: the plugin now ships real files instead of symlinks, so `agy plugin install ./antigravity` works. `npm run sync:antigravity` regenerates the copies from `purchasely/`, and CI fails if they drift.
 - `.mcp.json`: no `description` on the `purchasely` server. The OpenAI plugin upload refuses it ("App setup does not support these MCP settings: description").
