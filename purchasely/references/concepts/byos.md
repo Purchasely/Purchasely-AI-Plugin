@@ -18,7 +18,7 @@ Applies to: **iOS (Swift/SwiftUI) and Android (Kotlin)** from SDK **5.6.0**, **R
 
 1. The app fetches a Screen / Flow as usual (native iOS/Android v6: `PLYPresentationBuilder` / the `PLYPresentation { }` DSL + `preload`, then `display(...)`).
 2. When the SDK reaches a step whose layout is **Bring Your Own Screen**, it does **not** render it. Instead it invokes your delegate (iOS) / provider (Android), or runs your component (React Native) / entrypoint (Flutter), with a `PLYPresentation` carrying:
-   - `id` — the Screen ID configured in the Console.
+   - `screenId` — the Screen ID configured in the Console.
    - `connections` — the list of exit points (each `PLYConnection` has an `id` like `login_successful`, `signup`, `cancel`).
 3. Your code instantiates the matching native `UIViewController` / `View` / `Fragment` and returns it.
 4. The SDK inserts that view into its navigation layer with the **transition configured in the Console** (modal, push, drawer, full screen, pop-in…). You do **not** present it yourself.
@@ -71,7 +71,7 @@ Purchasely.removeCustomScreenViewDelegate()
 public class CustomScreenViewDelegate: PLYCustomScreenViewDelegate {
     @ViewBuilder
     public func view(for presentation: PLYPresentation) -> some View {
-        switch presentation.id {
+        switch presentation.screenId {
         case "login":
             VStack {
                 Spacer()
@@ -94,7 +94,7 @@ public class CustomScreenViewDelegate: PLYCustomScreenViewDelegate {
 ```swift
 final class CustomScreenDelegate: NSObject, PLYCustomScreenViewControllerDelegate {
     func viewController(for presentation: PLYPresentation) -> UIViewController? {
-        switch presentation.id {
+        switch presentation.screenId {
         case "login":
             let vc = LoginViewController()
             vc.onSuccess = {
@@ -138,7 +138,7 @@ Purchasely.setCustomScreenProvider(myProvider)
 ```kotlin
 class MyProvider(private val context: Context) : PLYCustomScreenProvider {
     override fun onCustomScreenRequested(presentation: PLYPresentation): PLYCustomScreen? {
-        return when (presentation.id) {
+        return when (presentation.screenId) {
             "login" -> {
                 val connection = presentation.connections.firstOrNull { it.id == "login_successful" }
                 val loginView = TextView(context).apply {
@@ -157,7 +157,7 @@ class MyProvider(private val context: Context) : PLYCustomScreenProvider {
 
 ```kotlin
 override fun onCustomScreenRequested(presentation: PLYPresentation): PLYCustomScreen? {
-    return when (presentation.id) {
+    return when (presentation.screenId) {
         "signup" -> PLYCustomScreen.Fragment(SignupFragment().apply {
             onComplete = { connection ->
                 presentation.execute(presentation.connections.firstOrNull { it.id == connection })
