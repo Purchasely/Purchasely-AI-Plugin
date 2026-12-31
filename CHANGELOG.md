@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format is based on 
 
 ## [Unreleased]
 
+### Changed
+
+- `LICENSE`: the copyright notice is open-ended (`2026-present`).
+
 ## [2.6.0] — 2026-12-23
 
 ### Added
